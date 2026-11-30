@@ -25,12 +25,14 @@ public class MovimentoBancarioController(IMovimentoBancarioServico servico, IHtt
 
     [Route("conciliar-movimento")]
     [HttpPost]
+    [ValidarPosse]
     public async Task<IActionResult> ConciliarMovimento(Guid idMovimento, string idParcelas) =>
         await Servico.RespostaServicoAsync<int>(
             parameters: [new Guid(IdUsuarioLogado), idMovimento, idParcelas]);
 
     [Route("remover-transferencia-bancaria")]
     [HttpPost]
+    [ValidarPosse]
     public async Task<IActionResult> RemoverTransferenciaBancaria(Guid movimentoId, Guid transferenciaId) =>
         ConfrontarUsuarioLogadoEProprietario<MovimentoBancario>(await Servico.RespostaServicoAsync<int>(
             parameters: [movimentoId, transferenciaId]));
