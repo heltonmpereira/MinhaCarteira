@@ -332,10 +332,10 @@ public class AgendamentoController(
         return View(item);
     }
     [HttpPost]
-    public async Task<IActionResult> ConciliarParcela(Guid idParcela, string idMovimentos)
+    public async Task<IActionResult> ConciliarParcela(ConciliarParcelaRequestViewModel dados)
     {
         if (!ModelState.IsValid) return View();
-        return await this.ChamarServicoProsseguirIndex<int, Guid, IAgendamentoRefit>(new object[] { idParcela, idMovimentos });
+        return await this.ChamarServicoProsseguirIndex<int, Guid, IAgendamentoRefit>(new object[] { dados });
     }
 
     protected override string COLUNA_NOME_OBTER_TODOS { get; set; } = "Descricao";

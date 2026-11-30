@@ -212,7 +212,7 @@ $("#formConciliar").submit(function (e) {
 
     $.ajax({
         url: window.siteRoot + '/agendamento/ConciliarParcela',
-        data: { "idParcela": idParcela, "idMovimentos": idMovimentos },
+        data: { "ParcelaId": idParcela, "MovimentosBancariosId": idMovimentos },
         type: "POST",
         beforeSend: function (xhr) {
             xhr.setRequestHeader("XSRF-TOKEN",

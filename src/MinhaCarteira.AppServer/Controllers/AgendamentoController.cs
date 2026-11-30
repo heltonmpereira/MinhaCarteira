@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MinhaCarteira.AppServer.Controllers.Base;
 using MinhaCarteira.AppServer.Helper;
+using MinhaCarteira.Definicao;
 using MinhaCarteira.Definicao.Entidade;
 using MinhaCarteira.Definicao.Helper;
 using MinhaCarteira.Definicao.Interface.Repositorio;
@@ -40,7 +41,7 @@ public class AgendamentoController(IAgendamentoServico servico, IHttpContextAcce
     [ValidarPosse("Agendamento.ProprietarioId", "ObterParcelaPorId", true, typeof(AgendamentoParcela))]
     public async Task<IActionResult> ObterParcelaPorId(Guid id) =>
         await Servico.RespostaServicoAsync<AgendamentoParcela>(
-            parameters: [id]);
+            parameters: [id, true]);
 
     [Route("alterar-parcela")]
     [HttpPost]
@@ -68,9 +69,9 @@ public class AgendamentoController(IAgendamentoServico servico, IHttpContextAcce
 
     [Route("conciliar-parcela")]
     [HttpPost]
-    public async Task<IActionResult> ConciliarParcela(Guid idParcela, string idMovimentos) =>
+    public async Task<IActionResult> ConciliarParcela(ConciliarParcelaRequest dados) =>
         await Servico.RespostaServicoAsync<int>(
-            parameters: [new Guid(IdUsuarioLogado), idParcela, idMovimentos]);
+            parameters: [new Guid(IdUsuarioLogado), dados.ParcelaId, dados.MovimentosBancariosId]);
 
     [Route("conciliar-parcelas-a-partir-dashboard-monitor")]
     [HttpPost]
