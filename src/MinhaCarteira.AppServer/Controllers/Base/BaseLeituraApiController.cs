@@ -55,7 +55,7 @@ public abstract class BaseLeituraApiController<TEntidade, TPK, TServico>(TServic
         Type tipo = default)
     {
         var resposta = await Servico.RespostaServicoAsync(
-            tipo,
+            tipo ?? typeof(TEntidade),
             parameters: [id, adicionarIncludes], 
             nomeMetodo);
 
