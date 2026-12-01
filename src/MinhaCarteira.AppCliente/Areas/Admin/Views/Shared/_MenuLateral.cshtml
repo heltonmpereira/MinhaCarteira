@@ -56,7 +56,7 @@
                                 <a class="nav-link" asp-area=""
                                    asp-controller="Login"
                                    asp-action="MeuPerfil"
-                                   asp-route-id="@User.Claims.FirstOrDefault(w => w.Type == "UsuarioId").Value">
+                                   asp-route-id="@User.Claims.FirstOrDefault(w => w.Type == "UsuarioId")?.Value">
                                     <i class="nav-icon fa fa-address-card"></i> <p>Meu Perfil</p>
                                 </a>
                             </li>

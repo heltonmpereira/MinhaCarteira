@@ -219,10 +219,13 @@ Formato de trabalho: **um item por vez + guia manual** (o assistente não implem
 
 ### P2 — Médio
 
-- [ ] **E9. `TotalPaginas` gera página extra**
+- [x] **E9. `TotalPaginas` gera página extra**
   - `MinhaCarteira.Servico/Servico/Base/BaseServico.cs` (L91-92)
-  - `(total / itens) + 1` soma 1 quando a divisão é exata.
-  - Correção: `(int)Math.Ceiling(total / (double)itens)`.
+  - `(total / itens) + 1` somava 1 quando a divisão era exata → página extra vazia.
+  - **Aplicado**: `(int)Math.Ceiling(retorno.TotalRegistros / (double)retorno.ItensPorPagina)`.
+  - Nota: `TotalPaginas` não é lido em nenhum lugar (o pager usa `X.PagedList.StaticPagedList`, que recalcula
+    em `ListaBaseViewModel`); é correção latente. Com 0 registros o valor passa de 1 para 0 (sem consumidor).
+  - **Verificado**: compilação `0 avisos / 0 erros`.
 
 - [ ] **E10. `_MenuLateral.cshtml` acessa `.Value` sem `?.`**
   - `MinhaCarteira.AppCliente/Views/Shared/_MenuLateral.cshtml` (L26, 33, 40, 65)
