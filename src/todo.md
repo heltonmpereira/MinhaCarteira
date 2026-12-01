@@ -233,9 +233,11 @@ Formato de trabalho: **um item por vez + guia manual** (o assistente não implem
   - **Aplicado**: `FirstOrDefault(...)?.Value` nos 4 pontos.
   - **Verificado**: compilação `0 avisos / 0 erros`.
 
-- [ ] **E11. `Guid.Parse` sem validação**
-  - `MinhaCarteira.AppServer/Controllers/ImportarArquivoController.cs` (L21-27)
-  - `Guid.Parse(IdUsuarioLogado)` estoura com entrada inválida → usar `Guid.TryParse`.
+- [x] **E11. `Guid.Parse` sem validação**
+  - `MinhaCarteira.AppServer/Controllers/ImportarArquivoController.cs` (L21-31)
+  - `Guid.Parse(IdUsuarioLogado)` estourava com entrada inválida (HTTP 500).
+  - **Aplicado**: `if (!Guid.TryParse(IdUsuarioLogado, out var idProprietario)) return new FalhaValidacaoUsuarioResult();` (403).
+  - **Verificado**: compilação `0 avisos / 0 erros`.
 
 - [ ] **E12. `NotImplementedException` após processar**
   - `MinhaCarteira.Servico/Servico/AgendamentoServico.cs` (L241-280)

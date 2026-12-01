@@ -240,6 +240,8 @@ public class AgendamentoServico(
 
     public async Task<IRespostaServico<bool>> ConciliarParcelasAPartirDashboardMonitor(string mesANo)
     {
+        var houveConciliacao = false;
+
         try
         {
             var monitores = await DashboardMonitorHelper.ObterMonitoresDashbaord(
@@ -267,6 +269,8 @@ public class AgendamentoServico(
                             monitor.Agendamento.ProprietarioId,
                             parcela.Id,
                             string.Join(',', monitor.Movimentos.Select(s => s.Id).ToArray()));
+
+                        houveConciliacao |= resultadoConciliacao?.BemSucedido ?? false;
                     }
                 }
             }
@@ -276,7 +280,14 @@ public class AgendamentoServico(
             Debug.WriteLine(ex);
             throw;
         }
-        throw new NotImplementedException();
+
+        return new RespostaServico<bool>(houveConciliacao)
+        {
+            BemSucedido = true,
+            Mensagem = houveConciliacao
+                ? "Parcelas conciliadas com sucesso."
+                : "Nenhuma parcela para conciliar."
+        };
     }
 
     public async Task<IRespostaServico<Agendamento>> EstenderParcelasPor5Anos(Guid idAgendamento)
