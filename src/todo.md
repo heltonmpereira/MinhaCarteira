@@ -239,14 +239,19 @@ Formato de trabalho: **um item por vez + guia manual** (o assistente não implem
   - **Aplicado**: `if (!Guid.TryParse(IdUsuarioLogado, out var idProprietario)) return new FalhaValidacaoUsuarioResult();` (403).
   - **Verificado**: compilação `0 avisos / 0 erros`.
 
-- [ ] **E12. `NotImplementedException` após processar**
-  - `MinhaCarteira.Servico/Servico/AgendamentoServico.cs` (L241-280)
-  - `ConciliarParcelasAPartirDashboardMonitor` executa a lógica e sempre termina lançando exceção.
+- [x] **E12. `NotImplementedException` após processar**
+  - `MinhaCarteira.Servico/Servico/AgendamentoServico.cs` (L241-291)
+  - `ConciliarParcelasAPartirDashboardMonitor` executava a lógica e sempre terminava lançando exceção (HTTP 500).
+  - **Aplicado**: removido o `throw`; retorna `RespostaServico<bool>` com `Dados = houveConciliacao`
+    (agrega `resultadoConciliacao.BemSucedido`, que antes era calculado e nunca usado). `BemSucedido = true`.
+  - **Verificado**: compilação `0 avisos / 0 erros`.
 
-- [ ] **E13. Ordenação `"id"` em minúsculo**
-  - `MinhaCarteira.Servico/Repositorio/Base/BaseRepositorio.cs` (L87-103)
-  - `criterio.Ordenacao = "id"` vs propriedade `Id`; depende do comparador ser case-insensitive.
-  - A validar.
+- [x] **E13. Ordenação `"id"` em minúsculo** — *verificado, sem alteração*
+  - `MinhaCarteira.Modelo/Repositorio/Base/BaseRepositorio.cs` (L87-103)
+  - `criterio.Ordenacao = "id"` vs propriedade `Id`.
+  - **Verificado**: `Dhani.Utilitarios.Helper.OrderByHelper.OrderBy(IQueryable<T>, string)` resolve o membro de
+    forma **case-insensitive** — teste empírico com o pacote 2.0.1.1 (net46): `OrderBy("id")` ordenou por `Id` (`OK: 1,2`).
+  - Sem alteração necessária.
 
 - [ ] **E14. `DateTime.Now` na expiração do token**
   - `MinhaCarteira.Servico/Servico/LoginServico.cs` (L117, L166)

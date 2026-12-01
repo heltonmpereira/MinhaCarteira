@@ -114,7 +114,7 @@ public class LoginServico(
             Roles = [.. usuario.Papeis.Select(s => s.Papel.Nome)],
         };
         token.Roles.Add("usuariologado");
-        token.DataExpericaoToken = DateTime.Now.AddMonths(1);
+        token.DataExpericaoToken = DateTime.UtcNow.AddMonths(1);
         token.TokenAcesso = TokenServico.GerarToken(token, usuario.OrganizacaoId, _jwt);
 
         // Log successful login
@@ -163,7 +163,7 @@ public class LoginServico(
             Roles = [.. usuario.Papeis.Select(s => s.Papel.Nome)],
         };
         token.Roles.Add("usuariologado");
-        token.DataExpericaoToken = DateTime.Now.AddMonths(1);
+        token.DataExpericaoToken = DateTime.UtcNow.AddMonths(1);
         token.TokenAcesso = TokenServico.GerarToken(token, usuario.OrganizacaoId, _jwt);
 
         return new RespostaServico<UsuarioToken>(
