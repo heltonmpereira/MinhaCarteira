@@ -1,7 +1,11 @@
+using System;
 using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Localization;
@@ -11,8 +15,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.OpenApi;
 using MinhaCarteira.AppServer.Helper;
+using MinhaCarteira.Definicao.Modelo;
 using MinhaCarteira.Modelo.Data;
 using Newtonsoft.Json;
+using Serilog;
 using Swashbuckle.AspNetCore.SwaggerUI;
 
 namespace MinhaCarteira.AppServer;
@@ -77,7 +83,8 @@ public class Startup(IConfiguration configuration)
             }));
         }
 
-        services.AdicionarAutenticacao();
+        services.Configure<JwtOptions>(Configuration.GetSection(JwtOptions.Secao));
+        services.AdicionarAutenticacao(Configuration);
         services.AdicionarDados(
             Configuration.GetConnectionString("Default"));
 
@@ -109,9 +116,88 @@ public class Startup(IConfiguration configuration)
         });
 
         if (env.IsDevelopment())
+        {
             app.UseDeveloperExceptionPage();
+        }
+        else
+        {
+            app.UseExceptionHandler(errorApp =>
+            {
+                errorApp.Run(async ctxt =>
+                {
+                    var feature = ctxt.Features.Get<IExceptionHandlerFeature>();
+                    if (feature?.Error != null)
+                        Log.Error(
+                            feature.Error,
+                            "Erro não tratado em {Metodo} {Path}",
+                            ctxt.Request.Method, ctxt.Request.Path);
+
+                    ctxt.Response.StatusCode = StatusCodes.Status500InternalServerError;
+                    ctxt.Response.ContentType = "application/json";
+
+                    var resposta = new RespostaServico<object>(
+                        dados: null,
+                        mensagem: "Ocorreu um erro inesperado. Contate o suporte técnico.")
+                    {
+                        BemSucedido = false,
+                        MensagemErro = "Ocorreu um erro inesperado. Contate o suporte técnico.",
+                        StatusCode = System.Net.HttpStatusCode.InternalServerError
+                    };
+
+                    await ctxt.Response.WriteAsync(JsonConvert.SerializeObject(resposta));
+                });
+            });
+        }
 
         Debug.WriteLine(Configuration["SwaggerEndpoint"]);
+        var swaggerUsuario = Configuration["Swagger:Usuario"];
+        var swaggerSenha = Configuration["Swagger:Senha"];
+        var swaggerProtegido = !string.IsNullOrWhiteSpace(swaggerUsuario);
+
+        if (swaggerProtegido)
+        {
+            if (!env.IsProduction() || swaggerProtegido)
+            {
+                app.Use(async (context, next) =>
+                {
+                    if (!context.Request.Path.StartsWithSegments("/swagger"))
+                    {
+                        await next();
+                        return;
+                    }
+
+                    var cabecalho = context.Request.Headers.Authorization.ToString();
+
+                    if (cabecalho.StartsWith("Basic ", StringComparison.OrdinalIgnoreCase))
+                    {
+                        try
+                        {
+                            var decodificado = Encoding.UTF8.GetString(
+                                Convert.FromBase64String(cabecalho["Basic ".Length..]));
+                            var partes = decodificado.Split(':', 2);
+
+                            if (partes.Length == 2 &&
+                                CryptographicOperations.FixedTimeEquals(
+                                    Encoding.UTF8.GetBytes(partes[0]), Encoding.UTF8.GetBytes(swaggerUsuario)) &&
+                                CryptographicOperations.FixedTimeEquals(
+                                    Encoding.UTF8.GetBytes(partes[1]), Encoding.UTF8.GetBytes(swaggerSenha ?? string.Empty)))
+                            {
+                                await next();
+                                return;
+                            }
+                        }
+                        catch (FormatException)
+                        {
+                            // header Base64 inválido/ausente → cai no 401 abaixo
+                        }
+                    }
+
+                    context.Response.Headers["WWW-Authenticate"] = "Basic realm=\"Swagger\", charset=\"UTF-8\"";
+                    context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                });
+            }
+        }
+
         app.UseSwagger();
         app.UseSwaggerUI(c =>
         {

@@ -26,6 +26,7 @@ public abstract class BaseController<T, TPK, TSERVICO> : PadraoController, ICont
     protected IHttpContextAccessor _httpContextAcessor;
     protected Guid IdUsuarioLogado { get; }
     protected virtual string OrdenacaoPadrao { get; set; }
+    protected virtual int ItensPorPaginaPadrao { get; set; } = 20;
 
     public TSERVICO Servico { get; }
 
@@ -78,7 +79,8 @@ public abstract class BaseController<T, TPK, TSERVICO> : PadraoController, ICont
         var criterio = ObterFiltroPadrao(page) ?? new FiltroBase
         {
             Pagina = page,
-            Ordenacao = OrdenacaoPadrao
+            Ordenacao = OrdenacaoPadrao,
+            ItensPorPagina = ItensPorPaginaPadrao
         };
 
         return await this.ChamarServicoPaginado<T, TPK, TSERVICO>(criterio, ExibirRegistrosDeletados);

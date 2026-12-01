@@ -196,7 +196,7 @@ public static class RefitHelper
             if (string.IsNullOrWhiteSpace(nomePropriedade))
             {
                 var dados =
-                    actionSucesso.ToLower() == "index" ? default : retorno.GetValue("Dados");
+                    actionSucesso.Equals("index", StringComparison.CurrentCultureIgnoreCase) ? default : retorno.GetValue("Dados");
 
                 var view = controller.RedirectToAction(actionSucesso, controllerName, dados);
 
@@ -217,22 +217,6 @@ public static class RefitHelper
         {
             var returnUrl = controller.HttpContext.Request.Path.Value;
 
-            switch (ex.StatusCode)
-            {
-                case System.Net.HttpStatusCode.Forbidden:
-                    return controller.RedirectToAction(
-                        "Index",
-                        "Login",
-                        new { area = "", returnUrl }
-                    );
-                case System.Net.HttpStatusCode.Unauthorized:
-                    return controller.RedirectToAction(
-                        "NaoAutorizado",
-                        "Login",
-                        new { area = "", returnUrl }
-                    );
-            }
-
             var retornoApi = new RespostaServico<Exception>(ex, ex.Message)
             {
                 StatusCode = ex.StatusCode,
@@ -248,11 +232,34 @@ public static class RefitHelper
                 //nada por aqui
             }
 
-            if (!controller.TempData.ContainsKey("RetornoApi"))
+            switch (ex.StatusCode)
+            {
+                case System.Net.HttpStatusCode.Forbidden:
+                    {
+                        var json = JObject.Parse(retornoApi.ToJson());
+                        json.Property("Dados")?.Remove();
+                        controller.TempData.Clear();
+                        controller.TempData["FalhaResult"] = json.ToString();
+
+                        return controller.RedirectToAction(
+                            "Index",
+                            "Login",
+                            new { area = "", returnUrl }
+                        );
+                    }
+                case System.Net.HttpStatusCode.Unauthorized:
+                    return controller.RedirectToAction(
+                        "NaoAutorizado",
+                        "Login",
+                        new { area = "", returnUrl }
+                    );
+            }
+
+            if (!controller.TempData.TryGetValue("RetornoApi", out object value1))
                 controller.ViewBag.RetornoApi = retornoApi;
             else
             {
-                var retorno = controller.TempData["RetornoApi"].ToString() ?? string.Empty;
+                var retorno = value1.ToString() ?? string.Empty;
                 controller.TempData.Clear();
                 controller.ViewBag.RetornoApi = JsonConvert.DeserializeObject<
                     RespostaServico<object>

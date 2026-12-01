@@ -20,6 +20,7 @@ public class ContaBancariaController : BaseController<ContaBancariaViewModel, Gu
     public ContaBancariaController(IContaBancariaRefit servico, IHttpContextAccessor httpContextAccessor)
         : base(servico, httpContextAccessor)
     {
+        ItensPorPaginaPadrao = 1;
         OrdenacaoPadrao = "Deletado, Ordem";
         ExibirRegistrosDeletados = true;
     }

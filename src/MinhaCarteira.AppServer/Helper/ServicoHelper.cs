@@ -1,18 +1,24 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using Dhani.Utilitarios.Filtro;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
+using MinhaCarteira.Definicao.Entidade;
 using MinhaCarteira.Definicao.Interface.Servico.Resposta;
 using MinhaCarteira.Definicao.Modelo;
+using Serilog;
 
 namespace MinhaCarteira.AppServer.Helper;
 
 public static class ServicoHelper
 {
+    private const string MensagemErroGenerico = "Ocorreu um erro interno ao processar a solicitação.";
+
     public static OkResult Ok() => new();
     public static BadRequestResult BadRequest() => new();
     public static StatusCodeResult StatusCode([ActionResultStatusCode] int statusCode) => new(statusCode);
@@ -40,6 +46,21 @@ public static class ServicoHelper
             parameters: parameters);
     }
 
+    public static Task<IActionResult> RespostaServicoAsync(
+        this object servico,
+        Type tipoRetorno,
+        object[] parameters,
+        string nomeMetodo = null)
+    {
+        var metodoGenerico = typeof(ServicoHelper)
+            .GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .First(m => m.Name == nameof(RespostaServicoAsync) && m.IsGenericMethodDefinition);
+
+        return (Task<IActionResult>)metodoGenerico
+            .MakeGenericMethod(tipoRetorno)
+            .Invoke(null, [servico, parameters, nomeMetodo]);
+    }
+
     private static async Task<IActionResult> RespostaServicoDiretoAsync<TRetorno>(
         this object servico,
         string nomeMetodo,
@@ -64,9 +85,16 @@ public static class ServicoHelper
         }
         catch (Exception e)
         {
+            Serilog.Log.Error(e,
+                "Erro ao executar '{Metodo}' no serviço '{Servico}'.",
+                nomeMetodo, servico.GetType().Name);
+
             resposta = StatusCode(
                 (int)HttpStatusCode.InternalServerError,
-                new RespostaServico<Exception>(e, e.Message));
+                new RespostaServico<Exception>(null, MensagemErroGenerico) {
+                    BemSucedido = false,
+                    MensagemErro = MensagemErroGenerico
+                });
         }
 
         resposta?.DefinirCodigoStatus<TRetorno>();
@@ -115,14 +143,22 @@ public static class ServicoHelper
         }
         catch (Exception e)
         {
+            Serilog.Log.Error(e,
+                "Erro ao executar '{Metodo}' no serviço '{Servico}'.",
+                nomeMetodo, servico.GetType().Name);
+
             resposta = StatusCode(
                 (int)HttpStatusCode.InternalServerError,
                 new RespostaPaginadaServico<Exception>(
-                    dados: [e],
+                    dados: null,
                     numeroPagina: 0,
                     itensPorPagina: 1,
                     totalRegistros: 0,
-                    mensagem: e.Message));
+                    mensagem: MensagemErroGenerico)
+                { 
+                    BemSucedido = false,
+                    MensagemErro = MensagemErroGenerico
+                });
         }
 
         resposta?.DefinirCodigoStatus<IList<TRetorno>>();

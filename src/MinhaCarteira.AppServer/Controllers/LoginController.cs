@@ -19,6 +19,9 @@ namespace MinhaCarteira.AppServer.Controllers;
 public class LoginController(ILoginServico servico, IHttpContextAccessor httpContextAccessor)
     : PadraoApiController<ILoginServico>(servico, httpContextAccessor)
 {
+    protected override string PropriedadeValidacaoPosse => "OrganizacaoId";
+    protected override string IdValidacaoPosse => IdOrganizacaoUsuarioLogado;
+
     [AllowAnonymous]
     [HttpPost()]
     public async Task<IActionResult> Login(UsuarioLogin loginInfo)
@@ -78,7 +81,7 @@ public class LoginController(ILoginServico servico, IHttpContextAccessor httpCon
     {
         var resposta = await Servico.RespostaServicoAsync<Usuario>(
             parameters: [id, true]);
-
+    
         return ConfrontarUsuarioLogadoEProprietario<Usuario>(resposta);
     }
 
@@ -96,8 +99,14 @@ public class LoginController(ILoginServico servico, IHttpContextAccessor httpCon
             parameters: [item]);
     }
 
+    [Authorize(Roles = "superadmin,admin")]
     [HttpGet("acessar-como/{id}")]
-    public async Task<IActionResult> AcessarComo(Guid id) =>
-        await Servico.RespostaServicoAsync<UsuarioToken>(
-            parameters: [id]);
+    public async Task<IActionResult> AcessarComo(Guid id)
+    {
+        var orgSolicitante = User.FindFirst("OrganizacaoId")?.Value;
+        var ehSuperAdmin = User.IsInRole("superadmin");
+
+        return await Servico.RespostaServicoAsync<UsuarioToken>(
+            parameters: [id, orgSolicitante, ehSuperAdmin]);
+    }
 }

@@ -103,8 +103,8 @@ public class LoginController(ILoginRefit servico) : PadraoController, IControlle
     }
     private async Task ArmazenarLoginEmCookie(UsuarioToken user, string usuarioLogado = "", string usuarioLogadoId = "")
     {
-        var claimsIdentity = new ClaimsIdentity(new Claim[]
-        {
+        var claimsIdentity = new ClaimsIdentity(
+        [
             new("UsuarioId", user.Id.ToString()),
             new(ClaimTypes.Name, user.Nome),
             new(ClaimTypes.Surname, user.Sobrenome),
@@ -112,12 +112,10 @@ public class LoginController(ILoginRefit servico) : PadraoController, IControlle
             new("FullName", user.NomeCompleto ?? user.Username),
             new("AcessadoVia", usuarioLogado),
             new("AcessadoViaId", usuarioLogadoId)
-        }, Constante.NOME_COOKIE_ASPNET);
+        ], Constante.NOME_COOKIE_ASPNET);
 
         claimsIdentity.AddClaims(
-            user.Roles
-                .Select(s => new Claim(ClaimTypes.Role, s.Trim().ToLower()))
-                .ToArray());
+            [.. user.Roles.Select(s => new Claim(ClaimTypes.Role, s.Trim().ToLower()))]);
 
         var claimsPrincipal = new ClaimsPrincipal(claimsIdentity);
         var props = new AuthenticationProperties()
@@ -146,6 +144,7 @@ public class LoginController(ILoginRefit servico) : PadraoController, IControlle
             : RedirectToAction("Index", "Home");
     }
 
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "superadmin,admin")]
     public async Task<IActionResult> AcessarComo(Guid id, bool sairAcessoComo = false)
     {
         var idUsuarioLogado = User.FindFirstValue("UsuarioId");
@@ -164,10 +163,19 @@ public class LoginController(ILoginRefit servico) : PadraoController, IControlle
             if (result.Model != null && result.Model is UsuarioToken token)
             {
                 var usuarioLogado = User.FindFirstValue("FullName");
+                var tokenAdmin = Request.Cookies[Constante.NOME_COOKIE_BEARER];
+
                 await Logout();
+
                 if (sairAcessoComo)
                     await ArmazenarLoginEmCookie(token);
-                else await ArmazenarLoginEmCookie(token, usuarioLogado, idUsuarioLogado);
+                else
+                {
+                    if (!string.IsNullOrWhiteSpace(tokenAdmin))
+                        Response.CriarCookie(Constante.NOME_COOKIE_BEARER_ACESSAR_COMO, tokenAdmin);
+
+                    await ArmazenarLoginEmCookie(token, usuarioLogado, idUsuarioLogado);
+                }
 
                 return RedirecionarPaginaInicialSite();
             }
@@ -196,16 +204,33 @@ public class LoginController(ILoginRefit servico) : PadraoController, IControlle
     {
         await Logout().ConfigureAwait(false);
 
-        return RedirectToAction("Index", "Home");
+        return RedirecionarPaginaInicialSite();
     }
     public async Task<IActionResult> SairAcessoComo()
     {
         var idUsuarioLogado = User.FindFirstValue("AcessadoViaId");
-        return await AcessarComo(new Guid(idUsuarioLogado), true);
+        var tokenAdmin = Request.Cookies[Constante.NOME_COOKIE_BEARER_ACESSAR_COMO];
+
+        if (string.IsNullOrWhiteSpace(idUsuarioLogado) || string.IsNullOrWhiteSpace(tokenAdmin))
+        {
+            await Logout().ConfigureAwait(false);
+            return RedirecionarPaginaInicialSite();
+        }
+
+        var resposta = await Servico.AcessarComoComToken(new Guid(idUsuarioLogado), $"Bearer {tokenAdmin}");
+
+        if (resposta?.Dados is null)
+            return RedirecionarPaginaInicialArea("Admin", "Usuario");
+
+        await Logout().ConfigureAwait(false);
+        await ArmazenarLoginEmCookie(resposta.Dados);
+
+        return RedirecionarPaginaInicialSite();
     }
     private async Task Logout()
     {
         Response.Cookies.Delete(Constante.NOME_COOKIE_BEARER);
+        Response.Cookies.Delete(Constante.NOME_COOKIE_BEARER_ACESSAR_COMO);
 
         await HttpContext
             .SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme)

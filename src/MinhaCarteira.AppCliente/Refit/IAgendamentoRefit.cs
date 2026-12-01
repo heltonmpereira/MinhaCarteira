@@ -44,7 +44,7 @@ public interface IAgendamentoRefit
     Task<RespostaServico<int>> RestaurarCondicaoParcela(Guid idParcela);
 
     [Post("/conciliar-parcela")]
-    Task<RespostaServico<int>> ConciliarParcela(Guid idParcela, string idMovimentos);
+    Task<RespostaServico<int>> ConciliarParcela(ConciliarParcelaRequestViewModel dados);
 
     [Post("/conciliar-parcelas-a-partir-dashboard-monitor")]
     Task<RespostaServico<bool>> ConciliarParcelasAPartirDashboardMonitor(string mesANo);

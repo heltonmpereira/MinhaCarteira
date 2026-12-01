@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MinhaCarteira.AppServer.Controllers.Base;
 using MinhaCarteira.AppServer.Helper;
+using MinhaCarteira.AppServer.Model;
 using MinhaCarteira.Definicao.Entidade;
 using MinhaCarteira.Definicao.Interface.Repositorio;
 using MinhaCarteira.Definicao.Interface.Servico;
@@ -21,7 +22,10 @@ public class ImportarArquivoController(IImportarArquivoServico servico, IHttpCon
     [HttpPost("processar-arquivo")]
     public async Task<IActionResult> ProcessarArquivo(FileUploadModel model)
     {
-        model.ProprietarioId = Guid.Parse(IdUsuarioLogado);
+        if (!Guid.TryParse(IdUsuarioLogado, out var idProprietario))
+            return new FalhaValidacaoUsuarioResult();
+
+        model.ProprietarioId = idProprietario;
         return await Servico.RespostaPaginadaServicoAsync<MovimentoBancario>(
             parameters: [model]);
     }

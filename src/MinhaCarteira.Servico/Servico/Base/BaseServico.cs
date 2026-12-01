@@ -89,7 +89,7 @@ public abstract class BaseServico<T, TPK, TRepositorio>(TRepositorio repositorio
         };
 
         if (criterio.ItensPorPagina > 1)
-            retorno.TotalPaginas = (retorno.TotalRegistros / retorno.ItensPorPagina) + 1;
+            retorno.TotalPaginas = (int)Math.Ceiling(retorno.TotalRegistros / (double)retorno.ItensPorPagina);
         else
         {
             retorno.TotalPaginas = 1;

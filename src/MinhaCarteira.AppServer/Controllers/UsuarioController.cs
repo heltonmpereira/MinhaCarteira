@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MinhaCarteira.AppServer.Controllers.Base;
@@ -11,10 +12,13 @@ using MinhaCarteira.Servico.Helper;
 
 namespace MinhaCarteira.AppServer.Controllers;
 
+[Authorize(Roles = "superadmin,admin")]
 public class UsuarioController(IUsuarioServico servico, IHttpContextAccessor httpContextAccessor)
     : BaseApiController<Usuario, Guid, IUsuarioServico, IUsuarioRepositorio>(servico, httpContextAccessor)
 {
-    protected override TipoFiltroRegistroEnum FiltroRegistros { get; set; } = TipoFiltroRegistroEnum.NaoFiltrarUsuario;
+    protected override string PropriedadeValidacaoPosse => "OrganizacaoId";
+    protected override string IdValidacaoPosse => IdOrganizacaoUsuarioLogado;
+    protected override TipoFiltroRegistroEnum FiltroRegistros { get; set; } = TipoFiltroRegistroEnum.FiltrarPorOrganizacaoLogada;
 
     public override Task<IActionResult> Incluir(Usuario item)
     {

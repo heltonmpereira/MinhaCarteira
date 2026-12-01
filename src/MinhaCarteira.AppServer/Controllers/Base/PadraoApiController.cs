@@ -1,15 +1,12 @@
 using System;
-using System.Net;
 using Dhani.Utilitarios.Filtro;
 using Dhani.Utilitarios.Helper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MinhaCarteira.AppServer.Model;
-using MinhaCarteira.Definicao.Entidade;
 using MinhaCarteira.Definicao.Helper;
 using MinhaCarteira.Definicao.Interface.Servico.Resposta;
-using MinhaCarteira.Definicao.Modelo;
 using Newtonsoft.Json;
 
 namespace MinhaCarteira.AppServer.Controllers.Base;
@@ -17,10 +14,15 @@ namespace MinhaCarteira.AppServer.Controllers.Base;
 [Authorize]
 [ApiController]
 [Route("api/[controller]")]
-public class PadraoApiController<TServico> : ControllerBase
+public abstract class PadraoApiController<TServico> : ControllerBase
 {
     protected TServico Servico { get; }
     protected string IdUsuarioLogado { get; }
+    protected bool UsuarioEhSuperAdmin { get; }
+    protected string IdOrganizacaoUsuarioLogado { get; }
+    protected virtual bool IgnorarValidacaoPosse { get; }
+    protected virtual string IdValidacaoPosse => IdUsuarioLogado;
+    protected virtual string PropriedadeValidacaoPosse => "ProprietarioId";
     protected virtual TipoFiltroRegistroEnum FiltroRegistros { get; set; } = TipoFiltroRegistroEnum.FiltrarPorUsuarioLogado;
     public IHttpContextAccessor HttpContextAccessor { get; }
 
@@ -28,10 +30,17 @@ public class PadraoApiController<TServico> : ControllerBase
     {
         HttpContextAccessor = httpContextAccessor;
         IdUsuarioLogado = httpContextAccessor.HttpContext?.User?.FindFirst("UsuarioId")?.Value;
+        IdOrganizacaoUsuarioLogado = httpContextAccessor.HttpContext?.User?.FindFirst("OrganizacaoId")?.Value;
+        UsuarioEhSuperAdmin = httpContextAccessor.HttpContext?.User?.IsInRole("superadmin") ?? false;
+        IgnorarValidacaoPosse = UsuarioEhSuperAdmin;
     }
     protected PadraoApiController(TServico servico, IHttpContextAccessor httpContextAccessor) : this(httpContextAccessor)
     {
         Servico = servico;
+    }
+
+    public PadraoApiController()
+    {
     }
 
     protected virtual ICriterio ObterFiltroInicial(string criterioJson)
@@ -46,42 +55,58 @@ public class PadraoApiController<TServico> : ControllerBase
             criterio.AdicionarFiltroProprietario(IdUsuarioLogado);
         else if (FiltroRegistros == TipoFiltroRegistroEnum.FiltrarPorUsuarioLogadoOuSemUsuarioEspecificado)
             criterio.AdicionarFiltroProprietarioOpcional(IdUsuarioLogado);
+        else if (FiltroRegistros == TipoFiltroRegistroEnum.FiltrarPorOrganizacaoLogada && !UsuarioEhSuperAdmin)
+            criterio.AdicionarFiltroProprietario(IdOrganizacaoUsuarioLogado, "OrganizacaoId");
 
         return criterio;
     }
 
-    protected void DefinirUsuarioLogado<TEntidade>(TEntidade item)
+    protected void AtribuirItemAoUsuarioLogado<TEntidade>(TEntidade item)
     {
         const string nomePropriedade = "ProprietarioId";
         var prop = item.GetType().GetProperty(nomePropriedade);
-        if (prop == null) return;
+        
+        if (prop is null || !Guid.TryParse(IdUsuarioLogado, out var id))
+            return;
 
-        if (Nullable.GetUnderlyingType(prop.PropertyType) == null)
-            item.SetValue(nomePropriedade, IdUsuarioLogado);
+        var propriedadeOpcional = Nullable.GetUnderlyingType(prop.PropertyType) != null;
+        if (propriedadeOpcional && (UsuarioEhSuperAdmin || User.IsInRole("admin")))
+            return;
+
+        prop.SetValue(item, id);
     }
 
-    protected IActionResult ConfrontarUsuarioLogadoEProprietario<TEntidade>(IActionResult respostaServico, string nomePropriedade = "ProprietarioId")
+    protected IActionResult ConfrontarUsuarioLogadoEProprietario<TEntidade>(
+        IActionResult respostaServico, string nomePropriedade = null) =>
+        ConfrontarUsuarioLogadoEProprietario(respostaServico, nomePropriedade, typeof(TEntidade));
+
+    protected IActionResult ConfrontarUsuarioLogadoEProprietario(
+        IActionResult respostaServico, string nomePropriedade = null, Type tipo = null)
     {
+        if (IgnorarValidacaoPosse)
+            return respostaServico;
+
+        nomePropriedade ??= PropriedadeValidacaoPosse;
+
+        if (string.IsNullOrWhiteSpace(IdValidacaoPosse))
+            return new FalhaValidacaoUsuarioResult();
+
         if (respostaServico is OkObjectResult retornoOk)
         {
-            var resp = retornoOk.Value as IRespostaServico<TEntidade>;
-            var propProprietarioId = resp.Dados.GetValue(nomePropriedade);
+            var resposta = retornoOk.Value;
 
-            if (propProprietarioId != null)
-            {
-                var proprietarioId = (Guid)propProprietarioId;
-                if (proprietarioId != new Guid(IdUsuarioLogado))
-                {
-                    var retorno = new RespostaServico<Usuario>(null, "Falha ao validar informacoes do usuario")
-                    {
-                        BemSucedido = false,
-                        StatusCode = HttpStatusCode.BadRequest,
-                        MensagemErro = "Falha ao validar informacoes do usuario"
-                    };
+            if (resposta is null
+                || (tipo != null && !typeof(IRespostaServico<>).MakeGenericType(tipo).IsInstanceOfType(resposta)))
+                return new FalhaValidacaoUsuarioResult();
 
-                    return BadRequest(retorno);
-                }
-            }
+            var dados = resposta.GetValue("Dados");
+            if (dados is null)
+                return new FalhaValidacaoUsuarioResult();
+
+            var propProprietarioId = dados.GetValue(nomePropriedade);
+
+            if (propProprietarioId != null && (Guid)propProprietarioId != new Guid(IdValidacaoPosse))
+                return new FalhaValidacaoUsuarioResult();
         }
 
         return respostaServico;

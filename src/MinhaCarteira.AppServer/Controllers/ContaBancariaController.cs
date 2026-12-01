@@ -17,18 +17,21 @@ public class ContaBancariaController(IContaBancariaServico servico, IHttpContext
 {
     [Route("incrementar-prioridade/{id:guid}")]
     [HttpPost]
+    [ValidarPosse]
     public async Task<IActionResult> IncrementarPrioridade(Guid id) =>
         await Servico.RespostaServicoAsync<bool>(
             parameters: [id]);
 
     [Route("decrementar-prioridade/{id:guid}")]
     [HttpPost]
+    [ValidarPosse]
     public async Task<IActionResult> DecrementarPrioridade(Guid id) =>
         await Servico.RespostaServicoAsync<bool>(
             parameters: [id]);
 
     [Route("reordenar")]
     [HttpPost]
+    [ValidarPosse]
     public async Task<IActionResult> Reordenar([FromBody] Guid[] idsOrdenados)
     {
         if (idsOrdenados == null || idsOrdenados.Length == 0 || string.IsNullOrWhiteSpace(IdUsuarioLogado))
@@ -42,6 +45,7 @@ public class ContaBancariaController(IContaBancariaServico servico, IHttpContext
 
     [Route("reativar/{id:guid}")]
     [HttpPost]
+    [ValidarPosse]
     public async Task<IActionResult> Reativar(Guid id) =>
     await Servico.RespostaServicoAsync<bool>(
         parameters: [id]);
@@ -74,24 +78,4 @@ public class ContaBancariaController(IContaBancariaServico servico, IHttpContext
 
         return await Servico.RespostaPaginadaServicoAsync<ContaBancaria>(criterio, null, nameof(Navegar));
     }
-
-    //public override async Task<IActionResult> Navegar(string criterioJson, bool exibirDeletados = false)
-    //{
-    //    var grupoDeletado = new GrupoFiltro("Sistema", [
-    //        new(){
-    //            NomePropriedade = "Deletado",
-    //            Operador = TipoOperadorBusca.Igual,
-    //            Valor = false
-    //        }
-    //    ])
-    //    { 
-    //        RelacaoOutrosGrupos = TipoOperadorLogico.And
-    //    };
-
-    //    var filtro = base.ObterFiltroInicial(criterioJson);
-    //    filtro.AdicionarGrupo(grupoDeletado);
-
-    //    //return await base.Navegar(filtro);
-    //    return await Servico.RespostaPaginadaServicoAsync<ContaBancaria>(filtro);
-    //}
 }

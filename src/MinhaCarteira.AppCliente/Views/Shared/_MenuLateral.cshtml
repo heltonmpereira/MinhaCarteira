@@ -23,21 +23,21 @@
                 }
                 else
                 {
-                    var estahAcessandoComo = !string.IsNullOrWhiteSpace(@User.Claims.FirstOrDefault(w => w.Type == "AcessadoVia").Value);
+                    var estahAcessandoComo = !string.IsNullOrWhiteSpace(@User.Claims.FirstOrDefault(w => w.Type == "AcessadoVia")?.Value);
 
                     <li class="nav-item">
                         <a is-active-route destacar-subaction="true" class="nav-link" asp-controller="Login" asp-action="Index">
                             <i class="nav-icon fas fa-user"></i>
                             <p class="d-inline-flex">
                                 <span class="text-truncate" id="nomeUsuario">
-                                    @User.Claims.FirstOrDefault(w => w.Type == "FullName").Value
+                                    @User.Claims.FirstOrDefault(w => w.Type == "FullName")?.Value
 
                                     @if (estahAcessandoComo)
                                     {
                                         <small class="fs-xs">
                                             <br />
                                             Via
-                                            @User.Claims.FirstOrDefault(w => w.Type == "AcessadoVia").Value
+                                            @User.Claims.FirstOrDefault(w => w.Type == "AcessadoVia")?.Value
                                         </small>
                                     }
                                 </span>
@@ -62,7 +62,7 @@
                                    asp-area=""
                                    asp-controller="Login"
                                    asp-action="MeuPerfil"
-                                   asp-route-id="@User.Claims.FirstOrDefault(w => w.Type == "UsuarioId").Value">
+                                   asp-route-id="@User.Claims.FirstOrDefault(w => w.Type == "UsuarioId")?.Value">
                                     <i class="nav-icon fa fa-address-card"></i> <p>Meu Perfil</p>
                                 </a>
                             </li>
