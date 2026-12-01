@@ -227,9 +227,11 @@ Formato de trabalho: **um item por vez + guia manual** (o assistente não implem
     em `ListaBaseViewModel`); é correção latente. Com 0 registros o valor passa de 1 para 0 (sem consumidor).
   - **Verificado**: compilação `0 avisos / 0 erros`.
 
-- [ ] **E10. `_MenuLateral.cshtml` acessa `.Value` sem `?.`**
+- [x] **E10. `_MenuLateral.cshtml` acessa `.Value` sem `?.`**
   - `MinhaCarteira.AppCliente/Views/Shared/_MenuLateral.cshtml` (L26, 33, 40, 65)
-  - `FirstOrDefault(...).Value` → NRE quando a claim não existe. Correção: `FirstOrDefault(...)?.Value`.
+  - `FirstOrDefault(...).Value` → NRE quando a claim não existe.
+  - **Aplicado**: `FirstOrDefault(...)?.Value` nos 4 pontos.
+  - **Verificado**: compilação `0 avisos / 0 erros`.
 
 - [ ] **E11. `Guid.Parse` sem validação**
   - `MinhaCarteira.AppServer/Controllers/ImportarArquivoController.cs` (L21-27)
