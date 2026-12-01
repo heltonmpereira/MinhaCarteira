@@ -196,11 +196,16 @@ Formato de trabalho: **um item por vez + guia manual** (o assistente não implem
   - Observação: alternativamente `protected virtual bool IgnorarValidacaoPosse => UsuarioEhSuperAdmin;`
     (expressão, igual aos demais virtuais) evitaria o "assign de virtual no construtor" — opcional.
 
-- [ ] **E7. `DefinirUsuarioLogado` ignora `ProprietarioId` nullable**
-  - `MinhaCarteira.AppServer/Controllers/Base/PadraoApiController.cs` (L74-82)
-  - Só define quando a propriedade não é nullable → `Categoria` e `Arquivo` (`ProprietarioId` é `Guid?`)
-    ficam sem dono.
-  - A validar.
+- [x] **E7. `AtribuirItemAoUsuarioLogado` ignora `ProprietarioId` nullable**
+  - `MinhaCarteira.AppServer/Controllers/Base/PadraoApiController.cs` (L64-77)
+  - Só definia o dono quando a propriedade **não** é nullable → `Categoria`, `Arquivo` e `Icone`
+    (`ProprietarioId` é `Guid?`) ficavam sem dono; com o filtro `FiltrarPorUsuarioLogadoOuSemUsuarioEspecificado`
+    viravam registros "globais" visíveis a todos (qualquer usuário autenticado na API).
+  - **Aplicado**: passa a atribuir o dono também para propriedades `Guid?`, **exceto** para `superadmin`/`admin`
+    (que seguem podendo criar registros globais no fluxo da Area Admin). Substituído
+    `item.SetValue("ProprietarioId", IdUsuarioLogado)` por `prop.SetValue(item, id)` tipado (`Guid.TryParse`),
+    necessário para funcionar corretamente com `Guid?`.
+  - **Verificado**: compilação `0 avisos / 0 erros`.
 
 - [x] **E8. Endpoints sem validação de posse (IDOR)**
   - Implementado via `[ValidarPosse]` (`ValidarPosseAttribute` + `IValidacaoPosseController`).
