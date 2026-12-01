@@ -168,10 +168,10 @@ Formato de trabalho: **um item por vez + guia manual** (o assistente não implem
     `routeValues`. Usado em `MeuPerfil` (GET/POST) no `LoginController` (AppCliente).
   - **Verificado**: compilação `0 avisos / 0 erros`.
 
-- [ ] **E5. `BaseRepositorio.DeletarRange` faz hard delete**
-  - `MinhaCarteira.Servico/Repositorio/Base/BaseRepositorio.cs` (L31-42)
+- [x] **E5. `BaseRepositorio.DeletarRange` faz hard delete** — *aceita (mantida como está)*
+  - `MinhaCarteira.Modelo/Repositorio/Base/BaseRepositorio.cs` (L31-42)
   - Usa `Tabela.RemoveRange(objs)` (exclusão física) enquanto o restante do sistema usa soft delete (`Deletado`).
-  - A validar: confirmar se é intencional em algum fluxo.
+  - **Decisão do usuário**: manter o hard delete.
 
 - [x] **E6. `ConfrontarUsuarioLogadoEProprietario` pode lançar NRE**
   - `MinhaCarteira.AppServer/Controllers/Base/PadraoApiController.cs` (L84-104)
@@ -202,12 +202,15 @@ Formato de trabalho: **um item por vez + guia manual** (o assistente não implem
     ficam sem dono.
   - A validar.
 
-- [ ] **E8. Endpoints sem validação de posse (IDOR)**
-  - `MinhaCarteira.AppServer/Controllers/AgendamentoController.cs` (parcelas: obter/alterar/deletar/pagar/restaurar)
-  - `MinhaCarteira.AppServer/Controllers/ContaBancariaController.cs` (`IncrementarPrioridade`,
-    `DecrementarPrioridade`, `Reativar`)
-  - Operam por id sem `ConfrontarUsuarioLogadoEProprietario`.
-  - A validar.
+- [x] **E8. Endpoints sem validação de posse (IDOR)**
+  - Implementado via `[ValidarPosse]` (`ValidarPosseAttribute` + `IValidacaoPosseController`).
+  - `AgendamentoController` (parcelas), `ContaBancariaController`, `MovimentoBancarioController`.
+  - **Regressões corrigidas**: `RestaurarCondicaoParcela` (`typeof(AgendamentoParcela)`),
+    `ConciliarParcela` (`Id => ParcelaId` no request), `EstenderParcelasPor5Anos` (`[ValidarPosse]` default),
+    `RemoverTransferenciaBancaria` (valida só o id do movimento).
+  - `ValidarPosseAttribute`: coleções → todos os itens; objeto com `Id` → usa `Id`;
+    senão o 1º argumento `Guid`/string-guid.
+  - **Verificado**: compilação `0 avisos / 0 erros`.
 
 ### P2 — Médio
 

@@ -1,15 +1,12 @@
 using System;
-using System.Net;
 using Dhani.Utilitarios.Filtro;
 using Dhani.Utilitarios.Helper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MinhaCarteira.AppServer.Model;
-using MinhaCarteira.Definicao.Entidade;
 using MinhaCarteira.Definicao.Helper;
 using MinhaCarteira.Definicao.Interface.Servico.Resposta;
-using MinhaCarteira.Definicao.Modelo;
 using Newtonsoft.Json;
 
 namespace MinhaCarteira.AppServer.Controllers.Base;
@@ -68,10 +65,15 @@ public abstract class PadraoApiController<TServico> : ControllerBase
     {
         const string nomePropriedade = "ProprietarioId";
         var prop = item.GetType().GetProperty(nomePropriedade);
-        if (prop == null) return;
+        
+        if (prop is null || !Guid.TryParse(IdUsuarioLogado, out var id))
+            return;
 
-        if (Nullable.GetUnderlyingType(prop.PropertyType) == null)
-            item.SetValue(nomePropriedade, IdUsuarioLogado);
+        var propriedadeOpcional = Nullable.GetUnderlyingType(prop.PropertyType) != null;
+        if (propriedadeOpcional && (UsuarioEhSuperAdmin || User.IsInRole("admin")))
+            return;
+
+        prop.SetValue(item, id);
     }
 
     protected IActionResult ConfrontarUsuarioLogadoEProprietario<TEntidade>(
