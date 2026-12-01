@@ -66,7 +66,7 @@ public class AgendamentoController(IAgendamentoServico servico, IHttpContextAcce
 
     [Route("restaurar-condicao-parcela")]
     [HttpPost]
-    [ValidarPosse("Agendamento.ProprietarioId", "ObterParcelaPorId", true, typeof(int))]
+    [ValidarPosse("Agendamento.ProprietarioId", "ObterParcelaPorId", true, typeof(AgendamentoParcela))]
     public async Task<IActionResult> RestaurarCondicaoParcela(Guid idParcela) =>
         await Servico.RespostaServicoAsync<int>(
             parameters: [idParcela]);
@@ -86,7 +86,7 @@ public class AgendamentoController(IAgendamentoServico servico, IHttpContextAcce
 
     [Route("estender-parcelas-5-anos/{id:guid}")]
     [HttpPost]
-    [ValidarPosse("Agendamento.ProprietarioId", "ObterParcelaPorId", true, typeof(AgendamentoParcela))]
+    [ValidarPosse]
     public async Task<IActionResult> EstenderParcelasPor5Anos(Guid id) =>
         await Servico.RespostaServicoAsync<Agendamento>(
             parameters: [id]);

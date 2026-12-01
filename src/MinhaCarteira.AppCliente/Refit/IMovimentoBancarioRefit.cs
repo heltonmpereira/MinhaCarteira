@@ -30,5 +30,5 @@ public interface IMovimentoBancarioRefit
     Task<RespostaServico<int>> ConciliarMovimento(Guid idMovimento, string idParcelas);
 
     [Post("/remover-transferencia-bancaria")]
-    Task<RespostaServico<int>> RemoverTransferenciaBancaria(Guid movimentoId, Guid transferenciaId);
+    Task<RespostaServico<int>> RemoverTransferenciaBancaria(Guid id, Guid transferenciaId);
 }
