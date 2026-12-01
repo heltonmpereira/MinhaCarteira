@@ -1,6 +1,9 @@
+using System;
 using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Hosting;
@@ -147,6 +150,54 @@ public class Startup(IConfiguration configuration)
         }
 
         Debug.WriteLine(Configuration["SwaggerEndpoint"]);
+        var swaggerUsuario = Configuration["Swagger:Usuario"];
+        var swaggerSenha = Configuration["Swagger:Senha"];
+        var swaggerProtegido = !string.IsNullOrWhiteSpace(swaggerUsuario);
+
+        if (swaggerProtegido)
+        {
+            if (!env.IsProduction() || swaggerProtegido)
+            {
+                app.Use(async (context, next) =>
+                {
+                    if (!context.Request.Path.StartsWithSegments("/swagger"))
+                    {
+                        await next();
+                        return;
+                    }
+
+                    var cabecalho = context.Request.Headers.Authorization.ToString();
+
+                    if (cabecalho.StartsWith("Basic ", StringComparison.OrdinalIgnoreCase))
+                    {
+                        try
+                        {
+                            var decodificado = Encoding.UTF8.GetString(
+                                Convert.FromBase64String(cabecalho["Basic ".Length..]));
+                            var partes = decodificado.Split(':', 2);
+
+                            if (partes.Length == 2 &&
+                                CryptographicOperations.FixedTimeEquals(
+                                    Encoding.UTF8.GetBytes(partes[0]), Encoding.UTF8.GetBytes(swaggerUsuario)) &&
+                                CryptographicOperations.FixedTimeEquals(
+                                    Encoding.UTF8.GetBytes(partes[1]), Encoding.UTF8.GetBytes(swaggerSenha ?? string.Empty)))
+                            {
+                                await next();
+                                return;
+                            }
+                        }
+                        catch (FormatException)
+                        {
+                            // header Base64 inválido/ausente → cai no 401 abaixo
+                        }
+                    }
+
+                    context.Response.Headers["WWW-Authenticate"] = "Basic realm=\"Swagger\", charset=\"UTF-8\"";
+                    context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                });
+            }
+        }
+
         app.UseSwagger();
         app.UseSwaggerUI(c =>
         {

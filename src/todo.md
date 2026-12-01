@@ -253,10 +253,13 @@ Formato de trabalho: **um item por vez + guia manual** (o assistente não implem
     forma **case-insensitive** — teste empírico com o pacote 2.0.1.1 (net46): `OrderBy("id")` ordenou por `Id` (`OK: 1,2`).
   - Sem alteração necessária.
 
-- [ ] **E14. `DateTime.Now` na expiração do token**
+- [x] **E14. `DateTime.Now` na expiração do token**
   - `MinhaCarteira.Servico/Servico/LoginServico.cs` (L117, L166)
-  - `DataExpericaoToken = DateTime.Now...` divergindo do `UtcNow` usado em `TokenServico`.
-  - A validar.
+  - **Aplicado**: `DateTime.UtcNow.AddMonths(1)` nas duas linhas (alinhado ao `IssuedAt = UtcNow` do `TokenServico`).
+  - **Verificado (teste empírico)**: `EpochTime.GetIntDate(DateTime.Now) == GetIntDate(DateTime.UtcNow)` (pacote
+    `System.IdentityModel.Tokens.Jwt 8.23.0`) → a lib já normalizava Local->UTC; **não era bug funcional**,
+    apenas inconsistência. Alteração de robustez.
+  - **Verificado**: compilação `0 avisos / 0 erros`.
 
 ### Descartados na varredura (não são bugs)
 
