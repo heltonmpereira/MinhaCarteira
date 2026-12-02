@@ -702,4 +702,32 @@ public static class RefitHelper
             "home"
         );
     }
+
+    public static async Task<IActionResult> ChamarServicoProsseguirIndex<
+        TRetorno,
+        T,
+        TPK,
+        TSERVICO
+    >(
+        this IControllerServico<TSERVICO> controller,
+        object model,
+        Func<TSERVICO, Task<RespostaServico<TRetorno>>> obterResposta,
+        string nomePropriedade = null,
+        string actionSucesso = null,
+        [CallerMemberName] string action = null,
+        string controllerName = null
+    )
+    {
+        controllerName ??= controller.ControllerContext.RouteData.Values["controller"].ToString();
+
+        return await controller.ChamarServicoView<RespostaServico<TRetorno>, T, TPK, TSERVICO>(
+            model,
+            obterResposta,
+            true,
+            action,
+            actionSucesso,
+            nomePropriedade,
+            controllerName
+        );
+    }
 }

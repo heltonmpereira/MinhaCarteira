@@ -263,7 +263,7 @@ public class MovimentoBancarioController(
         if (!ModelState.IsValid) return View(model);
 
         var view = await this
-            .ChamarServicoProsseguirHomeIndex<bool, Guid, IMovimentoBancarioRefit>(model)
+            .ChamarServicoProsseguirHomeIndex<bool, Guid, IMovimentoBancarioRefit>(model, servico => servico.Transferir(model))
             .ConfigureAwait(false);
 
         return view is RedirectToActionResult
@@ -274,8 +274,7 @@ public class MovimentoBancarioController(
     [HttpGet]
     public async Task<IActionResult> ConciliarMovimento(Guid id)
     {
-        var view = await this.ChamarServicoView<MovimentoBancarioViewModel, Guid, IMovimentoBancarioRefit>(id, nameof(IMovimentoBancarioRefit.ObterPorId));
-        if (view is not ViewResult result) return view;
+        var view = await this.ChamarServicoView<MovimentoBancarioViewModel, Guid, IMovimentoBancarioRefit>(id, servico => servico.ObterPorId(id)); if (view is not ViewResult result) return view;
         if (result.Model is not MovimentoBancarioViewModel mov) return view;
 
         var item = new ConciliarAgendamentoViewModel(mov);
@@ -286,7 +285,9 @@ public class MovimentoBancarioController(
     public async Task<IActionResult> ConciliarMovimento(Guid idMovimento, string idParcelas)
     {
         if (!ModelState.IsValid) return View();
-        return await this.ChamarServicoProsseguirIndex<int, Guid, IMovimentoBancarioRefit>(new object[] { idMovimento, idParcelas });
+        return await this.ChamarServicoProsseguirIndex<int, Guid, IMovimentoBancarioRefit>(
+            new object[] { idMovimento, idParcelas },
+            servico => servico.ConciliarMovimento(idMovimento, idParcelas));
     }
 
     [HttpGet]
@@ -305,8 +306,9 @@ public class MovimentoBancarioController(
     [HttpGet]
     public async Task<IActionResult> RemoverTransferenciaBancaria(Guid movimentoId, Guid transferenciaId)
     {
-        var view = await this.ChamarServicoView<MovimentoBancarioViewModel, Guid, IMovimentoBancarioRefit>(
+        var view = await this.ChamarServicoView<int, Guid, IMovimentoBancarioRefit>(
             new object[] { movimentoId, transferenciaId },
+            servico => servico.RemoverTransferenciaBancaria(movimentoId, transferenciaId),
             action: "Alterar");
 
         return RedirectToAction(nameof(Alterar), new { id = movimentoId });
