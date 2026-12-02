@@ -19,20 +19,18 @@ public class MovimentoBancarioController(IMovimentoBancarioServico servico, IHtt
     public async Task<IActionResult> Transferir(MovimentoBancarioTransferencia item)
     {
         AtribuirItemAoUsuarioLogado(item);
-        return await Servico
-            .RespostaServicoAsync<bool>([item]);
+        return await Servico.Transferir(item).ToResult();
     }
 
     [Route("conciliar-movimento")]
     [HttpPost]
     [ValidarPosse]
     public async Task<IActionResult> ConciliarMovimento(Guid idMovimento, string idParcelas) =>
-        await Servico.RespostaServicoAsync<int>(
-            parameters: [new Guid(IdUsuarioLogado), idMovimento, idParcelas]);
+        await Servico.ConciliarMovimento(new Guid(IdUsuarioLogado), idMovimento, idParcelas).ToResult();
 
     [Route("remover-transferencia-bancaria")]
     [HttpPost]
     [ValidarPosse]
     public async Task<IActionResult> RemoverTransferenciaBancaria(Guid id, Guid transferenciaId) =>
-        await Servico.RespostaServicoAsync<int>(parameters: [id, transferenciaId]);
+        await Servico.RemoverTransferenciaBancaria(id, transferenciaId).ToResult();
 }

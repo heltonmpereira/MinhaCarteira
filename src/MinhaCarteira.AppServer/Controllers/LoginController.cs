@@ -26,8 +26,7 @@ public class LoginController(ILoginServico servico, IHttpContextAccessor httpCon
     [HttpPost()]
     public async Task<IActionResult> Login(UsuarioLogin loginInfo)
     {
-        var retorno = await Servico.RespostaServicoAsync<UsuarioToken>(
-             parameters: [loginInfo]);
+        var retorno = await Servico.Login(loginInfo).ToResult();
 
         return retorno;
     }
@@ -44,8 +43,7 @@ public class LoginController(ILoginServico servico, IHttpContextAccessor httpCon
         org.Administrador.PasswordHash = registro.Administrador.Password.CriptografarTexto();
         org.Administrador.Organizacao = org;
 
-        var retorno = await Servico.RespostaServicoAsync<Organizacao>(
-             parameters: [org]);
+        var retorno = await Servico.Registrar(org).ToResult();
 
         return retorno;
     }
@@ -54,8 +52,7 @@ public class LoginController(ILoginServico servico, IHttpContextAccessor httpCon
     [HttpPost("redefinirSenha")]
     public async Task<IActionResult> RedefinirSenha(UsuarioSolicitacaoRedefinicaoSenha model)
     {
-        var retorno = await Servico.RespostaServicoAsync<UsuarioRedefinirSenha>(
-             parameters: [model]);
+        var retorno = await Servico.RedefinirSenha(model).ToResult();
 
         return retorno;
     }
@@ -65,22 +62,19 @@ public class LoginController(ILoginServico servico, IHttpContextAccessor httpCon
     public async Task<IActionResult> AlterarSenhaComCodigoRedefinicao(UsuarioRedefinirSenha model)
     {
         model.Password = model.Password.CriptografarTexto();
-        var retorno = await Servico.RespostaServicoAsync<bool>(
-             parameters: [model]);
+        var retorno = await Servico.AlterarSenhaComCodigoRedefinicao(model).ToResult();
 
         return retorno;
     }
 
     [HttpPut("alterarSenha")]
     public async Task<IActionResult> AlterarSenha(AlterarSenha model) =>
-        await Servico.RespostaServicoAsync<bool>(
-             parameters: [model]);
+        await Servico.AlterarSenha(model).ToResult();
 
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> ObterPorId(Guid id)
     {
-        var resposta = await Servico.RespostaServicoAsync<Usuario>(
-            parameters: [id, true]);
+        var resposta = await Servico.ObterPorId(id).ToResult();
     
         return ConfrontarUsuarioLogadoEProprietario<Usuario>(resposta);
     }
@@ -95,8 +89,7 @@ public class LoginController(ILoginServico servico, IHttpContextAccessor httpCon
             return BadRequest(retorno);
         }
 
-        return await Servico.RespostaServicoAsync<Usuario>(
-            parameters: [item]);
+        return await Servico.Alterar(item).ToResult();
     }
 
     [Authorize(Roles = "superadmin,admin")]
@@ -106,7 +99,6 @@ public class LoginController(ILoginServico servico, IHttpContextAccessor httpCon
         var orgSolicitante = User.FindFirst("OrganizacaoId")?.Value;
         var ehSuperAdmin = User.IsInRole("superadmin");
 
-        return await Servico.RespostaServicoAsync<UsuarioToken>(
-            parameters: [id, orgSolicitante, ehSuperAdmin]);
+        return await Servico.AcessarComo(id, orgSolicitante, ehSuperAdmin).ToResult();
     }
 }

@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MinhaCarteira.AppServer.Controllers.Base;
-using MinhaCarteira.AppServer.Helper;
 using MinhaCarteira.AppServer.Model;
 using MinhaCarteira.Definicao.Entidade;
 using MinhaCarteira.Definicao.Interface.Repositorio;
@@ -20,7 +19,6 @@ public class PapelController(IPapelServico servico, IHttpContextAccessor httpCon
 
     [HttpPut("atualizar-usuarios")]
     public async Task<IActionResult> AtualizarUsuarios(Guid id, Guid[] idsUsuario) =>
-        await Servico.RespostaServicoAsync<Papel>(
-            parameters: [id, idsUsuario]);
+        await Servico.AtualizarUsuarios(id, idsUsuario).ToResult();
 
 }

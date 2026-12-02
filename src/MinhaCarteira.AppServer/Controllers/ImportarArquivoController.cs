@@ -26,18 +26,15 @@ public class ImportarArquivoController(IImportarArquivoServico servico, IHttpCon
             return new FalhaValidacaoUsuarioResult();
 
         model.ProprietarioId = idProprietario;
-        return await Servico.RespostaPaginadaServicoAsync<MovimentoBancario>(
-            parameters: [model]);
+        return await Servico.ProcessarArquivo(model).ToPagedResult();
     }
 
     [HttpPost("importar-movimentos")]
     public async Task<IActionResult> ImportarMovimentos(List<MovimentoBancario> itens) =>
-        await Servico.RespostaServicoAsync<bool>(
-            parameters: [itens]);
+        await Servico.ImportarMovimentos(itens).ToResult();
 
     [AllowAnonymous]
     [HttpPost("importar-notificacao")]
     public async Task<IActionResult> ImportarNotificacao(NotificacaoModel model) =>
-        await Servico.RespostaServicoAsync<MovimentoBancario>(
-            parameters: [model]);
+        await Servico.ImportarNotificacao(model).ToResult();
 }
