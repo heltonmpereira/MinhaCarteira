@@ -26,7 +26,7 @@ public interface IAgendamentoRefit
 
     /* PARCELAS */
     [Post("/contas-a-vencer")]
-    Task<RespostaPaginadaServico<AgendamentoParcelaViewModel>> ContasAVencer([Body] FiltroBase criterioJson, bool exibirRegistrosDeletados);
+    Task<RespostaPaginadaServico<AgendamentoParcelaViewModel>> ContasAVencer([Body] FiltroBase criterioJson);
 
     [Get("/obter-parcela/{id}")]
     Task<RespostaServico<AgendamentoParcelaViewModel>> ObterParcelaPorId(Guid id);

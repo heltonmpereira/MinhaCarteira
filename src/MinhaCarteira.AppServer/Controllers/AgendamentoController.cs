@@ -32,9 +32,8 @@ public class AgendamentoController(IAgendamentoServico servico, IHttpContextAcce
 
     [Route("contas-a-vencer")]
     [HttpPost]
-    public async Task<IActionResult> ContasAVencer([FromBody] FiltroBase criterioJson, bool exibirRegistrosDeletados) =>
-        await Servico.RespostaPaginadaServicoAsync<AgendamentoParcela>(
-            criterio: FiltroAgendamento(criterioJson.ToJson()));
+    public async Task<IActionResult> ContasAVencer([FromBody] FiltroBase criterioJson) =>
+        await Servico.ContasAVencer(criterioJson).ToPagedResult();
 
     [Route("obter-parcela/{id:guid}")]
     [HttpGet]
