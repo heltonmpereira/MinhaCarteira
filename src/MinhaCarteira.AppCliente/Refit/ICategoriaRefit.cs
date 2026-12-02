@@ -1,25 +1,23 @@
 ﻿using System;
-using System.Threading.Tasks;
-using MinhaCarteira.AppCliente.Models;
+using MinhaCarteira.AppCliente.Refit.Base;
 using MinhaCarteira.AppCliente.ViewModel;
-using Refit;
 
 namespace MinhaCarteira.AppCliente.Refit;
 
-public interface ICategoriaRefit
+public interface ICategoriaRefit : IBaseRefit<CategoriaViewModel, Guid>
 {
-    [Get("/")]
-    Task<RespostaPaginadaServico<CategoriaViewModel>> Navegar(string criterioJson, bool exibirRegistrosDeletados);
+    //[Get("/")]
+    //Task<RespostaPaginadaServico<CategoriaViewModel>> Navegar(string criterioJson, bool exibirRegistrosDeletados);
 
-    [Get("/{id}")]
-    Task<RespostaServico<CategoriaViewModel>> ObterPorId(Guid id);
+    //[Get("/{id}")]
+    //Task<RespostaServico<CategoriaViewModel>> ObterPorId(Guid id);
 
-    [Put("/")]
-    Task<RespostaServico<CategoriaViewModel>> Alterar(CategoriaViewModel item);
+    //[Put("/")]
+    //Task<RespostaServico<CategoriaViewModel>> Alterar(CategoriaViewModel item);
 
-    [Post("/")]
-    Task<RespostaServico<CategoriaViewModel>> Incluir(CategoriaViewModel item);
+    //[Post("/")]
+    //Task<RespostaServico<CategoriaViewModel>> Incluir(CategoriaViewModel item);
 
-    [Delete("/{id}")]
-    Task<RespostaServico<int>> Deletar(Guid id);
+    //[Delete("/{id}")]
+    //Task<RespostaServico<int>> Deletar(Guid id);
 }
