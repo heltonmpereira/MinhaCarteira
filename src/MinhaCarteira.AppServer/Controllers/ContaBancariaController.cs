@@ -45,8 +45,7 @@ public class ContaBancariaController(IContaBancariaServico servico, IHttpContext
     [HttpPost]
     [ValidarPosse]
     public async Task<IActionResult> Reativar(Guid id) =>
-    await Servico.RespostaServicoAsync<bool>(
-        parameters: [id]);
+    await Servico.Reativar(id).ToResult();
 
     [Route("atualizar-saldos")]
     [HttpPost]
