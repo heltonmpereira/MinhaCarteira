@@ -5,14 +5,16 @@ using Microsoft.AspNetCore.Mvc;
 using MinhaCarteira.AppCliente.Controllers.Base;
 using MinhaCarteira.AppCliente.Models.Interface;
 using MinhaCarteira.AppCliente.ViewModel.Base;
+using MinhaCarteira.AppCliente.Refit.Base;
 
 namespace MinhaCarteira.AppCliente.Areas.Admin.Controllers.Base;
 
 //[Authorize(Roles = "admin,usuariologado")] 
 [Area("Admin")]
-public abstract class BaseAdminController<T, TPK, TSERVICO>(TSERVICO servico, IHttpContextAccessor httpContextAccessor)
-    : BaseController<T, TPK, TSERVICO>(servico, httpContextAccessor)
+public abstract class BaseAdminController<T, TPK, TServico>(TServico servico, IHttpContextAccessor httpContextAccessor)
+    : BaseController<T, TPK, TServico>(servico, httpContextAccessor)
     where T : BaseViewModel, IEntidade<TPK>
+    where TServico : IBaseLeituraRefit<T, TPK>
 {
     [Authorize(Roles = "superadmin,admin")]
     public override Task<IActionResult> Index(int page = 1)

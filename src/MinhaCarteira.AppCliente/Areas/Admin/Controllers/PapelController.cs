@@ -19,22 +19,23 @@ public class PapelController(
     : Base.BaseAdminController<PapelViewModel, Guid, IPapelRefit>(servico, httpContextAccessor)
 {
     public async Task<IActionResult> Usuarios(Guid id) =>
-        await this.ChamarServicoView<PapelViewModel, Guid, IPapelRefit>(id, "ObterPorId");
+        await this.ChamarServicoView<PapelViewModel, Guid, IPapelRefit>(
+            id,
+            servico => servico.ObterPorId(id));
 
     [HttpPost]
     public async Task<IActionResult> Usuarios(string id, string idUsuarios)
     {
         Guid[] guidUsuarios = null;
         if (!string.IsNullOrWhiteSpace(idUsuarios))
-            guidUsuarios = idUsuarios
+            guidUsuarios = [.. idUsuarios
                 .Split(',', StringSplitOptions.RemoveEmptyEntries)
                 .Distinct()
-                .Select(s => new Guid(s))
-                .ToArray();
+                .Select(s => new Guid(s))];
 
         var view = await this.ChamarServicoProsseguirIndex<PapelViewModel, Guid, IPapelRefit>(
             model: new object[] { new Guid(id), guidUsuarios },
-            apiMetodo: nameof(IPapelRefit.AtualizarUsuarios));
+            obterResposta: servico => servico.AtualizarUsuarios(new Guid(id), guidUsuarios));
 
         return view;
     }

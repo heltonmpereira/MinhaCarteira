@@ -12,7 +12,7 @@ public interface IAgendamentoRefit : IBaseRefit<AgendamentoViewModel, Guid>
 {
     /* PARCELAS */
     [Post("/contas-a-vencer")]
-    Task<RespostaPaginadaServico<AgendamentoParcelaViewModel>> ContasAVencer([Body] FiltroBase criterioJson);
+    Task<RespostaPaginadaServico<AgendamentoParcelaViewModel>> ContasAVencer([Body] FiltroBase criterioJson, bool exibirRegistrosDeletados);
 
     [Get("/obter-parcela/{id}")]
     Task<RespostaServico<AgendamentoParcelaViewModel>> ObterParcelaPorId(Guid id);

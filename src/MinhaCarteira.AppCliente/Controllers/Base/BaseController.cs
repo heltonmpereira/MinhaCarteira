@@ -13,14 +13,16 @@ using MinhaCarteira.AppCliente.Filter;
 using MinhaCarteira.AppCliente.Helper;
 using MinhaCarteira.AppCliente.Models;
 using MinhaCarteira.AppCliente.Models.Interface;
+using MinhaCarteira.AppCliente.Refit.Base;
 using MinhaCarteira.AppCliente.ViewModel.Base;
 using Newtonsoft.Json;
 
 namespace MinhaCarteira.AppCliente.Controllers.Base;
 
 [BreadcrumbActionFilter]
-public abstract class BaseController<T, TPK, TSERVICO> : PadraoController, IControllerPaginadoServico<TSERVICO>
+public abstract class BaseController<T, TPK, TServico> : PadraoController, IControllerPaginadoServico<TServico>
     where T : BaseViewModel, IEntidade<TPK>
+    where TServico : IBaseLeituraRefit<T, TPK>
 {
     protected virtual bool ExibirRegistrosDeletados { get; set; } = false;
     protected IHttpContextAccessor _httpContextAcessor;
@@ -28,7 +30,8 @@ public abstract class BaseController<T, TPK, TSERVICO> : PadraoController, ICont
     protected virtual string OrdenacaoPadrao { get; set; }
     protected virtual int ItensPorPaginaPadrao { get; set; } = 20;
 
-    public TSERVICO Servico { get; }
+    public TServico Servico { get; }
+    private static Guid ConverterId(TPK id) => (Guid)(object)id;
 
     private BaseController(IHttpContextAccessor httpContextAccessor)
     {
@@ -41,7 +44,7 @@ public abstract class BaseController<T, TPK, TSERVICO> : PadraoController, ICont
         if (!string.IsNullOrWhiteSpace(idUsuarioLogado))
             IdUsuarioLogado = Guid.Parse(idUsuarioLogado);
     }
-    protected BaseController(TSERVICO servico, IHttpContextAccessor httpContextAccessor) : this(httpContextAccessor)
+    protected BaseController(TServico servico, IHttpContextAccessor httpContextAccessor) : this(httpContextAccessor)
     {
         Servico = servico;
     }
@@ -83,7 +86,12 @@ public abstract class BaseController<T, TPK, TSERVICO> : PadraoController, ICont
             ItensPorPagina = ItensPorPaginaPadrao
         };
 
-        return await this.ChamarServicoPaginado<T, TPK, TSERVICO>(criterio, ExibirRegistrosDeletados);
+        return await this.ChamarServicoPaginado<T, TPK, TServico>(
+            criterio,
+            (servico, c) => servico.Navegar(
+                JsonConvert.SerializeObject(c.OrganizarIdFiltros()),
+                ExibirRegistrosDeletados
+            ));
     }
     [HttpPost]
     public virtual ActionResult IndexFiltrado(CriterioViewModel model)
@@ -117,18 +125,27 @@ public abstract class BaseController<T, TPK, TSERVICO> : PadraoController, ICont
             criterio.AdicionarFiltro("Tela", model.FiltroAtual);
 
         ModelState.Clear();
-        return await this.ChamarServicoPaginado<T, TPK, TSERVICO>(criterio, ExibirRegistrosDeletados);
+        return await this.ChamarServicoPaginado<T, TPK, TServico>(
+            criterio,
+            (servico, c) => servico.Navegar(
+                JsonConvert.SerializeObject(c.OrganizarIdFiltros()),
+                ExibirRegistrosDeletados
+            )
+        );
     }
 
     public virtual async Task<IActionResult> Detalhes(TPK id)
     {
-        return await this.ChamarServicoView<T, TPK, TSERVICO>(id, "ObterPorId");
+        return await this.ChamarServicoView<T, TPK, TServico>(
+           id,
+           servico => servico.ObterPorId(ConverterId(id))
+       );
     }
 
     protected virtual async Task<T> ObterPorId(TPK id)
     {
         var resposta = await Servico
-            .ExecutarServico<RespostaServico<T>, T, TPK>([id])
+            .ObterPorId(ConverterId(id))
             .ConfigureAwait(false);
 
         var item = resposta.Dados;
@@ -137,7 +154,11 @@ public abstract class BaseController<T, TPK, TSERVICO> : PadraoController, ICont
     }
     public virtual async Task<IActionResult> Alterar(TPK id)
     {
-        var retorno = await this.ChamarServicoView<T, TPK, TSERVICO>(id, "ObterPorId");
+        var retorno = await this.ChamarServicoView<T, TPK, TServico>(
+            id,
+            servico => servico.ObterPorId(ConverterId(id))
+        );
+
         return retorno;
     }
     [HttpPost]
@@ -149,7 +170,10 @@ public abstract class BaseController<T, TPK, TSERVICO> : PadraoController, ICont
             return View(item);
         }
         item = ExecutarAntesSalvar(item);
-        return await this.ChamarServicoProsseguirIndex<T, TPK, TSERVICO>(item);
+        return await this.ChamarServicoProsseguirIndex<T, TPK, TServico>(
+            item,
+            servico => ((IBaseRefit<T, TPK>)servico).Alterar(item)
+        );
     }
 
     public virtual Task InicializarObjeto(object instancia)
@@ -177,17 +201,26 @@ public abstract class BaseController<T, TPK, TSERVICO> : PadraoController, ICont
         }
 
         item = ExecutarAntesSalvar(item);
-        return await this.ChamarServicoProsseguirIndex<T, TPK, TSERVICO>(item);
+        return await this.ChamarServicoProsseguirIndex<T, TPK, TServico>(
+            item,
+            servico => ((IBaseRefit<T, TPK>)servico).Incluir(item)
+        );
     }
 
     public virtual async Task<IActionResult> Deletar(TPK id)
     {
-        return await this.ChamarServicoView<T, TPK, TSERVICO>(id, "ObterPorId");
+        return await this.ChamarServicoView<T, TPK, TServico>(
+            id,
+            servico => servico.ObterPorId(ConverterId(id))
+        );
     }
     [HttpPost]
     public virtual async Task<IActionResult> Deletar(T item)
     {
-        return await this.ChamarServicoProsseguirIndex<int, T, TPK, TSERVICO>(item.Id);
+        return await this.ChamarServicoProsseguirIndex<RespostaServico<int>, T, TPK, TServico>(
+            item.Id,
+            servico => ((IBaseRefit<T, TPK>)servico).Deletar(ConverterId(item.Id))
+        );
     }
 
     [HttpGet]
@@ -223,7 +256,14 @@ public abstract class BaseController<T, TPK, TSERVICO> : PadraoController, ICont
     public virtual async Task<JsonResult> ObterTodos(string prefix)
     {
         var criterio = ObterFiltroPadraoProcurarTodos(prefix);
-        var view = await this.ChamarServicoPaginado<T, TPK, TSERVICO>(criterio, false);
+        var view = await this.ChamarServicoPaginado<T, TPK, TServico>(
+                    criterio,
+                    (servico, c) => servico.Navegar(
+                        JsonConvert.SerializeObject(c.OrganizarIdFiltros()),
+                        false
+                    )
+                );
+        
         if (view is not ViewResult result)
             return Json(new
             {

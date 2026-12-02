@@ -28,19 +28,28 @@ public class ContaBancariaController : BaseController<ContaBancariaViewModel, Gu
     [HttpGet]
     public async Task<IActionResult> Reativar(Guid id)
     {
-        return await this.ChamarServicoProsseguirIndex<bool, Guid, IContaBancariaRefit>(id);
+        return await this.ChamarServicoProsseguirIndex<bool, Guid, IContaBancariaRefit>(
+            id,
+            servico => servico.Reativar(id)
+        );
     }
 
     [HttpGet]
     public async Task<IActionResult> IncrementarPrioridade(Guid id)
     {
-        return await this.ChamarServicoProsseguirIndex<bool, Guid, IContaBancariaRefit>(id);
+        return await this.ChamarServicoProsseguirIndex<bool, Guid, IContaBancariaRefit>(
+            id,
+            servico => servico.IncrementarPrioridade(id)
+        );
     }
 
     [HttpGet]
     public async Task<IActionResult> DecrementarPrioridade(Guid id)
     {
-        return await this.ChamarServicoProsseguirIndex<bool, Guid, IContaBancariaRefit>(id);
+        return await this.ChamarServicoProsseguirIndex<bool, Guid, IContaBancariaRefit>(
+            id,
+            servico => servico.DecrementarPrioridade(id)
+        );
     }
 
     [HttpPost]
@@ -138,14 +147,18 @@ public class ContaBancariaController : BaseController<ContaBancariaViewModel, Gu
     [HttpGet]
     public async Task<IActionResult> AtualizarSaldos()
     {
-        return await this.ChamarServicoProsseguirIndex<bool, Guid, IContaBancariaRefit>(null);
+        return await this.ChamarServicoProsseguirIndex<bool, Guid, IContaBancariaRefit>(
+            null,
+            servico => servico.AtualizarSaldos()
+        );
     }
 
     [HttpGet]
     public async Task<IActionResult> ImportarMovimentos(Guid id)
     {
         return await this.ChamarServicoView<ContaBancariaViewModel, Guid, IContaBancariaRefit>(
-            model: id,
-            apiMetodo: nameof(IContaBancariaRefit.ObterPorId));
+            id,
+            servico => servico.ObterPorId(id)
+        );
     }
 }
