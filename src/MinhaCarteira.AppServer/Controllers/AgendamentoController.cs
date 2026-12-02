@@ -32,62 +32,71 @@ public class AgendamentoController(IAgendamentoServico servico, IHttpContextAcce
 
     [Route("contas-a-vencer")]
     [HttpPost]
-    public async Task<IActionResult> ContasAVencer([FromBody] FiltroBase criterioJson, bool exibirRegistrosDeletados) =>
-        await Servico.RespostaPaginadaServicoAsync<AgendamentoParcela>(
-            criterio: FiltroAgendamento(criterioJson.ToJson()));
+    public async Task<IActionResult> ContasAVencer([FromBody] FiltroBase criterioJson) =>
+        await Servico.ContasAVencer(criterioJson).ToPagedResult();
 
     [Route("obter-parcela/{id:guid}")]
     [HttpGet]
-    [ValidarPosse("Agendamento.ProprietarioId", "ObterParcelaPorId", true, typeof(AgendamentoParcela))]
+    [ValidarPosse("Agendamento.ProprietarioId", "ObterParcelaPorId")]
     public async Task<IActionResult> ObterParcelaPorId(Guid id) =>
-        await Servico.RespostaServicoAsync<AgendamentoParcela>(
-            parameters: [id, true]);
+        await Servico.ObterParcelaPorId(id).ToResult();
 
     [Route("alterar-parcela")]
     [HttpPost]
-    [ValidarPosse("Agendamento.ProprietarioId", "ObterParcelaPorId", true, typeof(AgendamentoParcela))]
+    [ValidarPosse("Agendamento.ProprietarioId", "ObterParcelaPorId")]
     public async Task<IActionResult> AlterarParcela([FromBody] AgendamentoParcela parcela) =>
-        await Servico.RespostaServicoAsync<AgendamentoParcela>(
-            parameters: [parcela]);
+        await Servico.AlterarParcela(parcela).ToResult();
 
     [Route("deletar-parcela/{id:guid}")]
     [HttpPost]
-    [ValidarPosse("Agendamento.ProprietarioId", "ObterParcelaPorId", true, typeof(AgendamentoParcela))]
+    [ValidarPosse("Agendamento.ProprietarioId", "ObterParcelaPorId")]
     public async Task<IActionResult> DeletarParcela(Guid id) =>
-        await Servico.RespostaServicoAsync<int>(
-            parameters: [id]);
+        await Servico.DeletarParcela(id).ToResult();
 
     [Route("pagar-parcela")]
     [HttpPost]
-    [ValidarPosse("Agendamento.ProprietarioId", "ObterParcelaPorId", true, typeof(AgendamentoParcela))]
+    [ValidarPosse("Agendamento.ProprietarioId", "ObterParcelaPorId")]
     public async Task<IActionResult> PagarParcela([FromBody] AgendamentoParcela parcela) =>
-        await Servico.RespostaServicoAsync<AgendamentoParcela>(
-            parameters: [parcela]);
+        await Servico.PagarParcela(parcela).ToResult();
 
     [Route("restaurar-condicao-parcela")]
     [HttpPost]
-    [ValidarPosse("Agendamento.ProprietarioId", "ObterParcelaPorId", true, typeof(AgendamentoParcela))]
+    [ValidarPosse("Agendamento.ProprietarioId", "ObterParcelaPorId")]
     public async Task<IActionResult> RestaurarCondicaoParcela(Guid idParcela) =>
-        await Servico.RespostaServicoAsync<int>(
-            parameters: [idParcela]);
+        await Servico.RestaurarCondicaoParcela(idParcela).ToResult();
 
     [Route("conciliar-parcela")]
     [HttpPost]
-    [ValidarPosse("Agendamento.ProprietarioId", "ObterParcelaPorId", true, typeof(AgendamentoParcela))]
+    [ValidarPosse("Agendamento.ProprietarioId", "ObterParcelaPorId")]
     public async Task<IActionResult> ConciliarParcela(ConciliarParcelaRequest dados) =>
-        await Servico.RespostaServicoAsync<int>(
-            parameters: [new Guid(IdUsuarioLogado), dados.ParcelaId, dados.MovimentosBancariosId]);
+        await Servico.ConciliarParcela(
+            new Guid(IdUsuarioLogado), 
+            dados.ParcelaId, 
+            dados.MovimentosBancariosId)
+        .ToResult();
 
     [Route("conciliar-parcelas-a-partir-dashboard-monitor")]
     [HttpPost]
     public async Task<IActionResult> ConciliarParcelasAPartirDashboardMonitor(string mesANo) =>
-        await Servico.RespostaServicoAsync<bool>(
-            parameters: new[] { mesANo });
+        await Servico.ConciliarParcelasAPartirDashboardMonitor(mesANo).ToResult();
 
     [Route("estender-parcelas-5-anos/{id:guid}")]
     [HttpPost]
     [ValidarPosse]
     public async Task<IActionResult> EstenderParcelasPor5Anos(Guid id) =>
-        await Servico.RespostaServicoAsync<Agendamento>(
-            parameters: [id]);
+        await Servico.EstenderParcelasPor5Anos(id).ToResult();
+
+    public override async Task<IActionResult> RegistroPertenceAoUsuarioLogadoAsync(
+        Guid id,
+        string caminhoPropriedade = null,
+        bool adicionarIncludes = false,
+        string nomeMetodo = "ObterPorId",
+        Type tipo = default)
+    {
+        var resposta = nomeMetodo == nameof(IAgendamentoServico.ObterParcelaPorId)
+            ? await Servico.ObterParcelaPorId(id, adicionarIncludes).ToResult()
+            : await Servico.ObterPorId(id, adicionarIncludes).ToResult();
+
+        return ConfrontarUsuarioLogadoEProprietario(resposta, caminhoPropriedade, tipo);
+    }
 }

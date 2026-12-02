@@ -1,5 +1,4 @@
 ﻿using System;
-using System.CodeDom;
 using System.Threading.Tasks;
 using Dhani.Utilitarios.Filtro;
 using Microsoft.AspNetCore.Http;
@@ -7,12 +6,14 @@ using Microsoft.AspNetCore.Mvc;
 using MinhaCarteira.AppServer.Helper;
 using MinhaCarteira.AppServer.Model;
 using MinhaCarteira.Definicao.Interface.Entidade;
+using MinhaCarteira.Definicao.Interface.Servico.Base;
 
 namespace MinhaCarteira.AppServer.Controllers.Base;
 
 public abstract class BaseLeituraApiController<TEntidade, TPK, TServico>(TServico servico, IHttpContextAccessor httpContextAccessor)
     : PadraoApiController<TServico>(servico, httpContextAccessor), IValidacaoPosseController<TPK>
     where TEntidade : class, IEntidade<TPK>
+    where TServico : IServicoLeitura<TEntidade, TPK>
 {
     [HttpGet]
     public virtual async Task<IActionResult> Navegar(string criterioJson, bool exibirRegistrosDeletados = false)
@@ -36,28 +37,25 @@ public abstract class BaseLeituraApiController<TEntidade, TPK, TServico>(TServic
             filtroInicial.AdicionarGrupo(grupoRegistrosDeletados);
         }
 
-        return await Servico.RespostaPaginadaServicoAsync<TEntidade>(criterio: filtroInicial);
+        return await Servico.Navegar(filtroInicial).ToPagedResult();
     }
 
     [HttpGet("{id}")]
     public virtual async Task<IActionResult> ObterPorId(TPK id)
     {
-        var resposta = await Servico.RespostaServicoAsync<TEntidade>(parameters: [id, true]);
+        var resposta = await Servico.ObterPorId(id, true).ToResult();
         return ConfrontarUsuarioLogadoEProprietario<TEntidade>(resposta);
     }
 
     [NonAction]
-    public async Task<IActionResult> RegistroPertenceAoUsuarioLogadoAsync(
+    public virtual async Task<IActionResult> RegistroPertenceAoUsuarioLogadoAsync(
         TPK id, 
         string caminhoPropriedade = null, 
         bool adicionarIncludes = false, 
         string nomeMetodo = "ObterPorId", 
         Type tipo = default)
     {
-        var resposta = await Servico.RespostaServicoAsync(
-            tipo ?? typeof(TEntidade),
-            parameters: [id, adicionarIncludes], 
-            nomeMetodo);
+        var resposta = await Servico.ObterPorId(id, adicionarIncludes).ToResult();
 
         return ConfrontarUsuarioLogadoEProprietario(resposta, caminhoPropriedade, tipo);
     }
