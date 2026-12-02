@@ -24,7 +24,7 @@ public abstract class BaseApiController<TEntidade, TPK, TServico, TRepositorio>(
     public virtual async Task<IActionResult> Incluir(TEntidade item)
     {
         AtribuirItemAoUsuarioLogado(item);
-        return await Servico.RespostaServicoAsync<TEntidade>(parameters: [item]);
+        return await Servico.Incluir(item).ToResult();
     }
 
     [HttpPut]
@@ -32,16 +32,16 @@ public abstract class BaseApiController<TEntidade, TPK, TServico, TRepositorio>(
     public async Task<IActionResult> Alterar(TEntidade item)
     {
         AtribuirItemAoUsuarioLogado(item);
-        return await Servico.RespostaServicoAsync<TEntidade>(parameters: [item]);
+        return await Servico.Alterar(item).ToResult();
     }
 
     [HttpDelete("{id}")]
     [ValidarPosse]
     public async Task<IActionResult> Deletar(TPK id) => 
-        await Servico.RespostaServicoAsync<int>(parameters: [id]);
+        await Servico.Deletar(id).ToResult();
 
     [HttpDelete("DeletarRange")]
     [ValidarPosse]
     public async Task<IActionResult> DeletarRange(TPK[] ids) =>
-        await Servico.RespostaServicoAsync<int>(parameters: [ids]);
+        await Servico.DeletarRange(ids).ToResult();
 }

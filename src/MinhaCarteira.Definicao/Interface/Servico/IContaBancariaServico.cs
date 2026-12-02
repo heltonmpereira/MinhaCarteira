@@ -13,4 +13,5 @@ public interface IContaBancariaServico : IServico<ContaBancaria, Guid, IContaBan
     Task<IRespostaServico<bool>> IncrementarPrioridade(Guid id);
     Task<IRespostaServico<bool>> DecrementarPrioridade(Guid id);
     Task<IRespostaServico<bool>> Reordenar(Guid[] idsOrdenados, Guid proprietarioId);
+    Task<IRespostaServico<bool>> AtualizarSaldos();
 }
