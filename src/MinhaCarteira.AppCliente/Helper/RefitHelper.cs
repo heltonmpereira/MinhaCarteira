@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Linq;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using Dhani.Utilitarios.Filtro;
@@ -25,7 +26,7 @@ public static class RefitHelper
     )
     {
         var metodo =
-            servico.GetType().GetMethod(nomeMetodo)
+            ObterMetodo(servico.GetType(), nomeMetodo)
             ?? throw new Exception(
                 $"Não foi possível localizar o método '{nomeMetodo}' na API '{servico.GetType().Name}'."
             );
@@ -39,6 +40,37 @@ public static class RefitHelper
         var resultado = (TRetorno)valor;
 
         return resultado;
+    }
+
+    private static MethodInfo ObterMetodo(Type tipoServico, string nomeMetodo)
+    {
+        var metodo = tipoServico.GetMethod(
+            nomeMetodo,
+            BindingFlags.Public | BindingFlags.Instance
+        );
+        if (metodo != null)
+            return metodo;
+
+        foreach (var interfaceTipo in tipoServico.GetInterfaces())
+        {
+            var metodoInterface = interfaceTipo.GetMethod(
+                nomeMetodo,
+                BindingFlags.Public | BindingFlags.Instance
+            );
+            if (metodoInterface == null)
+                continue;
+
+            var mapa = tipoServico.GetInterfaceMap(interfaceTipo);
+            for (var i = 0; i < mapa.InterfaceMethods.Length; i++)
+            {
+                if (!mapa.InterfaceMethods[i].Equals(metodoInterface))
+                    continue;
+
+                return mapa.TargetMethods[i];
+            }
+        }
+
+        return null;
     }
 
     public static async Task<IActionResult> ChamarServicoPaginado<T, TPK, TSERVICO>(

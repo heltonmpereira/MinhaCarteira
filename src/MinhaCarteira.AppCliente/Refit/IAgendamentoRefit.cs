@@ -2,28 +2,14 @@ using System;
 using System.Threading.Tasks;
 using Dhani.Utilitarios.Filtro;
 using MinhaCarteira.AppCliente.Models;
+using MinhaCarteira.AppCliente.Refit.Base;
 using MinhaCarteira.AppCliente.ViewModel;
 using Refit;
 
 namespace MinhaCarteira.AppCliente.Refit;
 
-public interface IAgendamentoRefit
+public interface IAgendamentoRefit : IBaseRefit<AgendamentoViewModel, Guid>
 {
-    [Get("/")]
-    Task<RespostaPaginadaServico<AgendamentoViewModel>> Navegar(string criterioJson, bool exibirRegistrosDeletados);
-
-    [Get("/{id}")]
-    Task<RespostaServico<AgendamentoViewModel>> ObterPorId(Guid id);
-
-    [Put("/")]
-    Task<RespostaServico<AgendamentoViewModel>> Alterar(AgendamentoViewModel item);
-
-    [Post("/")]
-    Task<RespostaServico<AgendamentoViewModel>> Incluir(AgendamentoViewModel item);
-
-    [Delete("/{id}")]
-    Task<RespostaServico<int>> Deletar(Guid id);
-
     /* PARCELAS */
     [Post("/contas-a-vencer")]
     Task<RespostaPaginadaServico<AgendamentoParcelaViewModel>> ContasAVencer([Body] FiltroBase criterioJson);

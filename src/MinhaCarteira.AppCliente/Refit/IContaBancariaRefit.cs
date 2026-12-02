@@ -9,21 +9,6 @@ namespace MinhaCarteira.AppCliente.Refit;
 
 public interface IContaBancariaRefit : IBaseRefit<ContaBancariaViewModel, Guid>
 {
-    //[Get("/")]
-    //Task<RespostaPaginadaServico<ContaBancariaViewModel>> Navegar(string criterioJson, bool exibirRegistrosDeletados);
-
-    //[Get("/{id}")]
-    //Task<RespostaServico<ContaBancariaViewModel>> ObterPorId(Guid id);
-
-    //[Put("/")]
-    //Task<RespostaServico<ContaBancariaViewModel>> Alterar(ContaBancariaViewModel item);
-
-    //[Post("/")]
-    //Task<RespostaServico<ContaBancariaViewModel>> Incluir(ContaBancariaViewModel item);
-
-    //[Delete("/{id}")]
-    //Task<RespostaServico<int>> Deletar(Guid id);
-
     [Post("/incrementar-prioridade/{id}")]
     Task<RespostaServico<bool>> IncrementarPrioridade(Guid id);
 

@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 using MinhaCarteira.AppCliente.Models;
 using Refit;
 
@@ -10,5 +11,5 @@ public interface IBaseLeituraRefit<T, TPK>
     Task<RespostaPaginadaServico<T>> Navegar(string criterioJson, bool exibirRegistrosDeletados);
 
     [Get("/{id}")]
-    Task<RespostaServico<T>> ObterPorId(TPK id);
+    Task<RespostaServico<T>> ObterPorId(Guid id);
 }
