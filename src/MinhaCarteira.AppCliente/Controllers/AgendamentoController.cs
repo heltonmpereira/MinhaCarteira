@@ -218,7 +218,7 @@ public class AgendamentoController(
     {
         var filtro = BuildFiltro(model, "Data", "Agendamento.");
         //var json = JsonConvert.SerializeObject(filtro.OrganizarIdFiltros());
-        var resp = await Servico.ContasAVencer(filtro.OrganizarIdFiltros() as FiltroBase, ExibirRegistrosDeletados).ConfigureAwait(false);
+        var resp = await Servico.ContasAVencer(filtro.OrganizarIdFiltros() as FiltroBase).ConfigureAwait(false);
 
         return Json(resp.Dados);
     }
