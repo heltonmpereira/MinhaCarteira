@@ -19,15 +19,13 @@ public class ContaBancariaController(IContaBancariaServico servico, IHttpContext
     [HttpPost]
     [ValidarPosse]
     public async Task<IActionResult> IncrementarPrioridade(Guid id) =>
-        await Servico.RespostaServicoAsync<bool>(
-            parameters: [id]);
+        await Servico.IncrementarPrioridade(id).ToResult();
 
     [Route("decrementar-prioridade/{id:guid}")]
     [HttpPost]
     [ValidarPosse]
     public async Task<IActionResult> DecrementarPrioridade(Guid id) =>
-        await Servico.RespostaServicoAsync<bool>(
-            parameters: [id]);
+        await Servico.DecrementarPrioridade(id).ToResult();
 
     [Route("reordenar")]
     [HttpPost]
@@ -39,7 +37,7 @@ public class ContaBancariaController(IContaBancariaServico servico, IHttpContext
             return BadRequest();
         }
 
-        var resultado = await ((IContaBancariaServico)Servico).Reordenar(idsOrdenados, new Guid(IdUsuarioLogado));
+        var resultado = await Servico.Reordenar(idsOrdenados, new Guid(IdUsuarioLogado));
         return resultado.BemSucedido ? NoContent() : BadRequest(resultado);
     }
 
@@ -53,8 +51,7 @@ public class ContaBancariaController(IContaBancariaServico servico, IHttpContext
     [Route("atualizar-saldos")]
     [HttpPost]
     public async Task<IActionResult> AtualizarSaldos() =>
-        await Servico.RespostaServicoAsync<bool>(
-            parameters: null);
+        await Servico.AtualizarSaldos().ToResult();
 
     [Route("obter-contas-visiveis-na-tela-inicial")]
     [HttpPost]
@@ -76,6 +73,6 @@ public class ContaBancariaController(IContaBancariaServico servico, IHttpContext
             Valor = false
         });
 
-        return await Servico.RespostaPaginadaServicoAsync<ContaBancaria>(criterio, null, nameof(Navegar));
+        return await Servico.Navegar(criterio).ToPagedResult();
     }
 }
