@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -21,7 +22,7 @@ namespace MinhaCarteira.AppCliente.Controllers.Base;
 
 [BreadcrumbActionFilter]
 public abstract class BaseController<T, TPK, TServico> : PadraoController, IControllerPaginadoServico<TServico>
-    where T : BaseViewModel, IEntidade<TPK>
+    where T : BaseViewModel, IEntidade<TPK>, new()
     where TServico : IBaseLeituraRefit<T, TPK>
 {
     protected virtual bool ExibirRegistrosDeletados { get; set; } = false;
@@ -32,6 +33,13 @@ public abstract class BaseController<T, TPK, TServico> : PadraoController, ICont
 
     public TServico Servico { get; }
     private static Guid ConverterId(TPK id) => (Guid)(object)id;
+
+    private static readonly HashSet<string> _propsBaseViewModel = typeof(BaseViewModel)
+         .GetProperties()
+         .Select(sel => sel.Name)
+         .ToHashSet();
+
+    private static readonly ConcurrentDictionary<Type, PropertyInfo[]> _cacheProps = new();
 
     private BaseController(IHttpContextAccessor httpContextAccessor)
     {
@@ -54,13 +62,10 @@ public abstract class BaseController<T, TPK, TServico> : PadraoController, ICont
     }
     public virtual List<SelectListItem> ObterColunasFiltro(Type tipo, string prefixo = null, int nivel = 0)
     {
-        var propsVm = typeof(BaseViewModel).GetProperties()
-            .Select(sel => sel.Name)
-            .ToList();
-
-        var propsObj = tipo.GetProperties(BindingFlags.Instance | BindingFlags.Public)
-            .Where(w => !propsVm.Contains(w.Name))
-            .ToList();
+        var propsObj = _cacheProps.GetOrAdd(
+            tipo,
+            t => [.. t.GetProperties(BindingFlags.Instance | BindingFlags.Public)
+                      .Where(w => !_propsBaseViewModel.Contains(w.Name))]);
 
         var colunas = new List<SelectListItem>();
         foreach (var pInfo in propsObj)
@@ -178,7 +183,7 @@ public abstract class BaseController<T, TPK, TServico> : PadraoController, ICont
 
     public virtual Task InicializarObjeto(object instancia)
     {
-        _ = instancia ?? Activator.CreateInstance<T>();
+        _ = instancia ?? new T();
         return Task.CompletedTask;
     }
     protected virtual T ExecutarAntesSalvar(T item)
@@ -187,7 +192,7 @@ public abstract class BaseController<T, TPK, TServico> : PadraoController, ICont
     }
     public virtual async Task<IActionResult> Incluir()
     {
-        var model = Activator.CreateInstance<T>();
+        var model = new T();
         await InicializarObjeto(model);
         return View(await Task.FromResult(model));
     }

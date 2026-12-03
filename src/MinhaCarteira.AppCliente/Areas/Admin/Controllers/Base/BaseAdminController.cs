@@ -13,7 +13,7 @@ namespace MinhaCarteira.AppCliente.Areas.Admin.Controllers.Base;
 [Area("Admin")]
 public abstract class BaseAdminController<T, TPK, TServico>(TServico servico, IHttpContextAccessor httpContextAccessor)
     : BaseController<T, TPK, TServico>(servico, httpContextAccessor)
-    where T : BaseViewModel, IEntidade<TPK>
+    where T : BaseViewModel, IEntidade<TPK>, new()
     where TServico : IBaseLeituraRefit<T, TPK>
 {
     [Authorize(Roles = "superadmin,admin")]

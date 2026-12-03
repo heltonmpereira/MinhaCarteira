@@ -5,7 +5,7 @@ using MinhaCarteira.Definicao.Modelo;
 
 namespace MinhaCarteira.Definicao.Entidade;
 
-public class MovimentoBancario : IEntidade<Guid>
+public class MovimentoBancario : IEntidade<Guid>, IProprietario
 {
     public Guid Id { get; set; }
     public string IdAuxiliar { get; set; }
