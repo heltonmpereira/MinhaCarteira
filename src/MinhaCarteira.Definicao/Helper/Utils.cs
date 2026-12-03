@@ -89,6 +89,18 @@ public static class Utils
         Directory.CreateDirectory(destino);
         return destino;
     }
+    private static byte[] ObterChaveAes(IConfiguration config)
+    {
+        var chave = config["Repositorio:Chave"];
+        if (string.IsNullOrEmpty(chave))
+            throw new InvalidOperationException("A chave Repositorio:Chave não está configurada.");
+
+        var bytes = Encoding.UTF8.GetBytes(chave);
+        if (bytes.Length is not (16 or 24 or 32))
+            throw new InvalidOperationException("A chave Repositorio:Chave deve ter 16, 24 ou 32 bytes.");
+
+        return bytes;
+    }
     public static async Task<string> SalvarAsync(this Arquivo arquivo, IConfiguration _config)
     {
         var basePath = ObterDiretorioSeguro(arquivo.SubPasta, _config);
@@ -99,8 +111,7 @@ public static class Utils
         var bytes = Convert.FromBase64String(arquivo.Conteudo);
 
         using var aes = Aes.Create();
-        var chave = _config["Repositorio:Chave"];
-        aes.Key = Encoding.UTF8.GetBytes(chave);
+        aes.Key = ObterChaveAes(_config);
         aes.GenerateIV();
 
         using var arquivoStream = new FileStream(caminhoCompleto, FileMode.Create);
@@ -135,7 +146,7 @@ public static class Utils
             return null;
 
         using var aes = Aes.Create();
-        aes.Key = Encoding.UTF8.GetBytes(_config["Repositorio:Chave"]);
+        aes.Key = ObterChaveAes(_config);
 
         using var arquivoStream = new FileStream(caminhoCompleto, FileMode.Open);
         var iv = new byte[aes.BlockSize / 8]; // 16bytes
