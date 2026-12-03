@@ -25,7 +25,7 @@ public abstract class BaseRepositorio<T, TPK> : IRepositorio<T, TPK>
     protected IDbContext Contexto { get; }
     protected DbSet<T> Tabela { get; }
     protected virtual bool AplicarFiltroProprietarioAutomatico => true;
-    private IQueryable<T> AplicarFiltroProprietarioAtual(IQueryable<T> source)
+    protected virtual IQueryable<T> AplicarFiltroProprietarioAtual(IQueryable<T> source)
     {
         if (!AplicarFiltroProprietarioAutomatico)
             return source;
