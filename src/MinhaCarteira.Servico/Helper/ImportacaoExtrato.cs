@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Diagnostics;
@@ -106,40 +106,34 @@ public class ImportacaoExtrato(FileUploadModel model)
     {
         var linhas = CarregarConteudo(model.Conteudo);
         var doc = ImportOfx.ToXElement(linhas);
-        try
-        {
-            var itens = doc
-                .Descendants("STMTTRN")
-                .Select(s => new MovimentoBancario
-                {
-                    ProprietarioId = proprietarioId,
-                    ContaBancariaId = model.ContaBancariaId,
-                    Descricao = s.Element("MEMO")?.Value,
-                    TipoMovimento = string.IsNullOrWhiteSpace(s.Element("TRNTYPE")?.Value)
+        
+        var itens = doc
+            .Descendants("STMTTRN")
+            .Select(s => new MovimentoBancario
+            {
+                ProprietarioId = proprietarioId,
+                ContaBancariaId = model.ContaBancariaId,
+                Descricao = s.Element("MEMO")?.Value,
+                TipoMovimento = string.IsNullOrWhiteSpace(s.Element("TRNTYPE")?.Value)
+                    ? TipoMovimento.Debito
+                    : s.Element("TRNTYPE")!.Value.Equals("DEBIT", StringComparison.OrdinalIgnoreCase)
                         ? TipoMovimento.Debito
-                        : s.Element("TRNTYPE")!.Value.Equals("DEBIT", StringComparison.OrdinalIgnoreCase)
+                        : s.Element("TRNTYPE")!.Value.Equals("OTHER", StringComparison.OrdinalIgnoreCase)
+                        && s.Element("TRNAMT")!.Value.Contains('-', StringComparison.OrdinalIgnoreCase)
                             ? TipoMovimento.Debito
-                            : s.Element("TRNTYPE")!.Value.Equals("OTHER", StringComparison.OrdinalIgnoreCase)
-                            && s.Element("TRNAMT")!.Value.Contains('-', StringComparison.OrdinalIgnoreCase)
-                                ? TipoMovimento.Debito
-                                : TipoMovimento.Credito,
-                    Valor = string.IsNullOrWhiteSpace(s.Element("TRNAMT")?.Value)
-                        ? 0
-                        : Math.Abs(Convert.ToDecimal(s.Element("TRNAMT")?.Value.Replace("-", "")) / 100),
-                    DataMovimento = ParseCustomDateTime(s.Element("DTPOSTED")?.Value),
-                    Competencia = string.IsNullOrWhiteSpace(s.Element("DTPOSTED")?.Value)
-                        ? DateTime.Now.ToString("yyyyMM")
-                        : ParseCustomDateTime(s.Element("DTPOSTED")?.Value).ToString("yyyyMM")
-                })
-                .ToList();
+                            : TipoMovimento.Credito,
+                Valor = string.IsNullOrWhiteSpace(s.Element("TRNAMT")?.Value)
+                    ? 0
+                    : Math.Abs(Convert.ToDecimal(s.Element("TRNAMT")?.Value.Replace("-", "")) / 100),
+                DataMovimento = ParseCustomDateTime(s.Element("DTPOSTED")?.Value),
+                Competencia = string.IsNullOrWhiteSpace(s.Element("DTPOSTED")?.Value)
+                    ? DateTime.Now.ToString("yyyyMM")
+                    : ParseCustomDateTime(s.Element("DTPOSTED")?.Value).ToString("yyyyMM")
+            })
+            .ToList();
 
-            itens = RegraImportacaoProcessador.Processar(itens, regras, pessoaPadrao, categoriaPadrao, centroClassificacaoPadrao);
-            return await Task.FromResult(itens);
-        }
-        catch (Exception)
-        {
-            throw;
-        }
+        itens = RegraImportacaoProcessador.Processar(itens, regras, pessoaPadrao, categoriaPadrao, centroClassificacaoPadrao);
+        return await Task.FromResult(itens);
     }
 
     private async Task<List<MovimentoBancario>> ExtrairRegistrosCsv(

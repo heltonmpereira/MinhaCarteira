@@ -59,13 +59,8 @@ public class LoginController(ILoginServico servico, IHttpContextAccessor httpCon
 
     [AllowAnonymous]
     [HttpPost("alterarSenhaComCodigoRedefinicao")]
-    public async Task<IActionResult> AlterarSenhaComCodigoRedefinicao(UsuarioRedefinirSenha model)
-    {
-        model.Password = model.Password.CriptografarTexto();
-        var retorno = await Servico.AlterarSenhaComCodigoRedefinicao(model).ToResult();
-
-        return retorno;
-    }
+    public async Task<IActionResult> AlterarSenhaComCodigoRedefinicao(UsuarioRedefinirSenha model) =>
+        await Servico.AlterarSenhaComCodigoRedefinicao(model).ToResult();
 
     [HttpPut("alterarSenha")]
     public async Task<IActionResult> AlterarSenha(AlterarSenha model) =>
