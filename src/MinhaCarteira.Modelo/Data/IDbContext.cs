@@ -17,6 +17,7 @@ public interface IDbContext : IDisposable
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
     Task<int> MySaveChangesWithoutTriggersAsync(CancellationToken cancellationToken = default);
 
+    Guid? ProprietarioAtualId { get; }
     ChangeTracker ChangeTracker { get; }
 
     public DatabaseFacade Database { get; }

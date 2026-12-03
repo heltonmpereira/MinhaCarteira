@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Threading.Tasks;
 using Dhani.Utilitarios.Filtro;
 using Dhani.Utilitarios.Helper;
@@ -23,6 +24,41 @@ public abstract class BaseRepositorio<T, TPK> : IRepositorio<T, TPK>
 
     protected IDbContext Contexto { get; }
     protected DbSet<T> Tabela { get; }
+    protected virtual bool AplicarFiltroProprietarioAutomatico => true;
+    private IQueryable<T> AplicarFiltroProprietarioAtual(IQueryable<T> source)
+    {
+        if (!AplicarFiltroProprietarioAutomatico)
+            return source;
+
+        var proprietarioId = Contexto.ProprietarioAtualId;
+        if (proprietarioId is null)
+            return source;
+
+        var tipo = typeof(T);
+        var ehOpcional = typeof(IProprietarioOpcional).IsAssignableFrom(tipo);
+        if (!ehOpcional && !typeof(IProprietario).IsAssignableFrom(tipo))
+            return source;
+
+        var prop = tipo.GetProperty(nameof(IProprietario.ProprietarioId));
+        if (prop is null)
+            return source;
+
+        var parametro = Expression.Parameter(tipo, "x");
+        var acesso = Expression.Property(parametro, prop);
+        var valor = Expression.Convert(
+            Expression.Constant(proprietarioId.Value), prop.PropertyType);
+
+        Expression corpo = Expression.Equal(acesso, valor);
+
+        if (ehOpcional)
+        {
+            var nulo = Expression.Constant(null, prop.PropertyType);
+            corpo = Expression.OrElse(Expression.Equal(acesso, nulo), corpo);
+        }
+
+        var lambda = Expression.Lambda<Func<T, bool>>(corpo, parametro);
+        return source.Where(lambda);
+    }
 
     public virtual async Task<int> Deletar(TPK id)
     {
@@ -32,6 +68,7 @@ public abstract class BaseRepositorio<T, TPK> : IRepositorio<T, TPK>
     {
         Contexto.ChangeTracker.Clear();
         var objs = Tabela.AsNoTracking().Where(w => ids.Contains(w.Id));
+        objs = AplicarFiltroProprietarioAtual(objs);
 
         Tabela.RemoveRange(objs);
         var retorno = await Contexto
@@ -110,6 +147,7 @@ public abstract class BaseRepositorio<T, TPK> : IRepositorio<T, TPK>
             : Tabela;
 
         tab = AdicionarFiltro(tab, criterio);
+        tab = AplicarFiltroProprietarioAtual(tab);
 
         var totalRegistros = await tab.CountAsync().ConfigureAwait(false);
 
@@ -142,9 +180,13 @@ public abstract class BaseRepositorio<T, TPK> : IRepositorio<T, TPK>
     }
     public virtual async Task<T> ObterPorId(TPK id, bool adicionarIncludes = true, params object[] args)
     {
-        var item = await (adicionarIncludes
-                ? AdicionarIncludes(Tabela, args)
-                : Tabela)
+        var query = adicionarIncludes
+            ? AdicionarIncludes(Tabela, args)
+            : Tabela;
+
+        query = AplicarFiltroProprietarioAtual(query);
+
+        var item = await query
             .AsNoTracking()
             .SingleOrDefaultAsync(s =>
                 Comparer<TPK>.Default.Compare(s.Id, id) == 0);
