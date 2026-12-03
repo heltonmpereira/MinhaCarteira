@@ -19,6 +19,17 @@ namespace MinhaCarteira.Servico.Helper;
 
 public class ImportacaoExtrato(FileUploadModel model)
 {
+    private static readonly HashSet<string> CamposImportacaoPermitidos =
+    [
+        nameof(MovimentoBancario.Descricao),
+        nameof(MovimentoBancario.Valor),
+        nameof(MovimentoBancario.DataMovimento),
+        nameof(MovimentoBancario.Competencia),
+        nameof(MovimentoBancario.TipoMovimento),
+        nameof(MovimentoBancario.IdAuxiliar),
+        nameof(MovimentoBancario.Observacao),
+    ];
+
     private static IEnumerable<string> CarregarConteudo(byte[] byteArray)
     {
         var texto = Encoding.UTF8.GetString(byteArray);
@@ -189,6 +200,12 @@ public class ImportacaoExtrato(FileUploadModel model)
 
                 foreach (var campo in campos)
                 {
+                    if (!CamposImportacaoPermitidos.Contains(campo.Key))
+                    {
+                        Debug.WriteLine($"Campo de importação não permitido ignorado: {campo.Key}");
+                        continue;
+                    }
+
                     var template = Template.Parse(campo.Value);
                     try
                     {

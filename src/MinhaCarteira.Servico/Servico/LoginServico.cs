@@ -203,6 +203,16 @@ public class LoginServico(
             };
         }
 
+        if (string.IsNullOrWhiteSpace(usuario.CodigoRedefinicaoSenha)
+            || !string.Equals(model.CodigoRedefinicaoSenha, usuario.CodigoRedefinicaoSenha, StringComparison.Ordinal))
+        {
+            return new RespostaServico<bool>(false, "Código de redefinição inválido.")
+            {
+                BemSucedido = false,
+                StatusCode = System.Net.HttpStatusCode.NotAcceptable
+            };
+        }
+
         usuario.PasswordHash = model.Password;
         usuario.CodigoRedefinicaoSenha = null;
         _ = await Repositorio.AlterarSenhaComCodigoRedefinicao(usuario).ConfigureAwait(false);
