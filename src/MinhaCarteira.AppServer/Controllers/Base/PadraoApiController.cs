@@ -52,11 +52,10 @@ public abstract class PadraoApiController<TServico> : ControllerBase
 
         criterio?.RenderizarValor();
 
-        if (FiltroRegistros == TipoFiltroRegistroEnum.FiltrarPorUsuarioLogado)
-            criterio.AdicionarFiltroProprietario(IdUsuarioLogado);
-        else if (FiltroRegistros == TipoFiltroRegistroEnum.FiltrarPorUsuarioLogadoOuSemUsuarioEspecificado)
-            criterio.AdicionarFiltroProprietarioOpcional(IdUsuarioLogado);
-        else if (FiltroRegistros == TipoFiltroRegistroEnum.FiltrarPorOrganizacaoLogada && !UsuarioEhSuperAdmin)
+        // O filtro por proprietário (IProprietario / IProprietarioOpcional) agora é aplicado
+        // no repositório (BaseRepositorio.AplicarFiltroProprietarioAtual). Aqui permanece
+        // apenas o filtro por organização, que o repositório não cobre.
+        if (FiltroRegistros == TipoFiltroRegistroEnum.FiltrarPorOrganizacaoLogada && !UsuarioEhSuperAdmin)
             criterio.AdicionarFiltroProprietario(IdOrganizacaoUsuarioLogado, "OrganizacaoId");
 
         return criterio;

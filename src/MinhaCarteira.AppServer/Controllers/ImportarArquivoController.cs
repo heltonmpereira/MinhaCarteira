@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MinhaCarteira.AppServer.Controllers.Base;
-using MinhaCarteira.AppServer.Helper;
 using MinhaCarteira.AppServer.Model;
 using MinhaCarteira.Definicao.Entidade;
 using MinhaCarteira.Definicao.Interface.Repositorio;
@@ -30,8 +29,11 @@ public class ImportarArquivoController(IImportarArquivoServico servico, IHttpCon
     }
 
     [HttpPost("importar-movimentos")]
-    public async Task<IActionResult> ImportarMovimentos(List<MovimentoBancario> itens) =>
-        await Servico.ImportarMovimentos(itens).ToResult();
+    public async Task<IActionResult> ImportarMovimentos(List<MovimentoBancario> itens)
+    {
+        AtribuirItemAoUsuarioLogado(itens);
+        return await Servico.ImportarMovimentos(itens).ToResult();
+    }
 
     [AllowAnonymous]
     [HttpPost("importar-notificacao")]

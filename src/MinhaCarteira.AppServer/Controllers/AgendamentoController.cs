@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Dhani.Utilitarios.Filtro;
 using Dhani.Utilitarios.Helper;
@@ -18,18 +19,6 @@ namespace MinhaCarteira.AppServer.Controllers;
 public class AgendamentoController(IAgendamentoServico servico, IHttpContextAccessor httpContextAccessor)
     : BaseApiController<Agendamento, Guid, IAgendamentoServico, IAgendamentoRepositorio>(servico, httpContextAccessor)
 {
-    private ICriterio FiltroAgendamento(string criterioJson)
-    {
-        var criterio = string.IsNullOrWhiteSpace(criterioJson)
-            ? null
-            : JsonConvert.DeserializeObject<FiltroBase>(criterioJson);
-
-        criterio?.RenderizarValor();
-        criterio.AdicionarFiltroProprietario(IdUsuarioLogado, "Agendamento.ProprietarioId");
-
-        return criterio;
-    }
-
     [Route("contas-a-vencer")]
     [HttpPost]
     public async Task<IActionResult> ContasAVencer([FromBody] FiltroBase criterioJson) =>

@@ -213,7 +213,7 @@ public class LoginServico(
             };
         }
 
-        usuario.PasswordHash = model.Password;
+        usuario.PasswordHash = model.Password.CriptografarTexto();
         usuario.CodigoRedefinicaoSenha = null;
         _ = await Repositorio.AlterarSenhaComCodigoRedefinicao(usuario).ConfigureAwait(false);
         var retorno = new RespostaServico<bool>(

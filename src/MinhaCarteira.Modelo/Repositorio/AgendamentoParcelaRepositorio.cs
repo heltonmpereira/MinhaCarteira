@@ -12,6 +12,18 @@ namespace MinhaCarteira.Modelo.Repositorio;
 public class AgendamentoParcelaRepositorio(IDbContext contexto)
     : BaseRepositorio<AgendamentoParcela, Guid>(contexto), IAgendamentoParcelaRepositorio
 {
+    protected override IQueryable<AgendamentoParcela> AplicarFiltroProprietarioAtual(IQueryable<AgendamentoParcela> source)
+    {
+        if (!AplicarFiltroProprietarioAutomatico)
+            return source;
+
+        var proprietarioId = Contexto.ProprietarioAtualId;
+        if (proprietarioId is null)
+            return source;
+
+        return source.Where(p => p.Agendamento.ProprietarioId == proprietarioId.Value);
+    }
+
     protected override IQueryable<AgendamentoParcela> AdicionarIncludes(IQueryable<AgendamentoParcela> source, params object[] args)
     {
         return source

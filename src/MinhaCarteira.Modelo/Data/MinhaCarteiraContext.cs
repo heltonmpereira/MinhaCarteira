@@ -10,12 +10,15 @@ using EntityFrameworkCore.Triggered.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using MinhaCarteira.Definicao.Entidade;
+using MinhaCarteira.Definicao.Interface.Entidade;
 using MinhaCarteira.Modelo.Triggers;
 
 namespace MinhaCarteira.Modelo.Data;
 
-public class MinhaCarteiraContext(DbContextOptions<MinhaCarteiraContext> options) : DbContext(options), IDbContext
+public class MinhaCarteiraContext(DbContextOptions<MinhaCarteiraContext> options, IProprietarioAtual proprietarioAtual) : DbContext(options), IDbContext
 {
+    public Guid? ProprietarioAtualId => proprietarioAtual?.ProprietarioId;
+
     private void ValidarEntidades()
     {
         var entities = from e in ChangeTracker.Entries()

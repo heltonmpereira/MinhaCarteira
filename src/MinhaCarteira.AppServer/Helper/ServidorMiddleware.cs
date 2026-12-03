@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using MinhaCarteira.Definicao.Interface.Entidade;
 using MinhaCarteira.Definicao.Interface.Repositorio;
 using MinhaCarteira.Definicao.Interface.Servico;
 using MinhaCarteira.Modelo.Data;
@@ -24,6 +25,7 @@ public static class ServidorMiddleware
             options.UseNpgsql(connectionString);
         });
 
+        services.AddScoped<IProprietarioAtual, ProprietarioAtual>();
         services.AddScoped<ILoginServico, LoginServico>();
 
         services.AddScoped<IPapelRepositorio, PapelRepositorio>();
