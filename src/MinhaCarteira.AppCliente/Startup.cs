@@ -28,12 +28,15 @@ public class Startup
 
     private void ConfigureDataProtection(IServiceCollection services, IWebHostEnvironment environment)
     {
-        var keysDirectoryName = "Keys";
-        var keysDirectoryPath = Path.Combine(environment.ContentRootPath, keysDirectoryName);
-        if (!Directory.Exists(keysDirectoryPath))
+        var keysDirectoryPath = Configuration.GetValue<string>("DataProtection:KeysPath");
+        if (string.IsNullOrWhiteSpace(keysDirectoryPath))
         {
-            Directory.CreateDirectory(keysDirectoryPath);
+            keysDirectoryPath = Path.Combine(environment.ContentRootPath, "Keys");
         }
+
+        if (!Directory.Exists(keysDirectoryPath))
+            Directory.CreateDirectory(keysDirectoryPath);
+
         services.AddDataProtection()
               .PersistKeysToFileSystem(new DirectoryInfo(keysDirectoryPath))
               .SetApplicationName("MinhaCarteiraAppCliente");
@@ -239,6 +242,33 @@ public class Startup
             opts.AllowSameHostRedirectsToHttps();
             opts.AllowSameHostRedirectsToHttps(10443); //Allow redirects to custom HTTPS port
         });
+        
+        app.Use(async (context, next) =>
+        {
+            context.Response.OnStarting(() =>
+            {
+                var headerCsp = context.Response.Headers["Content-Security-Policy"].FirstOrDefault();
+                var headerCspReportOnly = context.Response.Headers["Content-Security-Policy-Report-Only"].FirstOrDefault();
+
+                string AplicarStyleSrcAttr(string headerOriginal)
+                {
+                    if (string.IsNullOrWhiteSpace(headerOriginal)) return null;
+                    if (headerOriginal.Contains("style-src-attr")) return headerOriginal;
+                    return headerOriginal.TrimEnd(';') + "; style-src-attr 'unsafe-inline'";
+                }
+
+                var cspAjustado = AplicarStyleSrcAttr(headerCsp);
+                if (cspAjustado != null)
+                    context.Response.Headers["Content-Security-Policy"] = cspAjustado;
+
+                var cspRoAjustado = AplicarStyleSrcAttr(headerCspReportOnly);
+                if (cspRoAjustado != null)
+                    context.Response.Headers["Content-Security-Policy-Report-Only"] = cspRoAjustado;
+
+                return Task.CompletedTask;
+            });
+            await next();
+        });
 
         var secaoWebSec = Configuration.GetSection("NWebSec");
         if (secaoWebSec != null)
@@ -269,35 +299,6 @@ public class Startup
                     )
              );
         }
-        
-        /*
-        app.Use(async (context, next) =>
-        {
-            context.Response.OnStarting(() =>
-            {
-                var headerCsp = context.Response.Headers["Content-Security-Policy"].FirstOrDefault();
-                var headerCspReportOnly = context.Response.Headers["Content-Security-Policy-Report-Only"].FirstOrDefault();
-
-                string AplicarStyleSrcAttr(string headerOriginal)
-                {
-                    if (string.IsNullOrWhiteSpace(headerOriginal)) return null;
-                    if (headerOriginal.Contains("style-src-attr")) return headerOriginal;
-                    return headerOriginal.TrimEnd(';') + "; style-src-attr 'unsafe-inline'";
-                }
-
-                var cspAjustado = AplicarStyleSrcAttr(headerCsp);
-                if (cspAjustado != null)
-                    context.Response.Headers["Content-Security-Policy"] = cspAjustado;
-
-                var cspRoAjustado = AplicarStyleSrcAttr(headerCspReportOnly);
-                if (cspRoAjustado != null)
-                    context.Response.Headers["Content-Security-Policy-Report-Only"] = cspRoAjustado;
-
-                return Task.CompletedTask;
-            });
-            await next();
-        });
-        */
 
         var securitytxt = $"Contact: contato@dhanidias.com.br\r\nExpires: Mon, 01 Aug 2050 00:00 +0300";
         app.UseEndpoints(endpoints =>
