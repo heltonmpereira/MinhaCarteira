@@ -82,6 +82,7 @@ public class ContaBancariaRepositorio(IDbContext contexto)
         var atualizaDb = false;
         var contas = await Contexto.ContasBancarias
             .Include(i => i.Movimentos)
+            .Where(w => w.ProprietarioId == Contexto.ProprietarioAtualId)
             .Select(s => new
             {
                 ContaId = s.Id,
@@ -109,7 +110,10 @@ public class ContaBancariaRepositorio(IDbContext contexto)
 
     public async Task<int> RemoverContaBancaria(Guid id)
     {
-        var contaDb = await Tabela.FindAsync(id).ConfigureAwait(false);
+        var contaDb = await ObterPorId(id, false);
+        if (contaDb == null)
+            return -1;
+
         if (!await Contexto.MovimentosBancarios.AnyAsync(w => w.ContaBancariaId == id).ConfigureAwait(false)
          && !await Contexto.AgendamentoParcelas.AnyAsync(w => w.ContaBancariaId == id).ConfigureAwait(false))
         {
@@ -137,7 +141,7 @@ public class ContaBancariaRepositorio(IDbContext contexto)
 
     public async Task<bool> Reativar(Guid id)
     {
-        var contaDb = await Contexto.ContasBancarias.FindAsync(id);
+        var contaDb = await ObterPorId(id, false);
         if (contaDb == null)
             return false;
 

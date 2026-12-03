@@ -35,7 +35,7 @@ public class Startup(IConfiguration configuration)
         services
             .AddControllers(opt =>
             {
-                opt.AllowEmptyInputInBodyModelBinding = true;
+                //opt.AllowEmptyInputInBodyModelBinding = true;
                 opt.Filters.Add<AuditoriaActionFilter>();
             })
             .AddNewtonsoftJson(options =>
