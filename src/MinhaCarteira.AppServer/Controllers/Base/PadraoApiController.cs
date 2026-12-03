@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MinhaCarteira.AppServer.Model;
 using MinhaCarteira.Definicao.Helper;
+using MinhaCarteira.Definicao.Interface.Entidade;
 using MinhaCarteira.Definicao.Interface.Servico.Resposta;
 using Newtonsoft.Json;
 
@@ -63,22 +64,25 @@ public abstract class PadraoApiController<TServico> : ControllerBase
 
     protected void AtribuirItemAoUsuarioLogado<TEntidade>(TEntidade item)
     {
-        const string nomePropriedade = "ProprietarioId";
-        var prop = item.GetType().GetProperty(nomePropriedade);
-        
-        if (prop is null || !Guid.TryParse(IdUsuarioLogado, out var id))
+        if (!Guid.TryParse(IdUsuarioLogado, out var id))
             return;
 
-        var propriedadeOpcional = Nullable.GetUnderlyingType(prop.PropertyType) != null;
-        if (propriedadeOpcional && (UsuarioEhSuperAdmin || User.IsInRole("admin")))
-            return;
+        var podeSobrescreverOpcional = !(UsuarioEhSuperAdmin || User.IsInRole("admin"));
 
-        prop.SetValue(item, id);
+        if (item is IProprietario proprietario)
+            proprietario.ProprietarioId = id;
+        else if (item is IProprietarioOpcional proprietarioOpcional && podeSobrescreverOpcional)
+            proprietarioOpcional.ProprietarioId = id;
     }
 
     protected IActionResult ConfrontarUsuarioLogadoEProprietario<TEntidade>(
-        IActionResult respostaServico, string nomePropriedade = null) =>
-        ConfrontarUsuarioLogadoEProprietario(respostaServico, nomePropriedade, typeof(TEntidade));
+        IActionResult respostaServico, string nomePropriedade = null)
+    {
+        if (respostaServico is OkObjectResult ok && ok.Value is not IRespostaServico<TEntidade>)
+            return new FalhaValidacaoUsuarioResult();
+
+        return ConfrontarUsuarioLogadoEProprietario(respostaServico, nomePropriedade, typeof(TEntidade));
+    }
 
     protected IActionResult ConfrontarUsuarioLogadoEProprietario(
         IActionResult respostaServico, string nomePropriedade = null, Type tipo = null)
@@ -96,7 +100,7 @@ public abstract class PadraoApiController<TServico> : ControllerBase
             var resposta = retornoOk.Value;
 
             if (resposta is null
-                || (tipo != null && !typeof(IRespostaServico<>).MakeGenericType(tipo).IsInstanceOfType(resposta)))
+                || (tipo != null && resposta is not IRespostaServico))
                 return new FalhaValidacaoUsuarioResult();
 
             var dados = resposta.GetValue("Dados");
