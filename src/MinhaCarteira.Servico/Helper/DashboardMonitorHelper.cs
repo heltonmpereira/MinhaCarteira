@@ -128,11 +128,11 @@ public static class DashboardMonitorHelper
             ])
         );
         criterio.AdicionarIncludes = true;
-        criterio.GruposFiltro
-            .FirstOrDefault(w => w.NomeGrupoKey.Equals("Sistema", System.StringComparison.InvariantCultureIgnoreCase))
-            .Filtros
-            .FirstOrDefault(w => w.NomePropriedade.Equals("ProprietarioId", System.StringComparison.InvariantCultureIgnoreCase))
-            .NomePropriedade = "Agendamento.ProprietarioId";
+        //criterio.GruposFiltro
+        //    .FirstOrDefault(w => w.NomeGrupoKey.Equals("Sistema", System.StringComparison.InvariantCultureIgnoreCase))
+        //    .Filtros
+        //    .FirstOrDefault(w => w.NomePropriedade.Equals("ProprietarioId", System.StringComparison.InvariantCultureIgnoreCase))
+        //    .NomePropriedade = "Agendamento.ProprietarioId";
 
         var respAgendamentos = await agendamentoServico.ContasAVencer(criterio);
 
