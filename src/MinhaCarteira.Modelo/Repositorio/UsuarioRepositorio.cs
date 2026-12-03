@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Linq;
-using System.Text;
+using System.Security.Cryptography;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using MinhaCarteira.Definicao.Entidade;
@@ -70,9 +70,8 @@ public class UsuarioRepositorio(IDbContext contexto) : BaseRepositorio<Usuario, 
 
     public async Task<UsuarioRedefinirSenha> RedefinirSenha(Usuario model)
     {
-        var codigo = $"{DateTime.Now:yyyyMMdd hhmmssffff}";
-        model.CodigoRedefinicaoSenha = Convert.ToBase64String(
-            Encoding.ASCII.GetBytes(codigo));
+        var bytes = RandomNumberGenerator.GetBytes(32);
+        model.CodigoRedefinicaoSenha = Convert.ToHexString(bytes);
 
         Tabela.Attach(model);
         Contexto.Entry(model).Property(p => p.CodigoRedefinicaoSenha).IsModified = true;
