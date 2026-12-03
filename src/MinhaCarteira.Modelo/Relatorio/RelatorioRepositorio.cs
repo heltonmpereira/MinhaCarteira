@@ -20,6 +20,9 @@ public class RelatorioRepositorio(RelatorioContext contexto, MinhaCarteiraContex
 
     public async Task<Tuple<FluxoCaixa, int>> FluxoCaixa(int ano, Guid proprietarioId)
     {
+        var proprietarioIdLiteral = proprietarioId.ToString();
+        var anoLiteral = ano.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        
         string cmdConsulta = @$"
 SELECT 
   origem, 
@@ -76,8 +79,8 @@ FROM
           LEFT JOIN""Categoria""ctgPai ON ctgPai.""Id""= ctg.""CategoriaPaiId""
         WHERE 
           mov.""Deletado""= FALSE 
-          AND mov.""ProprietarioId""= '{proprietarioId}' 
-          AND SUBSTRING(mov.""Competencia"", 1, 4) = '{ano}' 
+          AND mov.""ProprietarioId""= '{proprietarioIdLiteral}' 
+          AND SUBSTRING(mov.""Competencia"", 1, 4) = '{anoLiteral}' 
           AND ctg.""IgnorarMovimentacoes""= FALSE 
         UNION ALL 
         SELECT 
@@ -100,8 +103,8 @@ FROM
           LEFT JOIN""Categoria""ctgPai ON ctgPai.""Id""= ctg.""CategoriaPaiId""
         WHERE 
           mov.""Deletado""= FALSE 
-          AND mov.""ProprietarioId""= '{proprietarioId}' 
-          AND SUBSTRING(mov.""Competencia"", 1, 4) = '{ano}' 
+          AND mov.""ProprietarioId""= '{proprietarioIdLiteral}' 
+          AND SUBSTRING(mov.""Competencia"", 1, 4) = '{anoLiteral}' 
           AND ctg.""IgnorarMovimentacoes""= FALSE 
         GROUP BY 
           ctgPai.""Nome"", 
@@ -194,8 +197,8 @@ FROM
         WHERE 
           agend.""Deletado""= FALSE 
           AND parcela.""Deletado""= FALSE 
-          AND to_char(parcela.""Data"", 'YYYY') = '{ano}' 
-          AND agend.""ProprietarioId""= '{proprietarioId}' 
+          AND to_char(parcela.""Data"", 'YYYY') = '{anoLiteral}' 
+          AND agend.""ProprietarioId""= '{proprietarioIdLiteral}' 
           AND ctg.""IgnorarMovimentacoes""= FALSE 
         UNION 
         SELECT 
@@ -220,8 +223,8 @@ FROM
         WHERE 
           agend.""Deletado""= FALSE 
           AND parcela.""Deletado""= FALSE 
-          AND to_char(parcela.""Data"", 'YYYY') = '{ano}' 
-          AND agend.""ProprietarioId""= '{proprietarioId}' 
+          AND to_char(parcela.""Data"", 'YYYY') = '{anoLiteral}' 
+          AND agend.""ProprietarioId""= '{proprietarioIdLiteral}' 
           AND ctg.""IgnorarMovimentacoes""= FALSE 
         GROUP BY 
           ctgPai.""Nome"", 

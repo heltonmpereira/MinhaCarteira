@@ -71,12 +71,27 @@ public static class Utils
         return criterio;
     }
 
+    private static string ObterDiretorioSeguro(string subPasta, IConfiguration config)
+    {
+        var raiz = Path.GetFullPath(config["Repositorio:CaminhoImagens"]);
+        var destino = string.IsNullOrWhiteSpace(subPasta)
+            ? raiz
+            : Path.GetFullPath(Path.Combine(raiz, subPasta));
+
+        var raizComSeparador = raiz.EndsWith(Path.DirectorySeparatorChar)
+            ? raiz
+            : raiz + Path.DirectorySeparatorChar;
+
+        if (!destino.Equals(raiz, StringComparison.OrdinalIgnoreCase)
+            && !destino.StartsWith(raizComSeparador, StringComparison.OrdinalIgnoreCase))
+            throw new UnauthorizedAccessException("Caminho de arquivo inválido.");
+
+        Directory.CreateDirectory(destino);
+        return destino;
+    }
     public static async Task<string> SalvarAsync(this Arquivo arquivo, IConfiguration _config)
     {
-        var basePath = _config["Repositorio:CaminhoImagens"];
-        if (!string.IsNullOrEmpty(arquivo.SubPasta))
-            basePath = Path.Combine(basePath, arquivo.SubPasta);
-
+        var basePath = ObterDiretorioSeguro(arquivo.SubPasta, _config);
         Directory.CreateDirectory(basePath);
 
         var nomeArquivo = $"{arquivo.Id}{arquivo.Extensao}";
@@ -100,11 +115,7 @@ public static class Utils
 
     public static void Excluir(this Arquivo arquivo, IConfiguration _config)
     {
-        var basePath = _config["Repositorio:CaminhoImagens"];
-        if (!string.IsNullOrEmpty(arquivo.SubPasta))
-            basePath = Path.Combine(basePath, arquivo.SubPasta);
-
-        Directory.CreateDirectory(basePath);
+        var basePath = ObterDiretorioSeguro(arquivo.SubPasta, _config);
 
         var nomeArquivo = arquivo.Id + Path.GetExtension(arquivo.Nome);
         var caminhoCompleto = Path.Combine(basePath, nomeArquivo);
@@ -115,11 +126,7 @@ public static class Utils
 
     public static async Task<string> LerBase64CifradaAsync(this Arquivo arquivo, IConfiguration _config)
     {
-        var basePath = _config["Repositorio:CaminhoImagens"];
-        if (!string.IsNullOrEmpty(arquivo.SubPasta))
-            basePath = Path.Combine(basePath, arquivo.SubPasta);
-
-        Directory.CreateDirectory(basePath);
+        var basePath = ObterDiretorioSeguro(arquivo.SubPasta, _config);
 
         var nomeArquivo = $"{arquivo.Id}{arquivo.Extensao}";
         var caminhoCompleto = Path.Combine(basePath, nomeArquivo);
