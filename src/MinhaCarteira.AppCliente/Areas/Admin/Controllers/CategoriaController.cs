@@ -3,12 +3,14 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Dhani.Utilitarios.Filtro;
+using Dhani.Utilitarios.Helper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MinhaCarteira.AppCliente.Helper;
 using MinhaCarteira.AppCliente.Refit;
 using MinhaCarteira.AppCliente.ViewModel;
 using MinhaCarteira.AppCliente.ViewModel.Base;
+using Newtonsoft.Json;
 
 namespace MinhaCarteira.AppCliente.Areas.Admin.Controllers;
 
@@ -46,7 +48,11 @@ public class CategoriaController(ICategoriaRefit servico, IHttpContextAccessor h
             Valor = prefix
         });
 
-        var view = await this.ChamarServicoPaginado<CategoriaViewModel, Guid, ICategoriaRefit>(criterio, false);
+        var view = await this.ChamarServicoPaginado<CategoriaViewModel, Guid, ICategoriaRefit>(
+            criterio,
+            (servico, c) => servico.Navegar(JsonConvert.SerializeObject(c.OrganizarIdFiltros()), false)
+        );
+        
         if (view is not ViewResult result)
             return Json(new
             {

@@ -1,25 +1,9 @@
-﻿using System;
-using System.Threading.Tasks;
-using MinhaCarteira.AppCliente.Models;
+using System;
+using MinhaCarteira.AppCliente.Refit.Base;
 using MinhaCarteira.AppCliente.ViewModel;
-using Refit;
 
 namespace MinhaCarteira.AppCliente.Refit;
 
-public interface ICentroClassificacaoRefit
+public interface ICentroClassificacaoRefit : IBaseRefit<CentroClassificacaoViewModel, Guid>
 {
-    [Get("/")]
-    Task<RespostaPaginadaServico<CentroClassificacaoViewModel>> Navegar(string criterioJson, bool exibirRegistrosDeletados);
-
-    [Get("/{id}")]
-    Task<RespostaServico<CentroClassificacaoViewModel>> ObterPorId(Guid id);
-
-    [Put("/")]
-    Task<RespostaServico<CentroClassificacaoViewModel>> Alterar(CentroClassificacaoViewModel item);
-
-    [Post("/")]
-    Task<RespostaServico<CentroClassificacaoViewModel>> Incluir(CentroClassificacaoViewModel item);
-
-    [Delete("/{id}")]
-    Task<RespostaServico<int>> Deletar(Guid id);
 }

@@ -15,6 +15,22 @@ namespace MinhaCarteira.AppCliente.Helper;
 [HtmlTargetElement("asp-alerta-vazio")]
 public class AlertaVazioTagHelper(IHtmlGenerator htmlGenerator) : TagHelper
 {
+    private static readonly HashSet<string> Props =
+    [
+        nameof(ViewContext),
+        nameof(Criterio),
+        nameof(Titulo),
+        nameof(Action),
+        nameof(Controller),
+        nameof(Area),
+        nameof(RouteValues),
+        nameof(ParametroId),
+        nameof(ClasseBotaoCadastrar),
+        nameof(IconeBotaoCadastrar),
+        nameof(TextoBotaoCadastrar),
+        nameof(Order)
+    ];
+
     private async Task<IHtmlContentContainer> GerarLink()
     {
         var anchorTagHelper = new AnchorTagHelper(htmlGenerator)
@@ -87,9 +103,8 @@ public class AlertaVazioTagHelper(IHtmlGenerator htmlGenerator) : TagHelper
         output.Content.Clear();
 
         var attributeObjects = context.AllAttributes.ToList();
-        var props = this.GetType().GetProperties().Select(p => p.Name);
+        attributeObjects.RemoveAll(a => Props.Contains(a.Name));
 
-        attributeObjects.RemoveAll(a => props.Contains(a.Name));
         var extraAttributeList = new List<string>();
         foreach (var attr in attributeObjects)
         {

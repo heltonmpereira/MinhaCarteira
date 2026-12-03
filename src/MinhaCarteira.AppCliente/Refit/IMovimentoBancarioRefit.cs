@@ -1,28 +1,14 @@
-﻿using System;
+using System;
 using System.Threading.Tasks;
 using MinhaCarteira.AppCliente.Models;
+using MinhaCarteira.AppCliente.Refit.Base;
 using MinhaCarteira.AppCliente.ViewModel;
 using Refit;
 
 namespace MinhaCarteira.AppCliente.Refit;
 
-public interface IMovimentoBancarioRefit
+public interface IMovimentoBancarioRefit : IBaseRefit<MovimentoBancarioViewModel, Guid>
 {
-    [Get("/")]
-    Task<RespostaPaginadaServico<MovimentoBancarioViewModel>> Navegar(string criterioJson, bool exibirRegistrosDeletados);
-
-    [Get("/{id}")]
-    Task<RespostaServico<MovimentoBancarioViewModel>> ObterPorId(Guid id);
-
-    [Put("/")]
-    Task<RespostaServico<MovimentoBancarioViewModel>> Alterar(MovimentoBancarioViewModel item);
-
-    [Post("/")]
-    Task<RespostaServico<MovimentoBancarioViewModel>> Incluir(MovimentoBancarioViewModel item);
-
-    [Delete("/{id}")]
-    Task<RespostaServico<int>> Deletar(Guid id);
-
     [Post("/transferir")]
     Task<RespostaServico<bool>> Transferir(MovimentoBancarioTransferenciaViewModel item);
 

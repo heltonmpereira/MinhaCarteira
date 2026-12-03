@@ -3,7 +3,7 @@ using MinhaCarteira.Definicao.Interface.Entidade;
 
 namespace MinhaCarteira.Definicao.Entidade;
 
-public class CentroClassificacao : IEntidade<Guid>
+public class CentroClassificacao : IEntidade<Guid>, IProprietario
 {
     public Guid Id { get; set; }
     public string IdAuxiliar { get; set; }

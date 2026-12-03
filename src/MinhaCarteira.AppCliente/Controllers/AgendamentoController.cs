@@ -218,7 +218,7 @@ public class AgendamentoController(
     {
         var filtro = BuildFiltro(model, "Data", "Agendamento.");
         //var json = JsonConvert.SerializeObject(filtro.OrganizarIdFiltros());
-        var resp = await Servico.ContasAVencer(filtro.OrganizarIdFiltros() as FiltroBase).ConfigureAwait(false);
+        var resp = await Servico.ContasAVencer(filtro.OrganizarIdFiltros() as FiltroBase, false).ConfigureAwait(false);
 
         return Json(resp.Dados);
     }
@@ -244,7 +244,11 @@ public class AgendamentoController(
             Ordenacao = OrdenacaoPadrao
         };
 
-        var view = await this.ChamarServicoPaginado<AgendamentoParcelaViewModel, Guid, IAgendamentoRefit>(criterio, ExibirRegistrosDeletados, "ContasAVencer", serializarFiltro: false);
+        var view = await this.ChamarServicoPaginado<AgendamentoParcelaViewModel, Guid, IAgendamentoRefit>(
+            criterio,
+            (servico, c) => servico.ContasAVencer(c.OrganizarIdFiltros() as FiltroBase, ExibirRegistrosDeletados)
+        );
+        
         return FormataRetornoIndex(view);
     }
     [HttpGet]
@@ -269,14 +273,18 @@ public class AgendamentoController(
             criterio.AdicionarFiltro("Tela", model.FiltroAtual);
 
         ModelState.Clear();
-        var view = await this.ChamarServicoPaginado<AgendamentoParcelaViewModel, Guid, IAgendamentoRefit>(criterio, ExibirRegistrosDeletados, "ContasAVencer", serializarFiltro: false);
+        var view = await this.ChamarServicoPaginado<AgendamentoParcelaViewModel, Guid, IAgendamentoRefit>(
+            criterio,
+            (servico, c) => servico.ContasAVencer(c.OrganizarIdFiltros() as FiltroBase, ExibirRegistrosDeletados)
+        );
+        
         return FormataRetornoIndex(view);
     }
 
     public async Task<IActionResult> AlterarParcela(Guid id)
     {
         return await this
-            .ChamarServicoView<AgendamentoParcelaViewModel, Guid, IAgendamentoRefit>(id, nameof(IAgendamentoRefit.ObterParcelaPorId))
+            .ChamarServicoView<AgendamentoParcelaViewModel, Guid, IAgendamentoRefit>(id, servico => servico.ObterParcelaPorId(id))
             .ConfigureAwait(false);
     }
     [HttpPost]
@@ -284,46 +292,56 @@ public class AgendamentoController(
     {
         if (!ModelState.IsValid) return View(item);
         return await this
-            .ChamarServicoProsseguirIndex<AgendamentoParcelaViewModel, Guid, IAgendamentoRefit>(item)
-            .ConfigureAwait(false); ;
+            .ChamarServicoProsseguirIndex<AgendamentoParcelaViewModel, Guid, IAgendamentoRefit>(
+                item,
+                servico => servico.AlterarParcela(item))
+            .ConfigureAwait(false);
     }
 
     public async Task<IActionResult> DeletarParcela(Guid id)
     {
-        return await this.ChamarServicoView<AgendamentoParcelaViewModel, Guid, IAgendamentoRefit>(id, nameof(IAgendamentoRefit.ObterParcelaPorId));
+        return await this.ChamarServicoView<AgendamentoParcelaViewModel, Guid, IAgendamentoRefit>(id, servico => servico.ObterParcelaPorId(id));
     }
     [HttpPost]
     public async Task<IActionResult> DeletarParcela(AgendamentoParcelaViewModel item)
     {
         if (!ModelState.IsValid) return View(item);
-        return await this.ChamarServicoProsseguirIndex<int, Guid, IAgendamentoRefit>(item.Id);
+        return await this.ChamarServicoProsseguirIndex<int, Guid, IAgendamentoRefit>(
+            item.Id,
+            servico => servico.DeletarParcela(item.Id));
     }
 
     public async Task<IActionResult> PagarParcela(Guid id)
     {
-        return await this.ChamarServicoView<AgendamentoParcelaViewModel, Guid, IAgendamentoRefit>(id, nameof(IAgendamentoRefit.ObterParcelaPorId));
+        return await this.ChamarServicoView<AgendamentoParcelaViewModel, Guid, IAgendamentoRefit>(id, servico => servico.ObterParcelaPorId(id));
     }
     [HttpPost]
     public async Task<IActionResult> PagarParcela(AgendamentoParcelaViewModel item)
     {
         if (!ModelState.IsValid) return View(item);
-        return await this.ChamarServicoProsseguirIndex<AgendamentoParcelaViewModel, Guid, IAgendamentoRefit>(item);
+        return await this.ChamarServicoProsseguirIndex<AgendamentoParcelaViewModel, Guid, IAgendamentoRefit>(
+            item,
+            servico => servico.PagarParcela(item)
+        );
     }
 
     public async Task<IActionResult> RestaurarCondicaoParcela(Guid id)
     {
-        return await this.ChamarServicoView<AgendamentoParcelaViewModel, Guid, IAgendamentoRefit>(id, nameof(IAgendamentoRefit.ObterParcelaPorId));
+        return await this.ChamarServicoView<AgendamentoParcelaViewModel, Guid, IAgendamentoRefit>(id, servico => servico.ObterParcelaPorId(id));
     }
     [HttpPost]
     public async Task<IActionResult> RestaurarCondicaoParcela(AgendamentoParcelaViewModel item)
     {
         if (!ModelState.IsValid) return View(item);
-        return await this.ChamarServicoProsseguirIndex<int, Guid, IAgendamentoRefit>(item.Id);
+        return await this.ChamarServicoProsseguirIndex<int, Guid, IAgendamentoRefit>(
+            item.Id,
+            servico => servico.RestaurarCondicaoParcela(item.Id)
+        );
     }
 
     public async Task<IActionResult> ConciliarParcela(Guid id)
     {
-        var view = await this.ChamarServicoView<AgendamentoParcelaViewModel, Guid, IAgendamentoRefit>(id, nameof(IAgendamentoRefit.ObterParcelaPorId));
+        var view = await this.ChamarServicoView<AgendamentoParcelaViewModel, Guid, IAgendamentoRefit>(id, servico => servico.ObterParcelaPorId(id));
         if (view is not ViewResult result) return view;
         if (result.Model is not AgendamentoParcelaViewModel agend) return view;
 
@@ -335,7 +353,9 @@ public class AgendamentoController(
     public async Task<IActionResult> ConciliarParcela(ConciliarParcelaRequestViewModel dados)
     {
         if (!ModelState.IsValid) return View();
-        return await this.ChamarServicoProsseguirIndex<int, Guid, IAgendamentoRefit>(new object[] { dados });
+        return await this.ChamarServicoProsseguirIndex<int, Guid, IAgendamentoRefit>(
+            new object[] { dados },
+            servico => servico.ConciliarParcela(dados));
     }
 
     protected override string COLUNA_NOME_OBTER_TODOS { get; set; } = "Descricao";
@@ -354,7 +374,9 @@ public class AgendamentoController(
         item.RenderizarFiltro();
         var mesAno = Convert.ToDateTime(item.Valor).ToString("yyyyMM");
 
-        return await this.ChamarServicoProsseguirIndex<bool, Guid, IAgendamentoRefit>(mesAno);
+        return await this.ChamarServicoProsseguirIndex<bool, Guid, IAgendamentoRefit>(
+            mesAno,
+            servico => servico.ConciliarParcelasAPartirDashboardMonitor(mesAno));
     }
 
     [HttpGet("/Agendamento/EstenderParcelasPor5Anos/{id}")]

@@ -5,7 +5,7 @@ using MinhaCarteira.Definicao.Interface.Entidade;
 
 namespace MinhaCarteira.Definicao.Entidade;
 
-public class ConciliacaoBancaria : IEntidade<Guid>
+public class ConciliacaoBancaria : IEntidade<Guid>, IProprietario
 {
     public ConciliacaoBancaria() { }
     public ConciliacaoBancaria(ICollection<ConciliacaoBancariaMovimento> movimentos, ICollection<ConciliacaoBancariaAgendamentoParcela> agendamentoParcelas)

@@ -1,28 +1,14 @@
 using System;
 using System.Threading.Tasks;
 using MinhaCarteira.AppCliente.Models;
+using MinhaCarteira.AppCliente.Refit.Base;
 using MinhaCarteira.AppCliente.ViewModel;
 using Refit;
 
 namespace MinhaCarteira.AppCliente.Refit;
 
-public interface IContaBancariaRefit
+public interface IContaBancariaRefit : IBaseRefit<ContaBancariaViewModel, Guid>
 {
-    [Get("/")]
-    Task<RespostaPaginadaServico<ContaBancariaViewModel>> Navegar(string criterioJson, bool exibirRegistrosDeletados);
-
-    [Get("/{id}")]
-    Task<RespostaServico<ContaBancariaViewModel>> ObterPorId(Guid id);
-
-    [Put("/")]
-    Task<RespostaServico<ContaBancariaViewModel>> Alterar(ContaBancariaViewModel item);
-
-    [Post("/")]
-    Task<RespostaServico<ContaBancariaViewModel>> Incluir(ContaBancariaViewModel item);
-
-    [Delete("/{id}")]
-    Task<RespostaServico<int>> Deletar(Guid id);
-
     [Post("/incrementar-prioridade/{id}")]
     Task<RespostaServico<bool>> IncrementarPrioridade(Guid id);
 

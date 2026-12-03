@@ -61,10 +61,10 @@ public class LoginController(ILoginRefit servico) : PadraoController, IControlle
         {
             var view = await this.ChamarServicoProsseguirIndex<UsuarioToken, UsuarioViewModel, Guid, ILoginRefit>(
                 model: conta,
+                obterResposta: servico => servico.Logar(conta),
                 nomePropriedade: "Dados",
                 actionSucesso: "Logar",
-                action: "Index",
-                apiMetodo: "Logar");
+                action: "Index");
 
             if (view is ViewResult result)
             {
@@ -156,7 +156,7 @@ public class LoginController(ILoginRefit servico) : PadraoController, IControlle
             return RedirecionarPaginaInicialArea("Admin", "Usuario");
         }
 
-        var view = await this.ChamarServicoView<UsuarioToken, Guid, ILoginRefit>(id);
+        var view = await this.ChamarServicoView<UsuarioToken, Guid, ILoginRefit>(id, servico => servico.AcessarComo(id));
 
         if (view is ViewResult result)
         {
@@ -197,7 +197,7 @@ public class LoginController(ILoginRefit servico) : PadraoController, IControlle
     {
         if (!ModelState.IsValid) return View(model);
 
-        return await this.ChamarServicoProsseguirIndex<UsuarioViewModel, Guid, ILoginRefit>(model);
+        return await this.ChamarServicoProsseguirIndex<UsuarioViewModel, Guid, ILoginRefit>(model, servico => servico.Registrar(model));
     }
 
     public async Task<IActionResult> Sair()
@@ -254,6 +254,7 @@ public class LoginController(ILoginRefit servico) : PadraoController, IControlle
             Guid,
             ILoginRefit>(
                 model: model,
+                obterResposta: servico => servico.RedefinirSenha(model),
                 nomePropriedade: "Dados.CodigoRedefinicaoSenha;Dados.id",
                 actionSucesso: nameof(SolicitarAlteracaoSenhaComCodigoRedefinicao));
 
@@ -287,13 +288,13 @@ public class LoginController(ILoginRefit servico) : PadraoController, IControlle
     {
         if (!ModelState.IsValid) return View(model);
 
-        return await this.ChamarServicoProsseguirIndex<bool, UsuarioViewModel, Guid, ILoginRefit>(model);
+        return await this.ChamarServicoProsseguirIndex<bool, UsuarioViewModel, Guid, ILoginRefit>(model, servico => servico.AlterarSenhaComCodigoRedefinicao(model));
     }
 
     [ConfrontarUsuarioLogado]
     public async Task<IActionResult> MeuPerfil(Guid id)
     {
-        return await this.ChamarServicoView<UsuarioViewModel, Guid, ILoginRefit>(id, "ObterPorId");
+        return await this.ChamarServicoView<UsuarioViewModel, Guid, ILoginRefit>(id, servico => servico.ObterPorId(id));
     }
     [HttpPost]
     [ConfrontarUsuarioLogado]
@@ -305,7 +306,7 @@ public class LoginController(ILoginRefit servico) : PadraoController, IControlle
             return View(model);
         }
 
-        return await this.ChamarServicoProsseguirHomeIndex<UsuarioViewModel, Guid, ILoginRefit>(model, "Alterar");
+        return await this.ChamarServicoProsseguirHomeIndex<UsuarioViewModel, Guid, ILoginRefit>(model, servico => servico.Alterar(model));
     }
 
     [AllowAnonymous]
@@ -322,6 +323,6 @@ public class LoginController(ILoginRefit servico) : PadraoController, IControlle
     {
         if (!ModelState.IsValid) return View(model);
 
-        return await this.ChamarServicoProsseguirIndex<bool, UsuarioViewModel, Guid, ILoginRefit>(model);
+        return await this.ChamarServicoProsseguirIndex<bool, UsuarioViewModel, Guid, ILoginRefit>(model, servico => servico.AlterarSenha(model));
     }
 }

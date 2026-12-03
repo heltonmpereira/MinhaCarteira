@@ -8,7 +8,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using MinhaCarteira.AppCliente.Controllers.Interface;
 using MinhaCarteira.AppCliente.Models;
-using MinhaCarteira.AppCliente.Models.Interface.Resposta;
 using MinhaCarteira.AppCliente.ViewModel.Base;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -18,62 +17,18 @@ namespace MinhaCarteira.AppCliente.Helper;
 
 public static class RefitHelper
 {
-    public static async Task<TRetorno> ExecutarServico<TRetorno, T, TPK>(
-        this object servico,
-        object[] parameters,
-        [CallerMemberName] string nomeMetodo = null
-    )
-    {
-        var metodo =
-            servico.GetType().GetMethod(nomeMetodo)
-            ?? throw new Exception(
-                $"Não foi possível localizar o método '{nomeMetodo}' na API '{servico.GetType().Name}'."
-            );
-        var task = (Task)metodo.Invoke(servico, parameters);
-
-        await task.ConfigureAwait(false);
-
-        var resultProperty = task.GetType().GetProperty("Result");
-        var valor = resultProperty.GetValue(task);
-
-        var resultado = (TRetorno)valor;
-
-        return resultado;
-    }
-
     public static async Task<IActionResult> ChamarServicoPaginado<T, TPK, TSERVICO>(
         this IControllerPaginadoServico<TSERVICO> controller,
         ICriterio criterio,
-        bool exibirRegistrosDeletados,
-        string nomeMetodo = "Navegar",
-        string nomeAction = "Index",
-        bool serializarFiltro = true
+        Func<TSERVICO, ICriterio, Task<RespostaPaginadaServico<T>>> obterItens,
+        string nomeAction = "Index"
     )
     {
         try
         {
-            IRespostaPaginadaServico<T> itens = null;
-            if (serializarFiltro)
-            {
-                var json = JsonConvert.SerializeObject(criterio.OrganizarIdFiltros());
-                itens = await controller.Servico.ExecutarServico<
-                    IRespostaPaginadaServico<T>,
-                    T,
-                    TPK
-                >([json, exibirRegistrosDeletados], nomeMetodo);
-            }
-            else
-            {
-                itens = await controller.Servico.ExecutarServico<
-                    IRespostaPaginadaServico<T>,
-                    T,
-                    TPK
-                >([criterio.OrganizarIdFiltros(), exibirRegistrosDeletados], nomeMetodo);
-            }
-
+            var itens = await obterItens(controller.Servico, criterio);
 
             criterio.Pagina = itens.NumeroPagina;
-            //criterio.ItensPorPagina = itens.ItensPorPagina;
 
             var filtroViewModel = new CriterioViewModel(
                 controller.ObterColunasFiltro(typeof(T)),
@@ -147,15 +102,14 @@ public static class RefitHelper
             controller.ViewBag.RetornoApi = retornoApi;
         }
 
-        var view = controller.View(nomeAction, new ListaBaseViewModel<T>());
-        return view;
+        return controller.View(nomeAction, new ListaBaseViewModel<T>());
     }
 
     public static async Task<IActionResult> ChamarServicoView<TRetorno, T, TPK, TSERVICO>(
         this IControllerServico<TSERVICO> controller,
         object model,
+        Func<TSERVICO, Task<TRetorno>> obterResposta,
         bool redirecionarToIndex,
-        string apiMetodo,
         string action,
         string actionSucesso,
         string nomePropriedade = null,
@@ -166,15 +120,7 @@ public static class RefitHelper
 
         try
         {
-            var retorno = await controller.Servico.ExecutarServico<TRetorno, T, TPK>(
-                parameters: model switch
-                {
-                    null => null,
-                    Array => model as object[],
-                    _ => [model],
-                },
-                nomeMetodo: apiMetodo
-            );
+            var retorno = await obterResposta(controller.Servico);
 
             await controller.InicializarObjeto(retorno);
             if (!redirecionarToIndex)
@@ -189,17 +135,18 @@ public static class RefitHelper
             controller.TempData["RetornoApi"] = json.ToString();
 
             actionSucesso =
-                string.IsNullOrWhiteSpace(actionSucesso) || actionSucesso == apiMetodo
+                string.IsNullOrWhiteSpace(actionSucesso) || actionSucesso == action
                     ? "index"
                     : actionSucesso;
 
             if (string.IsNullOrWhiteSpace(nomePropriedade))
             {
                 var dados =
-                    actionSucesso.Equals("index", StringComparison.CurrentCultureIgnoreCase) ? default : retorno.GetValue("Dados");
+                    actionSucesso.Equals("index", StringComparison.CurrentCultureIgnoreCase)
+                        ? default
+                        : retorno.GetValue("Dados");
 
                 var view = controller.RedirectToAction(actionSucesso, controllerName, dados);
-
                 return view;
             }
 
@@ -281,17 +228,16 @@ public static class RefitHelper
     public static async Task<IActionResult> ChamarServicoView<T, TPK, TSERVICO>(
         this IControllerServico<TSERVICO> controller,
         object model,
-        [CallerMemberName] string apiMetodo = null,
+        Func<TSERVICO, Task<RespostaServico<T>>> obterResposta,
         [CallerMemberName] string action = null
     )
     {
         return await controller.ChamarServicoView<RespostaServico<T>, T, TPK, TSERVICO>(
-            model: model,
-            redirecionarToIndex: false,
-            apiMetodo: apiMetodo,
-            action: action,
-            actionSucesso: null,
-            nomePropriedade: null
+            model,
+            obterResposta,
+            false,
+            action,
+            null
         );
     }
 
@@ -303,85 +249,80 @@ public static class RefitHelper
     >(
         this IControllerServico<TSERVICO> controller,
         object model,
+        Func<TSERVICO, Task<TRetorno>> obterResposta,
         [CallerMemberName] string action = null,
-        [CallerMemberName] string apiMetodo = null,
         string controllerName = null
     )
     {
         controllerName ??= controller.ControllerContext.RouteData.Values["controller"].ToString();
 
-        if (typeof(TRetorno).Name.Contains("RespostaServico", StringComparison.OrdinalIgnoreCase))
-            return await controller.ChamarServicoView<TRetorno, T, TPK, TSERVICO>(
-                model: model,
-                redirecionarToIndex: true,
-                apiMetodo: apiMetodo,
-                action: action,
-                actionSucesso: null,
-                nomePropriedade: null,
-                controllerName
-            );
-        else
-            return await controller.ChamarServicoView<RespostaServico<TRetorno>, T, TPK, TSERVICO>(
-                model: model,
-                redirecionarToIndex: true,
-                apiMetodo: apiMetodo,
-                action: action,
-                actionSucesso: null,
-                nomePropriedade: null,
-                controllerName
-            );
-    }
-
-    public static async Task<IActionResult> ChamarServicoProsseguirIndex<
-        TRetorno,
-        T,
-        TPK,
-        TSERVICO
-    >(
-        this IControllerServico<TSERVICO> controller,
-        object model,
-        string nomePropriedade,
-        string actionSucesso,
-        [CallerMemberName] string action = null,
-        [CallerMemberName] string apiMetodo = null
-    )
-    {
-        return await controller.ChamarServicoView<RespostaServico<TRetorno>, T, TPK, TSERVICO>(
-            model: model,
-            redirecionarToIndex: true,
-            apiMetodo: apiMetodo,
-            action: action,
-            actionSucesso: actionSucesso,
-            nomePropriedade: nomePropriedade
+        return await controller.ChamarServicoView<TRetorno, T, TPK, TSERVICO>(
+            model,
+            obterResposta,
+            true,
+            action,
+            null,
+            null,
+            controllerName
         );
     }
 
     public static async Task<IActionResult> ChamarServicoProsseguirIndex<T, TPK, TSERVICO>(
         this IControllerServico<TSERVICO> controller,
         object model,
-        [CallerMemberName] string apiMetodo = null,
-        [CallerMemberName] string action = null
+        Func<TSERVICO, Task<RespostaServico<T>>> obterResposta,
+        [CallerMemberName] string action = null,
+        string controllerName = null
     )
     {
         return await controller.ChamarServicoProsseguirIndex<RespostaServico<T>, T, TPK, TSERVICO>(
-            model: model,
-            apiMetodo: apiMetodo,
-            action: action
+            model,
+            obterResposta,
+            action,
+            controllerName
         );
     }
 
     public static async Task<IActionResult> ChamarServicoProsseguirHomeIndex<T, TPK, TSERVICO>(
         this IControllerServico<TSERVICO> controller,
         object model,
-        [CallerMemberName] string apiMetodo = null,
+        Func<TSERVICO, Task<RespostaServico<T>>> obterResposta,
         [CallerMemberName] string action = null
     )
     {
         return await controller.ChamarServicoProsseguirIndex<RespostaServico<T>, T, TPK, TSERVICO>(
-            model: model,
-            apiMetodo: apiMetodo,
-            action: action,
-            controllerName: "home"
+            model,
+            obterResposta,
+            action,
+            "home"
+        );
+    }
+
+    public static async Task<IActionResult> ChamarServicoProsseguirIndex<
+        TRetorno,
+        T,
+        TPK,
+        TSERVICO
+    >(
+        this IControllerServico<TSERVICO> controller,
+        object model,
+        Func<TSERVICO, Task<RespostaServico<TRetorno>>> obterResposta,
+        string nomePropriedade = null,
+        string actionSucesso = null,
+        [CallerMemberName] string action = null,
+        string controllerName = null
+    )
+    {
+        controllerName ??= controller.ControllerContext.RouteData.Values["controller"].ToString();
+
+        return await controller.ChamarServicoView<RespostaServico<TRetorno>, T, TPK, TSERVICO>(
+            model,
+            obterResposta,
+            true,
+            action,
+            actionSucesso,
+            nomePropriedade,
+            controllerName
         );
     }
 }

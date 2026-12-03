@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using MinhaCarteira.AppCliente.Controllers.Base;
 using MinhaCarteira.AppCliente.Filter;
 using MinhaCarteira.AppCliente.Helper;
+using MinhaCarteira.AppCliente.Models;
 using MinhaCarteira.AppCliente.Models.Extrato;
 using MinhaCarteira.AppCliente.Models.Interface.Resposta;
 using MinhaCarteira.AppCliente.Refit;
@@ -27,7 +28,9 @@ public class ExtraImportarArquivoController(IImportarArquivoRefit servico, IHttp
     public async Task<JsonResult> ImportarMovimentos(
         [FromBody] List<MovimentoBancarioViewModel> itens)
     {
-        var view = await this.ChamarServicoProsseguirIndex<List<MovimentoBancarioViewModel>, Guid, IImportarArquivoRefit>(itens);
+        var view = await this.ChamarServicoProsseguirIndex<bool, Guid, IImportarArquivoRefit>(
+            itens,
+            servico => servico.ImportarMovimentos(itens));
 
         return Json(view);
     }
@@ -54,15 +57,15 @@ public class ExtraImportarArquivoController(IImportarArquivoRefit servico, IHttp
                         };
 
                         var retorno = await this.ChamarServicoView<
-                            IRespostaPaginadaServico<MovimentoBancarioViewModel>,
+                            RespostaPaginadaServico<MovimentoBancarioViewModel>,
                             FileUploadModel,
                             Guid,
                             IImportarArquivoRefit>(
-                            model,
-                            false,
-                            nameof(IImportarArquivoRefit.ProcessarArquivo),
-                            "",
-                            "");
+                                model,
+                                servico => servico.ProcessarArquivo(model),
+                                false,
+                                "",
+                                "");
 
                         // Verifique se a solicitação foi bem-sucedida
                         if (retorno is not ViewResult view)

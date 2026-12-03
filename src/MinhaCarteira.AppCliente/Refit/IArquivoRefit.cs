@@ -1,25 +1,9 @@
-﻿using System;
-using System.Threading.Tasks;
-using MinhaCarteira.AppCliente.Models;
+using System;
+using MinhaCarteira.AppCliente.Refit.Base;
 using MinhaCarteira.AppCliente.ViewModel;
-using Refit;
 
 namespace MinhaCarteira.AppCliente.Refit;
 
-public interface IArquivoRefit
+public interface IArquivoRefit : IBaseRefit<IconeViewModel, Guid>
 {
-    [Get("/")]
-    Task<RespostaPaginadaServico<IconeViewModel>> Navegar(string criterioJson, bool exibirRegistrosDeletados);
-
-    [Get("/{id}")]
-    Task<RespostaServico<IconeViewModel>> ObterPorId(Guid id);
-
-    [Put("/")]
-    Task<RespostaServico<IconeViewModel>> Alterar(IconeViewModel item);
-
-    [Post("/")]
-    Task<RespostaServico<IconeViewModel>> Incluir(IconeViewModel item);
-
-    [Delete("/{id}")]
-    Task<RespostaServico<int>> Deletar(Guid id);
 }
