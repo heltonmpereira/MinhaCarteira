@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -124,9 +124,9 @@ public class HomeController(IHomeRefit servico, IContaBancariaRefit contaBancari
         catch (ApiException apiEx)
         {
 #if DEBUG
-            var retorno = new Tuple<string, IList<DashboardMonitorViewModel>, string>(null, null, apiEx.Content);
+            var retorno = new Tuple<IList<ContaBancariaViewModel>, string>(null, apiEx.Content);
 #else
-            var retorno = new Tuple<string, IList<DashboardMonitorViewModel>, string>(null, null, apiEx.Message);
+            var retorno = new Tuple<IList<ContaBancariaViewModel>, string>(null, apiEx.Message);
 #endif
             return PartialView("_PartialContasBancarias", retorno);
         }

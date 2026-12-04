@@ -1,7 +1,13 @@
-﻿@using MinhaCarteira.AppCliente.ViewModel
+@using MinhaCarteira.AppCliente.ViewModel
 @model Tuple<IList<ContaBancariaViewModel>, string>
 
-@if (Model != null && Model.Item1.Any())
+@if (!string.IsNullOrWhiteSpace(Model?.Item2))
+{
+    <div class="alert alert-danger">
+        <span>@Model.Item2</span>
+    </div>
+}
+else if (Model is { Item1: not null } && Model.Item1.Any())
 {
     <div class="row mt-4 justify-content-center">
         @foreach (var item in Model.Item1)
@@ -38,5 +44,18 @@
             </div>
         </div>
         }
+    </div>
+}
+else
+{
+    <div class="col-12 mt-4">
+        <div class="mc-empty">
+            <span class="mc-empty__icon"><i class="fas fa-money-check-dollar"></i></span>
+            <span class="mc-empty__title">Nenhuma conta na tela inicial</span>
+            <span class="mc-empty__text">Cadastre uma conta bancária ou marque as contas que devem aparecer aqui.</span>
+            <a class="btn btn-primary btn-sm" asp-controller="ContaBancaria" asp-action="Index">
+                <i class="fas fa-plus"></i>Gerenciar contas
+            </a>
+        </div>
     </div>
 }

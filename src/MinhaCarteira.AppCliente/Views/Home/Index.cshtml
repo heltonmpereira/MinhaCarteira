@@ -1,4 +1,4 @@
-﻿@{
+@{
     ViewData["Title"] = "Página Inicial";
 }
 
@@ -14,30 +14,15 @@
 
     <div id="divPaineisIniciais">
         <div class="container-fluid col-sm-11">
-            <div id="divContasBancarias" class="row justify-content-center">
-									 
-                <div class="spinner-border text-primary" role="status"></div>
-                <span class="text-center d-inline">Carregando as contas bancárias, por favor aguarde...</span>
-            </div>
-        </div>
-		  
-
-        <div class="container-fluid">
-            <div id="divDashboard" class="row justify-content-center">
-                <div id="loadingMonitor">
-                    <div class="spinner-border text-primary" role="status"></div>
-                    <span class="text-center d-inline">Carregando a lista de monitores, por favor aguarde...</span>
-                </div>
-            </div>
+            <div id="divContasBancarias" class="row justify-content-center"></div>
         </div>
 
         <div class="container-fluid">
-            <div id="divResumo" class="row justify-content-center">
-                <div id="loadingResumo">
-                    <div class="spinner-border text-primary" role="status"></div>
-                    <span class="text-center d-inline">Carregando o resumo do mês, por favor aguarde...</span>
-                </div>
-            </div>
+            <div id="divDashboard" class="row justify-content-center"></div>
+        </div>
+
+        <div class="container-fluid">
+            <div id="divResumo" class="row justify-content-center"></div>
         </div>
 
         <div class="container-fluid">
@@ -45,10 +30,296 @@
         </div>
     </div>
 
+    <template id="tplContasSkeleton">
+        <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+            <div class="mc-kpi">
+                <div class="mc-kpi__head">
+                    <span class="mc-skeleton mc-skeleton--line mc-skeleton--fill"></span>
+                    <span class="mc-skeleton mc-skeleton--icon"></span>
+                </div>
+                <span class="mc-skeleton mc-skeleton--value w60pct"></span>
+                <span class="mc-skeleton mc-skeleton--bar w100pct"></span>
+                <span class="mc-skeleton mc-skeleton--line w40pct"></span>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+            <div class="mc-kpi">
+                <div class="mc-kpi__head">
+                    <span class="mc-skeleton mc-skeleton--line mc-skeleton--fill"></span>
+                    <span class="mc-skeleton mc-skeleton--icon"></span>
+                </div>
+                <span class="mc-skeleton mc-skeleton--value w50pct"></span>
+                <span class="mc-skeleton mc-skeleton--bar w100pct"></span>
+                <span class="mc-skeleton mc-skeleton--line w35pct"></span>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+            <div class="mc-kpi">
+                <div class="mc-kpi__head">
+                    <span class="mc-skeleton mc-skeleton--line mc-skeleton--fill"></span>
+                    <span class="mc-skeleton mc-skeleton--icon"></span>
+                </div>
+                <span class="mc-skeleton mc-skeleton--value w65pct"></span>
+                <span class="mc-skeleton mc-skeleton--bar w100pct"></span>
+                <span class="mc-skeleton mc-skeleton--line w45pct"></span>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+            <div class="mc-kpi">
+                <div class="mc-kpi__head">
+                    <span class="mc-skeleton mc-skeleton--line mc-skeleton--fill"></span>
+                    <span class="mc-skeleton mc-skeleton--icon"></span>
+                </div>
+                <span class="mc-skeleton mc-skeleton--value w55pct"></span>
+                <span class="mc-skeleton mc-skeleton--bar w100pct"></span>
+                <span class="mc-skeleton mc-skeleton--line w30pct"></span>
+            </div>
+        </div>
+    </template>
+
+    <template id="tplResumoSkeleton">
+        <div class="col-12">
+            <h2 class="mc-section-title text-center">Resumo</h2>
+            <div class="row g-3">
+                <div class="col-12 col-sm-6 col-lg-4 col-xl">
+                    <div class="mc-kpi">
+                        <div class="mc-kpi__head">
+                            <span class="mc-skeleton mc-skeleton--line mc-skeleton--fill"></span>
+                            <span class="mc-skeleton mc-skeleton--icon"></span>
+                        </div>
+                        <span class="mc-skeleton mc-skeleton--value w60pct"></span>
+                        <span class="mc-skeleton mc-skeleton--bar w100pct"></span>
+                        <div class="mc-kpi__sub">
+                            <span class="mc-skeleton mc-skeleton--line w45pct"></span>
+                            <span class="mc-skeleton mc-skeleton--line w30pct"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4 col-xl">
+                    <div class="mc-kpi">
+                        <div class="mc-kpi__head">
+                            <span class="mc-skeleton mc-skeleton--line mc-skeleton--fill"></span>
+                            <span class="mc-skeleton mc-skeleton--icon"></span>
+                        </div>
+                        <span class="mc-skeleton mc-skeleton--value w55pct"></span>
+                        <span class="mc-skeleton mc-skeleton--bar w100pct"></span>
+                        <div class="mc-kpi__sub">
+                            <span class="mc-skeleton mc-skeleton--line w50pct"></span>
+                            <span class="mc-skeleton mc-skeleton--line w30pct"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4 col-xl">
+                    <div class="mc-kpi">
+                        <div class="mc-kpi__head">
+                            <span class="mc-skeleton mc-skeleton--line mc-skeleton--fill"></span>
+                            <span class="mc-skeleton mc-skeleton--icon"></span>
+                        </div>
+                        <span class="mc-skeleton mc-skeleton--value w65pct"></span>
+                        <span class="mc-skeleton mc-skeleton--bar w100pct"></span>
+                        <div class="mc-kpi__sub">
+                            <span class="mc-skeleton mc-skeleton--line w40pct"></span>
+                            <span class="mc-skeleton mc-skeleton--line w30pct"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4 col-xl">
+                    <div class="mc-kpi">
+                        <div class="mc-kpi__head">
+                            <span class="mc-skeleton mc-skeleton--line mc-skeleton--fill"></span>
+                            <span class="mc-skeleton mc-skeleton--icon"></span>
+                        </div>
+                        <span class="mc-skeleton mc-skeleton--value w50pct"></span>
+                        <span class="mc-skeleton mc-skeleton--bar w100pct"></span>
+                        <div class="mc-kpi__sub">
+                            <span class="mc-skeleton mc-skeleton--line w45pct"></span>
+                            <span class="mc-skeleton mc-skeleton--line w30pct"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4 col-xl">
+                    <div class="mc-kpi">
+                        <div class="mc-kpi__head">
+                            <span class="mc-skeleton mc-skeleton--line mc-skeleton--fill"></span>
+                            <span class="mc-skeleton mc-skeleton--icon"></span>
+                        </div>
+                        <span class="mc-skeleton mc-skeleton--value w60pct"></span>
+                        <span class="mc-skeleton mc-skeleton--bar w100pct"></span>
+                        <div class="mc-kpi__sub">
+                            <span class="mc-skeleton mc-skeleton--line w40pct"></span>
+                            <span class="mc-skeleton mc-skeleton--line w30pct"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="tplMonitoresSkeleton">
+        <div class="col-12 text-center my-3">
+            <h2 class="mc-section-title">Orçamento por categoria</h2>
+        </div>
+        <div class="row">
+            <div class="col-12">
+                <span class="mc-skeleton mc-skeleton--line w40pct mx-auto d-block"></span>
+            </div>
+        </div>
+        <div class="row col-sm-11 mx-auto p-0 g-3 justify-content-center">
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                <div class="mc-budget">
+                    <div class="mc-budget__head">
+                        <span class="mc-skeleton mc-skeleton--icon"></span>
+                        <span class="mc-skeleton mc-skeleton--line mc-skeleton--fill"></span>
+                    </div>
+                    <span class="mc-skeleton mc-skeleton--bar w100pct"></span>
+                    <div class="mc-budget__meta">
+                        <span class="mc-skeleton mc-skeleton--line w35pct"></span>
+                        <span class="mc-skeleton mc-skeleton--line w35pct"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                <div class="mc-budget">
+                    <div class="mc-budget__head">
+                        <span class="mc-skeleton mc-skeleton--icon"></span>
+                        <span class="mc-skeleton mc-skeleton--line mc-skeleton--fill"></span>
+                    </div>
+                    <span class="mc-skeleton mc-skeleton--bar w100pct"></span>
+                    <div class="mc-budget__meta">
+                        <span class="mc-skeleton mc-skeleton--line w35pct"></span>
+                        <span class="mc-skeleton mc-skeleton--line w35pct"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                <div class="mc-budget">
+                    <div class="mc-budget__head">
+                        <span class="mc-skeleton mc-skeleton--icon"></span>
+                        <span class="mc-skeleton mc-skeleton--line mc-skeleton--fill"></span>
+                    </div>
+                    <span class="mc-skeleton mc-skeleton--bar w100pct"></span>
+                    <div class="mc-budget__meta">
+                        <span class="mc-skeleton mc-skeleton--line w35pct"></span>
+                        <span class="mc-skeleton mc-skeleton--line w35pct"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                <div class="mc-budget">
+                    <div class="mc-budget__head">
+                        <span class="mc-skeleton mc-skeleton--icon"></span>
+                        <span class="mc-skeleton mc-skeleton--line mc-skeleton--fill"></span>
+                    </div>
+                    <span class="mc-skeleton mc-skeleton--bar w100pct"></span>
+                    <div class="mc-budget__meta">
+                        <span class="mc-skeleton mc-skeleton--line w35pct"></span>
+                        <span class="mc-skeleton mc-skeleton--line w35pct"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                <div class="mc-budget">
+                    <div class="mc-budget__head">
+                        <span class="mc-skeleton mc-skeleton--icon"></span>
+                        <span class="mc-skeleton mc-skeleton--line mc-skeleton--fill"></span>
+                    </div>
+                    <span class="mc-skeleton mc-skeleton--bar w100pct"></span>
+                    <div class="mc-budget__meta">
+                        <span class="mc-skeleton mc-skeleton--line w35pct"></span>
+                        <span class="mc-skeleton mc-skeleton--line w35pct"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                <div class="mc-budget">
+                    <div class="mc-budget__head">
+                        <span class="mc-skeleton mc-skeleton--icon"></span>
+                        <span class="mc-skeleton mc-skeleton--line mc-skeleton--fill"></span>
+                    </div>
+                    <span class="mc-skeleton mc-skeleton--bar w100pct"></span>
+                    <div class="mc-budget__meta">
+                        <span class="mc-skeleton mc-skeleton--line w35pct"></span>
+                        <span class="mc-skeleton mc-skeleton--line w35pct"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                <div class="mc-budget">
+                    <div class="mc-budget__head">
+                        <span class="mc-skeleton mc-skeleton--icon"></span>
+                        <span class="mc-skeleton mc-skeleton--line mc-skeleton--fill"></span>
+                    </div>
+                    <span class="mc-skeleton mc-skeleton--bar w100pct"></span>
+                    <div class="mc-budget__meta">
+                        <span class="mc-skeleton mc-skeleton--line w35pct"></span>
+                        <span class="mc-skeleton mc-skeleton--line w35pct"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                <div class="mc-budget">
+                    <div class="mc-budget__head">
+                        <span class="mc-skeleton mc-skeleton--icon"></span>
+                        <span class="mc-skeleton mc-skeleton--line mc-skeleton--fill"></span>
+                    </div>
+                    <span class="mc-skeleton mc-skeleton--bar w100pct"></span>
+                    <div class="mc-budget__meta">
+                        <span class="mc-skeleton mc-skeleton--line w35pct"></span>
+                        <span class="mc-skeleton mc-skeleton--line w35pct"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="tplGraficosSkeleton">
+        <div class="col-12">
+            <h2 class="mc-section-title text-center">Análise do mês</h2>
+            <div class="row g-3">
+                <div class="col-12 col-xl-5">
+                    <div class="mc-chart">
+                        <div class="mc-chart__head">
+                            <span class="mc-skeleton mc-skeleton--title w30pct"></span>
+                            <span class="mc-skeleton mc-skeleton--line w20pct"></span>
+                        </div>
+                        <div class="mc-chart__canvas">
+                            <span class="mc-skeleton mc-skeleton--chart w100pct"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-xl-7">
+                    <div class="mc-chart">
+                        <div class="mc-chart__head">
+                            <span class="mc-skeleton mc-skeleton--title w30pct"></span>
+                            <span class="mc-skeleton mc-skeleton--line w20pct"></span>
+                        </div>
+                        <div class="mc-chart__canvas">
+                            <span class="mc-skeleton mc-skeleton--chart w100pct"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
     @section Scripts {
         <script nws-csp-add-nonce="true" src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
         <script nws-csp-add-nonce="true" src="~/js/views/home-graficos.js" asp-append-version="true"></script>
         <script nws-csp-add-nonce="true">
+            function mcMostrarSkeleton(idTemplate, seletor) {
+                var template = document.getElementById(idTemplate);
+                var alvo = document.querySelector(seletor);
+
+                if (template && alvo) {
+                    alvo.innerHTML = template.innerHTML;
+                }
+            }
+
+            mcMostrarSkeleton('tplResumoSkeleton', '#divResumo');
+            mcMostrarSkeleton('tplMonitoresSkeleton', '#divDashboard');
+            mcMostrarSkeleton('tplContasSkeleton', '#divContasBancarias');
+            mcMostrarSkeleton('tplGraficosSkeleton', '#divGraficos');
+
             $('#divResumo').load("@Url.Action("PartialResumo")");
             $('#divDashboard').load("@Url.Action("PartialMonitores")");
             $('#divContasBancarias').load("@Url.Action("PartialContasBancarias")");
@@ -59,19 +330,12 @@
             var urlBuscaGlobal = "@Url.Action("PartialBuscaGlobal")";
 
             function carregarMonitores(mesAno) {
-                $('.page-item').addClass('disabled');
-                $("#loadingResumo").removeClass('d-none');
-                $("#loadingMonitor").removeClass('d-none');
+                mcMostrarSkeleton('tplMonitoresSkeleton', '#divDashboard');
+                mcMostrarSkeleton('tplResumoSkeleton', '#divResumo');
+                mcMostrarSkeleton('tplGraficosSkeleton', '#divGraficos');
 
-                $('#divDashboard').load('@Url.Action("PartialMonitores")/' + mesAno, function () {
-                    $("#loadingMonitor").addClass('d-none');
-                    $('.page-item').removeClass('disabled');
-                });
-
-                $('#divResumo').load('@Url.Action("PartialResumo")/' + mesAno, function () {
-                    $("#loadingResumo").addClass('d-none');
-                });
-
+                $('#divDashboard').load('@Url.Action("PartialMonitores")/' + mesAno);
+                $('#divResumo').load('@Url.Action("PartialResumo")/' + mesAno);
                 $('#divGraficos').load('@Url.Action("PartialGraficos")/' + mesAno, function () {
                     if (window.mcCriarGraficosHome) window.mcCriarGraficosHome();
                 });

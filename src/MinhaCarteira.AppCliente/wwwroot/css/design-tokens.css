@@ -823,3 +823,80 @@
 .mc-open-command {
     cursor: pointer;
 }
+
+/* ---- Componente: skeleton (carregamento) ---- */
+.mc-skeleton {
+    display: block;
+    border-radius: var(--mc-radius-sm);
+    background-color: var(--mc-surface-2);
+    background-image: linear-gradient(
+        90deg,
+        transparent 0%,
+        color-mix(in srgb, var(--mc-surface) 75%, transparent) 50%,
+        transparent 100%);
+    background-repeat: no-repeat;
+    background-size: 200% 100%;
+    animation: mc-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes mc-skeleton-shimmer {
+    0% { background-position: 150% 0; }
+    100% { background-position: -50% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mc-skeleton {
+        animation: none;
+    }
+}
+
+.mc-skeleton--line { height: .7rem; }
+.mc-skeleton--title { height: 1rem; }
+.mc-skeleton--value { height: 1.6rem; }
+.mc-skeleton--bar { height: 8px; border-radius: 999px; }
+.mc-skeleton--chart { height: 220px; }
+.mc-skeleton--icon { width: 36px; height: 36px; flex: 0 0 auto; }
+.mc-skeleton--fill { flex: 1 1 auto; min-width: 0; }
+
+/* ---- Componente: estado vazio ---- */
+.mc-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--mc-space-2);
+    text-align: center;
+    padding: var(--mc-space-6) var(--mc-space-4);
+    background-color: var(--mc-surface);
+    border: 1px dashed var(--mc-border);
+    border-radius: var(--mc-radius);
+    color: var(--mc-text-muted);
+}
+
+.mc-empty__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 999px;
+    background-color: var(--mc-surface-2);
+    color: var(--mc-text-muted);
+    font-size: 1.25rem;
+}
+
+.mc-empty__title {
+    font-size: var(--mc-fs-base);
+    font-weight: var(--mc-fw-semibold);
+    color: var(--mc-text);
+}
+
+.mc-empty__text {
+    font-size: var(--mc-fs-sm);
+    color: var(--mc-text-muted);
+    max-width: 44ch;
+}
+
+.mc-empty .btn {
+    margin-top: var(--mc-space-2);
+}

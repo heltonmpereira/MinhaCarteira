@@ -1,4 +1,4 @@
-﻿@using MinhaCarteira.AppCliente.ViewModel
+@using MinhaCarteira.AppCliente.ViewModel
 @model Tuple<DashboardResumoViewModel, string>
 
 @if (Model.Item1 != null && (Model.Item1.ValorSaldoAtual > 0 || Model.Item1.ReceitasPrevistas > 0 || Model.Item1.DespesasPrevistas > 0))
@@ -145,8 +145,18 @@
         </div>
     </div>
 
-    <div id="loadingMonitor" class="d-none text-center">
-        <div class="spinner-border text-primary" role="status"></div>
-        <span class="text-center d-inline">Carregando a lista de monitores, por favor aguarde...</span>
+}
+else
+{
+    <div class="col-12">
+        <h2 class="mc-section-title text-center">Resumo</h2>
+        <div class="mc-empty">
+            <span class="mc-empty__icon"><i class="fas fa-chart-pie"></i></span>
+            <span class="mc-empty__title">Sem resumo para este mês</span>
+            <span class="mc-empty__text">Ainda não há entradas ou saídas registradas neste mês. Inclua um movimento para começar a acompanhar seus números.</span>
+            <a class="btn btn-primary btn-sm" asp-controller="MovimentoBancario" asp-action="Incluir">
+                <i class="fas fa-plus"></i>Novo movimento
+            </a>
+        </div>
     </div>
 }

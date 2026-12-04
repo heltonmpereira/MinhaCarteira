@@ -74,8 +74,17 @@
         (barras Entradas/Saídas × Previsto/Realizado) e **Evolução do saldo** (linha acumulado realizado ×
         planejado). Ação `HomeController.PartialGraficos(id)` reúne o resumo + `Relatorio.EvolucaoSaldo`.
         Recarrega junto do seletor de meses e redesenha no evento `themeChanged`.
-- [ ] **T12.4** Skeletons de carregamento (substituir os textos "Carregando...").
-- [ ] **T12.5** Estados vazios desenhados.
+- [x] **T12.4** Skeletons de carregamento (substituir os textos "Carregando...").
+      → Componente `.mc-skeleton` (variantes + shimmer, com `prefers-reduced-motion`) em `design-tokens.css`.
+        `Index.cshtml`: placeholders viram `<template>` (contas/resumo/monitores/gráficos) e o helper
+        `mcMostrarSkeleton` injeta o skeleton antes do `.load()`, tanto no carregamento inicial quanto na
+        troca de mês de `carregarMonitores`. Removidos os blocos `#loadingResumo`/`#loadingMonitor` (que tinham
+        id duplicado entre partials).
+- [x] **T12.5** Estados vazios desenhados.
+      → Componente `.mc-empty` (ícone, título, texto, ação) em `design-tokens.css`. Aplicado em
+        `_PartialResumo` (sem movimentos no mês), `_PartialMonitores` (sem orçamento monitorado) e
+        `_PartialContasBancarias` (sem contas na tela inicial, agora também exibindo erro via `Item2`).
+        Corrigidos os tuples de erro do `HomeController.PartialContasBancarias` (antes incompatíveis com o model).
 
 ## Fase 13 — Listas & Formulários
 

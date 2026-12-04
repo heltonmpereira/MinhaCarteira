@@ -1,4 +1,4 @@
-﻿@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using Microsoft.AspNetCore.Mvc.TagHelpers
 @using MinhaCarteira.AppCliente.Models
 @using MinhaCarteira.AppCliente.ViewModel
 @model Tuple<string, IList<DashboardMonitorViewModel>, string>
@@ -10,7 +10,7 @@
     </div>
 }
 
-@if (Model is { Item2: not null } && Model.Item2.Any())
+else if (Model is { Item2: not null } && Model.Item2.Any())
 {
     var dataInicial = DateTime.ParseExact(Model.Item1 + "01", "yyyyMMdd", null);
     var isMobile = ((BrowserViewModel)ViewBag.BrowserInfo).IsMobile;
@@ -46,10 +46,6 @@
             </li>
         </ul>
 
-        <div id="loadingMonitor" class="d-none text-center">
-            <div class="spinner-border text-primary" role="status"></div>
-            <span class="text-center d-inline">Carregando a lista de monitores, por favor aguarde...</span>
-        </div>
     </div>
 
     <div class="row col-sm-11 mx-auto p-0 g-3 justify-content-center">
@@ -176,5 +172,19 @@
                 </div>
             </div>
         }
+    </div>
+}
+else
+{
+    <div class="col-12">
+        <h2 class="mc-section-title text-center">Orçamento por categoria</h2>
+        <div class="mc-empty">
+            <span class="mc-empty__icon"><i class="fas fa-bullseye"></i></span>
+            <span class="mc-empty__title">Nenhum orçamento monitorado</span>
+            <span class="mc-empty__text">Crie um monitor para acompanhar seus gastos por categoria ao longo do mês.</span>
+            <a class="btn btn-outline-primary btn-sm" asp-controller="DashboardMonitor" asp-action="Index">
+                <i class="fas fa-sliders"></i>Gerenciar monitores
+            </a>
+        </div>
     </div>
 }
