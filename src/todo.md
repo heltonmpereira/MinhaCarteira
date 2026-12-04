@@ -83,15 +83,18 @@ Index.cshtml (barra + lupa + JS)
 
 - [x] **T7.1** Criar partial `_PartialResultadoBuscaGlobal.cshtml` (tabela agrupada por módulo +
       botão "Ver detalhes").
-- [~] **T7.2** Adicionar barra de pesquisa + botão de lupa na `Views\Home\Index.cshtml`.  ← **EM ANDAMENTO**
-- [ ] **T7.3** Adicionar JS (com `nws-csp-add-nonce="true"`) para chamar a busca, exibir resultados e
+- [x] **T7.2** Adicionar barra de pesquisa + botão de lupa na `Views\Home\Index.cshtml`.
+- [x] **T7.3** Adicionar JS (com `nws-csp-add-nonce="true"`) para chamar a busca, exibir resultados e
       permitir limpar/voltar aos painéis originais.
 
 ## Fase 8 — Validação
 
-- [ ] **T8.1** Validar conformidade com CSP (sem `style` inline, scripts com nonce).
-- [ ] **T8.2** Validar antiforgery (`XSRF-TOKEN`) na chamada AJAX.
-- [ ] **T8.3** Compilar a solution e corrigir erros.
+- [x] **T8.1** Validar conformidade com CSP (sem `style` inline, scripts com nonce).
+      → OK: partial e Index usam apenas classes Bootstrap; `<script nws-csp-add-nonce="true">` preservado.
+- [x] **T8.2** Validar antiforgery (`XSRF-TOKEN`) na chamada AJAX.
+      → OK: a busca usa **GET** (`.load(url + '?termo=...')`), não exige token antiforgery.
+- [~] **T8.3** Compilar a solution e corrigir erros.
+      → Compilação OK (`MinhaCarteira.Servico` = 0 erros). Build completo pendente: **`bin` travado pelo IIS Express em execução** (erros MSB3021/MSB3027, não são erros de código). É necessário **parar o app** para o build final.
 - [ ] **T8.4** Teste manual: busca por texto em cada módulo e navegação ao item via "Ver detalhes".
 - [ ] **T8.5** Teste manual: isolamento multi-tenant (usuário não vê dados de outro proprietário).
 

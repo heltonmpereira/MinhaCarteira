@@ -9,61 +9,109 @@
 @if (User.Identity is { IsAuthenticated: true })
 {
     <div class="container-fluid col-sm-11">
-        <div id="divContasBancarias" class="row justify-content-center">
-            <div class="spinner-border text-primary" role="status"></div>
-            <span class="text-center d-inline">Carregando as contas bancárias, por favor aguarde...</span>
-        </div>
+        <form id="formBuscaGlobal" class="mt-3 mb-2">
+            <div class="input-group">
+                <input type="search"
+                       id="txtBuscaGlobal"
+                       class="form-control form-control-lg"
+                       placeholder="Busca global: agendamento, movimento, conta, pessoa, categoria, classificação, monitor..."
+                       autocomplete="off" />
+                <button type="submit" class="btn btn-primary btn-lg" id="btnBuscaGlobal" title="Buscar">
+                    <i class="fa fa-magnifying-glass"></i>
+                </button>
+            </div>
+        </form>
+        <div id="divResultadoBusca"></div>
     </div>
 
-    <div class="container-fluid">
-        <div id="divDashboard" class="row justify-content-center">
-            <div id="loadingMonitor">
+    <div id="divPaineisIniciais">
+        <div class="container-fluid col-sm-11">
+            <div id="divContasBancarias" class="row justify-content-center">
+									 
                 <div class="spinner-border text-primary" role="status"></div>
-                <span class="text-center d-inline">Carregando a lista de monitores, por favor aguarde...</span>
+                <span class="text-center d-inline">Carregando as contas bancárias, por favor aguarde...</span>
             </div>
         </div>
-    </div>
+		  
 
-    <div class="container-fluid">
-        <div id="divResumo" class="row justify-content-center">
-            <div id="loadingResumo">
-                <div class="spinner-border text-primary" role="status"></div>
-                <span class="text-center d-inline">Carregando o resumo do mês, por favor aguarde...</span>
+        <div class="container-fluid">
+            <div id="divDashboard" class="row justify-content-center">
+                <div id="loadingMonitor">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <span class="text-center d-inline">Carregando a lista de monitores, por favor aguarde...</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="container-fluid">
+            <div id="divResumo" class="row justify-content-center">
+                <div id="loadingResumo">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <span class="text-center d-inline">Carregando o resumo do mês, por favor aguarde...</span>
+                </div>
             </div>
         </div>
     </div>
 
     @section Scripts {
-    <script nws-csp-add-nonce="true">
-        $('#divResumo').load("@Url.Action("PartialResumo")");
-        $('#divDashboard').load("@Url.Action("PartialMonitores")");
-        $('#divContasBancarias').load("@Url.Action("PartialContasBancarias")");
+        <script nws-csp-add-nonce="true">
+            $('#divResumo').load("@Url.Action("PartialResumo")");
+            $('#divDashboard').load("@Url.Action("PartialMonitores")");
+            $('#divContasBancarias').load("@Url.Action("PartialContasBancarias")");
 
-        function carregarMonitores(mesAno) {
-            //$("#paginationMes").hide();
-            $('.page-item').addClass('disabled');
-            $("#loadingResumo").removeClass('d-none');
-            $("#loadingMonitor").removeClass('d-none');
+            var urlBuscaGlobal = "@Url.Action("PartialBuscaGlobal")";
 
-            $('#divDashboard').load('@Url.Action("PartialMonitores")/' + mesAno, function () {
-                $("#loadingMonitor").addClass('d-none');
-                $('.page-item').removeClass('disabled');
-                //$("#paginationMes").show();
+            function carregarMonitores(mesAno) {
+                $('.page-item').addClass('disabled');
+                $("#loadingResumo").removeClass('d-none');
+                $("#loadingMonitor").removeClass('d-none');
+
+                $('#divDashboard').load('@Url.Action("PartialMonitores")/' + mesAno, function () {
+                    $("#loadingMonitor").addClass('d-none');
+                    $('.page-item').removeClass('disabled');
+                });
+
+                $('#divResumo').load('@Url.Action("PartialResumo")/' + mesAno, function () {
+                    $("#loadingResumo").addClass('d-none');
+                });
+            }
+
+            function executarBuscaGlobal() {
+                var termo = ($('#txtBuscaGlobal').val() || '').trim();
+
+                if (!termo) {
+                    limparBuscaGlobal();
+                    return;
+                }
+
+                $('#divPaineisIniciais').addClass('d-none');
+                $('#divResultadoBusca')
+                    .html('<div class="text-center my-4"><div class="spinner-border text-primary" role="status"></div>' +
+                        '<span class="d-block mt-2">Buscando por "' + termo + '"...</span></div>')
+                    .load(urlBuscaGlobal + '?termo=' + encodeURIComponent(termo));
+            }
+
+            function limparBuscaGlobal() {
+                $('#divResultadoBusca').empty();
+                $('#divPaineisIniciais').removeClass('d-none');
+                $('#txtBuscaGlobal').val('');
+            }
+
+            $(document).on('submit', '#formBuscaGlobal', function (e) {
+                e.preventDefault();
+                executarBuscaGlobal();
             });
 
-            $('#divResumo').load('@Url.Action("PartialResumo")/' + mesAno, function () {
-                $("#loadingResumo").addClass('d-none');
+            $(document).on('click', '.page-link', function () {
+                carregarMonitores(this.dataset.month);
             });
-        }
 
-        $(document).on('click', '.page-link', function () {
-            carregarMonitores(this.dataset.month);
-            // your function here
-        });
-    </script>
+            $(document).on('click', '#btnLimparBusca', function () {
+                limparBuscaGlobal();
+            });
+        </script>
     }
 }
-
 
 <div class="text-center p-2 mb-3 bg-transparent bg-gradient shadow-sm">
     <h5 class="display-6 text-center">Módulos</h5>

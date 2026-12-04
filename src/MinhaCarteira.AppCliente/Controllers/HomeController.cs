@@ -133,7 +133,7 @@ public class HomeController(IHomeRefit servico, IContaBancariaRefit contaBancari
 
         ViewBag.Termo = termo;
         ViewBag.Erro = erro;
-
+                            
         return PartialView("_PartialBuscaGlobal", resultados);
     }
 }
