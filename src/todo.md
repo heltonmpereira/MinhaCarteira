@@ -33,7 +33,8 @@
       (`:root` e `[data-bs-theme=dark]`), aplicando a claro/escuro.
       → `wwwroot/css/design-tokens.css` criado e referenciado no `_Layout`; camada de aplicação no shell
         (`content-wrapper`/`.card`) para primeira mudança visível.
-- [ ] **T10.3** Padronizar escala de tipografia e espaçamento em tokens.
+- [x] **T10.3** Padronizar escala de tipografia e espaçamento em tokens.
+      → Tokens `--mc-fs-*`, `--mc-fw-*`, `--mc-space-*` e aplicação base (body + headings) + utilitário `.mc-num`.
 - [ ] **T10.4** Ajustar componentes base: botão, card/KPI, chip, tabela e input (estados hover/focus/disabled).
 - [ ] **T10.5** Trocar o mecanismo de tema (remover `switchClass` do jQuery UI) por classe/atributo único + CSS variables.
 
