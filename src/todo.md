@@ -45,14 +45,15 @@
         sobrepondo `table-dark`/`table-light`, com cabeçalho em tom `muted`.
       → **Input** concluído: `form-control`/`form-select`/`form-label`/`input-group-text`/`form-check-input`
         alinhados aos tokens (superfície, borda, placeholder, foco com anel da marca, estados disabled/readonly).
-- [~] **T10.5** Trocar o mecanismo de tema (remover `switchClass` do jQuery UI) por classe/atributo único + CSS variables.
+- [x] **T10.5** Trocar o mecanismo de tema (remover `switchClass` do jQuery UI) por classe/atributo único + CSS variables.
       → `theme.js`: `switchTheme` agora só alterna `data-bs-theme` + `.dark-mode` no body (evento `themeChanged` e cookie preservados).
       → `design-tokens.css`: camada do cabeçalho (`.main-header.navbar` + breadcrumb) respondendo a `data-bs-theme`.
       → Removidos `bg-light` residuais dos selects (`_PartialFiltro.cshtml`, `DashboardMonitorViewModel.cshtml`).
 
 ## Fase 11 — Layout & Navegação responsiva (mobile-first)
 
-- [ ] **T11.1** Bottom navigation no mobile (Home, Movimento, Agendamento, +Novo, Mais).
+- [~] **T11.1** Bottom navigation no mobile (Home, Movimento, Agendamento, +Novo, Mais).
+      → `.mc-bottomnav` em `_Layout.cshtml` (visível `< lg`), com item ativo por controller; `+Novo` usa `ViewData["LinkNovo"]` (fallback `MovimentoBancario/Incluir`); "Mais" abre o menu (`data-widget="pushmenu"`).
 - [ ] **T11.2** Sidebar adaptativa/drawer + quick-add global.
 - [ ] **T11.3** Command palette (Ctrl+K) reaproveitando a busca global.
 - [ ] **T11.4** Navbar responsiva (colapsar busca/breadcrumb no mobile).
