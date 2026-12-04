@@ -16,4 +16,8 @@ public class HomeController(IHomeServico servico, IHttpContextAccessor httpConte
     [HttpPost("obter-dashboard-resumo")]
     public async Task<IActionResult> ObterDashboardResumo(string mesAno) =>
         await Servico.ObterDashboardResumo(ObterFiltroInicial(null), mesAno).ToPagedResult();
+
+    [HttpPost("buscar-global")]
+    public async Task<IActionResult> BuscaGlobal(string termo) =>
+        await Servico.BuscaGlobal(termo).ToPagedResult();
 }
