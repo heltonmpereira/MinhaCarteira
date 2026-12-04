@@ -110,7 +110,21 @@
         Remover parcela/agendamento após um divisor. Anexos do Movimento entraram no mesmo menu.
         Menu alinhado à direita (`dropdown-menu-end`). A linha de parcela mobile
         (`LinhaAgendamentoParcelaViewModel`) permaneceu inalterada.
-- [ ] **T13.4** Formulários em seções/stepper + validação inline + autosave.
+- [x] **T13.4** Formulários em seções/stepper + validação inline + autosave.
+      → EditorTemplates de Movimento Bancário (`MovimentoBancarioViewModel`) e Agendamento
+        (`AgendamentoViewModel`) reorganizados em uma página única com seções em cards
+        (`<section class="mc-form-section">` + `.mc-form-section__title`): *Detalhes*,
+        *Classificação*, e (Movimento) *Anexos* + *Observação*. Em `AlterarParcela.cshtml` os switches
+        (`AlterarAPenasEstaParcela`/`DespesaOpcional`) foram agrupados numa seção *Opções*. Os `asp-for`,
+        `asp-validation-for`, ids (`#txtPessoa`, `#txtCategoria`, `#intervalo`, `#numeroParcelas`,
+        `#arquivos-container` etc.) e a ordem exigida por `agendamentoView.js`, `cadastroAutoComplete.js`
+        e `selecionarArquivos.js` foram preservados. Adicionadas as ações em `.mc-form-actions` e estilos de
+        validação inline (`.input-validation-error` borda `--mc-expense`, `.field-validation-error`
+        inline) em `design-tokens.css`. Criado `wwwroot/js/views/rascunhoFormulario.js` (CSP-safe):
+        autosave em `localStorage` dos campos editáveis de formulários marcados com `data-rascunho`
+        (Movimento e Agendamento, Incluir e Alterar), com restauração não invasiva (aviso + botão
+        *Descartar rascunho*) e limpeza do rascunho após envio. Campos de anexos e `textarea` (TinyMCE)
+        ficam de fora do rascunho para evitar conflitos.
 
 ## Fase 14 — Acessibilidade & Feedback
 

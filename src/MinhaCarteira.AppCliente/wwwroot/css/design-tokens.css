@@ -1123,3 +1123,63 @@
     font-weight: var(--mc-fw-semibold);
     font-variant-numeric: tabular-nums;
 }
+
+/* ---- Componente: seção de formulário (agrupamento em cards) ---- */
+.mc-form-section {
+    background-color: var(--mc-surface);
+    border: 1px solid var(--mc-border);
+    border-radius: var(--mc-radius);
+    box-shadow: var(--mc-shadow-sm);
+    padding: var(--mc-space-4) var(--mc-space-5) var(--mc-space-5);
+    margin-bottom: var(--mc-space-4);
+}
+
+.mc-form-section__title {
+    display: flex;
+    align-items: center;
+    gap: var(--mc-space-2);
+    margin: 0 0 var(--mc-space-4);
+    padding-bottom: var(--mc-space-3);
+    border-bottom: 1px solid var(--mc-border);
+    font-size: var(--mc-fs-sm);
+    font-weight: var(--mc-fw-semibold);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--mc-text-muted);
+}
+
+.mc-form-section__title i {
+    color: var(--mc-primary);
+}
+
+[data-bs-theme] .mc-form-section .form-label {
+    font-size: var(--mc-fs-sm);
+    color: var(--mc-text-muted);
+    margin-bottom: var(--mc-space-1);
+}
+
+.mc-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mc-space-3);
+    margin-bottom: var(--mc-space-6);
+}
+
+/* ---- Validação inline ---- */
+[data-bs-theme] .input-validation-error,
+[data-bs-theme] .form-control.input-validation-error,
+[data-bs-theme] .form-select.input-validation-error {
+    border-color: var(--mc-expense);
+}
+
+[data-bs-theme] .field-validation-error {
+    display: block;
+    margin-top: var(--mc-space-1);
+    font-size: var(--mc-fs-xs);
+    color: var(--mc-expense);
+}
+
+[data-bs-theme] .field-validation-valid {
+    display: none;
+}
