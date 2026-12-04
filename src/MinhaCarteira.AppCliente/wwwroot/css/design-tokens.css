@@ -119,3 +119,103 @@
 .mc-num {
     font-variant-numeric: tabular-nums;
 }
+
+/* ---- Componente: título de seção ---- */
+.mc-section-title {
+    font-size: var(--mc-fs-lg);
+    font-weight: var(--mc-fw-semibold);
+    color: var(--mc-text);
+    margin: var(--mc-space-5) 0 var(--mc-space-3);
+}
+
+/* ---- Componente: KPI card ---- */
+.mc-kpi {
+    background-color: var(--mc-surface);
+    border: 1px solid var(--mc-border);
+    border-radius: var(--mc-radius);
+    box-shadow: var(--mc-shadow-sm);
+    padding: var(--mc-space-4) var(--mc-space-5);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--mc-space-3);
+}
+
+.mc-kpi__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mc-space-2);
+}
+
+.mc-kpi__label {
+    font-size: var(--mc-fs-sm);
+    font-weight: var(--mc-fw-medium);
+    color: var(--mc-text-muted);
+}
+
+.mc-kpi__icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--mc-radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--mc-surface-2);
+    color: var(--mc-text-muted);
+    font-size: var(--mc-fs-base);
+    flex: 0 0 auto;
+}
+
+.mc-kpi__icon--primary {
+    background-color: color-mix(in srgb, var(--mc-primary) 15%, transparent);
+    color: var(--mc-primary);
+}
+
+.mc-kpi__icon--income {
+    background-color: color-mix(in srgb, var(--mc-income) 15%, transparent);
+    color: var(--mc-income);
+}
+
+.mc-kpi__icon--expense {
+    background-color: color-mix(in srgb, var(--mc-expense) 15%, transparent);
+    color: var(--mc-expense);
+}
+
+.mc-kpi__value {
+    font-size: var(--mc-fs-2xl);
+    font-weight: var(--mc-fw-semibold);
+    letter-spacing: var(--mc-letter-tight);
+    font-variant-numeric: tabular-nums;
+    color: var(--mc-text);
+    line-height: 1.15;
+}
+
+.mc-kpi__value--income { color: var(--mc-income); }
+.mc-kpi__value--expense { color: var(--mc-expense); }
+
+.mc-kpi__progress {
+    height: 6px;
+    border-radius: 999px;
+    background-color: var(--mc-surface-2);
+    overflow: hidden;
+}
+
+.mc-kpi__bar {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background-color: var(--mc-primary);
+}
+
+.mc-kpi__bar--income { background-color: var(--mc-income); }
+.mc-kpi__bar--expense { background-color: var(--mc-expense); }
+
+.mc-kpi__sub {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--mc-space-2);
+    font-size: var(--mc-fs-sm);
+    color: var(--mc-text-muted);
+    font-variant-numeric: tabular-nums;
+}
