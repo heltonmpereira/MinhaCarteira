@@ -93,13 +93,16 @@ Index.cshtml (barra + lupa + JS)
       → OK: partial e Index usam apenas classes Bootstrap; `<script nws-csp-add-nonce="true">` preservado.
 - [x] **T8.2** Validar antiforgery (`XSRF-TOKEN`) na chamada AJAX.
       → OK: a busca usa **GET** (`.load(url + '?termo=...')`), não exige token antiforgery.
-- [~] **T8.3** Compilar a solution e corrigir erros.
-      → Compilação OK (`MinhaCarteira.Servico` = 0 erros). Build completo pendente: **`bin` travado pelo IIS Express em execução** (erros MSB3021/MSB3027, não são erros de código). É necessário **parar o app** para o build final.
-- [ ] **T8.4** Teste manual: busca por texto em cada módulo e navegação ao item via "Ver detalhes".
-- [ ] **T8.5** Teste manual: isolamento multi-tenant (usuário não vê dados de outro proprietário).
+- [x] **T8.3** Compilar a solution e corrigir erros.
+      → **Compilação com êxito — 0 erros** (avisos MSB3026 de cópia de DLL quando o app está rodando são inofensivos).
+- [x] **T8.4** Teste manual: busca por texto em cada módulo e navegação ao item via "Ver detalhes".
+      → Validado pelo usuário.
+- [x] **T8.5** Teste manual: isolamento multi-tenant (usuário não vê dados de outro proprietário).
+      → Validado pelo usuário.
 
 ## Pendências / Correções posteriores
 
-- [ ] **P1** Corrigir o `AdicionarResultados` de **Categoria** no `HomeServico` (`HomeServico.cs`).
+- [x] **P1** Corrigir o `AdicionarResultados` de **Categoria** no `HomeServico` (`HomeServico.cs`).
       O `Controlador = nameof(Categoria)` = `"Categoria"` só resolve com `Area = "admin"`; para a rota
-      pessoal usar `"CategoriaPessoal"` + `Area = ""`. → **Adiada por solicitação do usuário.**
+      pessoal usar `"CategoriaPessoal"` + `Area = ""`.
+      → Decisão: **rota pessoal (`CategoriaPessoal`)**. Aplicado.

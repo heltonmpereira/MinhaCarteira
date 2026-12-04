@@ -174,7 +174,7 @@ public class HomeServico(
                 nameof(Categoria.Nome), nameof(Categoria.Caminho)
             )
         );
-        AdicionarResultados(resultados, categoria.Dados, nameof(Categoria), "CategoriaPessoalController",
+        AdicionarResultados(resultados, categoria.Dados, nameof(Categoria), "CategoriaPessoal",
             s => s.Nome, s => s.Nome);
 
         // Busca por centros de classificação
