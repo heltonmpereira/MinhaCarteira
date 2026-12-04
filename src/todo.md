@@ -112,7 +112,9 @@ Index.cshtml (barra + lupa + JS)
 - [x] **T9.3** Remover o `<form>` da `Index.cshtml` e ajustar o JS: repor `#divResultadoBusca`, remover o
       handler de submit e ler `?termo=` na carga para executar a busca.
 - [x] **T9.4** Ajustar `limparBuscaGlobal` (limpar `#txtBuscaGlobal` e remover `?termo=` da URL).
-- [ ] **T9.5** Validar (CSP, compilação e teste manual de busca a partir de outra tela).
+- [x] **T9.5** Validar (CSP, compilação e teste manual de busca a partir de outra tela).
+      → Compilação do `MinhaCarteira.AppCliente`: **0 erros / 0 avisos** (build completo só falha por
+        lock de DLL do IIS Express — `MSB3021/MSB3027`, sem erros de código). Teste manual: OK pelo usuário.
 
 ## Pendências / Correções posteriores
 
