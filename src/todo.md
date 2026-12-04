@@ -94,7 +94,14 @@
         transferência). Totais (Entradas/Saídas/Total) em `.mc-mov-totais`. Barra de ordenação `.mc-sortbar`
         reaproveita `asp-cabecalho` (mesma mecânica); `paginacao.js` passou a ligar o sort também em
         `.mc-sortbar a`. Template desktop (`MovimentoBancarioTabelaExtrato`) mantido intacto.
-- [ ] **T13.2** Agrupar por data + cabeçalho fixo + filtros rápidos por chip.
+- [x] **T13.2** Agrupar por data + cabeçalho fixo + filtros rápidos por chip.
+      → `MovimentoBancarioTabelaExtratoMovel` agora agrupa os cards por dia (`.mc-mov-groups`/`.mc-mov-group`)
+        com cabeçalho *sticky* `.mc-mov-group__header` (rótulo "Hoje"/"Ontem"/data) exibindo o subtotal do dia;
+        cada card mostra apenas o horário. Adicionada a `.mc-chipbar` com os chips Todos/Entradas/Saídas que
+        injetam um `GrupoFiltro` de `TipoMovimento` no `FiltroJson` (via servidor, preservando paginação e
+        totais) e reenviam o `formBusca`. O valor é enviado como string ("0" Débito / "1" Crédito) porque o
+        filtro genérico converte o texto para o tipo do enum — número lançaria `InvalidCastException`
+        (verificado com um teste isolado do `Dhani.Utilitarios`). Escopo restrito ao Movimento Bancário mobile.
 - [ ] **T13.3** Ações em menu "kebab" (reduzir poluição de botões na tabela).
 - [ ] **T13.4** Formulários em seções/stepper + validação inline + autosave.
 

@@ -1,14 +1,49 @@
+@using System.Linq
 @using MinhaCarteira.AppCliente.Models
+@using MinhaCarteira.AppCliente.Models.Interface
 @using MinhaCarteira.AppCliente.ViewModel;
 @model ListaMovimentoBancarioViewModel;
 
 @{
-    var total = (decimal)0.00;
-    var totalSaidas = (decimal)0.00;
-    var totalEntradas = (decimal)0.00;
+    var total = Model.Itens.Sum(i => i.ValorReal);
+    var totalEntradas = Model.Itens
+        .Where(i => i.TipoMovimento == TipoMovimento.Credito)
+        .Sum(i => i.Valor);
+    var totalSaidas = Model.Itens
+        .Where(i => i.TipoMovimento == TipoMovimento.Debito)
+        .Sum(i => i.Valor);
+
+    // Filtro rápido ativo: "" = todos, "1" = entradas (crédito), "0" = saídas (débito)
+    var tipoAtivo = Model.FiltroViewModel?.GruposFiltro?
+        .SelectMany(g => g.Filtros)
+        .FirstOrDefault(f => f.NomePropriedade == "TipoMovimento")?
+        .Valor?.ToString() ?? string.Empty;
+
+    var hoje = DateTime.Today;
 }
 
 <div class="col-12 col-sm-11 px-3 px-sm-2 pt-3 mx-auto">
+    <div class="mc-chipbar" role="group" aria-label="Filtro rápido por tipo de movimento">
+        <button type="button"
+                class="mc-chip @(string.IsNullOrEmpty(tipoAtivo) ? "mc-chip--active" : "")"
+                data-tipo=""
+                aria-pressed="@(string.IsNullOrEmpty(tipoAtivo) ? "true" : "false")">
+            Todos
+        </button>
+        <button type="button"
+                class="mc-chip @(tipoAtivo == "1" ? "mc-chip--active" : "")"
+                data-tipo="1"
+                aria-pressed="@(tipoAtivo == "1" ? "true" : "false")">
+            Entradas
+        </button>
+        <button type="button"
+                class="mc-chip @(tipoAtivo == "0" ? "mc-chip--active" : "")"
+                data-tipo="0"
+                aria-pressed="@(tipoAtivo == "0" ? "true" : "false")">
+            Saídas
+        </button>
+    </div>
+
     <div class="mc-sortbar">
         <span class="mc-sortbar__label">Ordenar:</span>
         <asp-cabecalho asp-for="@Model.Itens.FirstOrDefault().DataMovimento" />
@@ -16,127 +51,140 @@
         <asp-cabecalho asp-for="@Model.Itens.FirstOrDefault().Descricao" />
     </div>
 
-    <div class="mc-mov-list">
-        @foreach (var item in Model.Itens)
+    <div class="mc-mov-groups">
+        @foreach (var grupoData in Model.Itens.GroupBy(i => i.DataMovimento.Date))
         {
-            total += item.ValorReal;
-            switch (item.TipoMovimento)
-            {
-                case TipoMovimento.Debito:
-                    totalSaidas += item.Valor;
-                    break;
-                case TipoMovimento.Credito:
-                default:
-                    totalEntradas += item.Valor;
-                    break;
-            }
-
-            var txtTitleTransferencia = item.TransferenciaBancariaId == null
-                ? string.Empty
-                : item.TipoMovimento == TipoMovimento.Debito
-                    ? $"Enviado para {item.TransferenciaBancaria?.Destino?.ContaBancaria?.Nome}"
-                    : $"Recebido de {item.TransferenciaBancaria?.Origem?.ContaBancaria?.Nome}";
-
-            var corTextoTransferencia = item.TransferenciaBancariaId == null
-                ? string.Empty
-                : item.TipoMovimento == TipoMovimento.Debito
-                    ? "text-danger"
-                    : "text-primary";
-
-            var corFont = item.ValorReal > 0
+            var subtotal = grupoData.Sum(i => i.ValorReal);
+            var corSubtotal = subtotal > 0
                 ? "text-primary"
-                : item.ValorReal < 0
+                : subtotal < 0
                     ? "text-danger"
                     : "text-secondary";
 
-            var conciliado = item.ConciliacaoBancariaMovimentoId != null && item.ConciliacaoBancariaMovimentoId != Guid.Empty;
-            var transferido = item.TransferenciaBancariaId != null;
+            var rotulo = grupoData.Key == hoje
+                ? "Hoje"
+                : grupoData.Key == hoje.AddDays(-1)
+                    ? "Ontem"
+                    : grupoData.Key.ToString("ddd, dd 'de' MMM 'de' yyyy");
 
-            <article class="mc-mov">
-                <div class="mc-mov__icon">
-                    @if (!string.IsNullOrWhiteSpace(item.Categoria.Icone?.Conteudo))
+            <section class="mc-mov-group">
+                <h3 class="mc-mov-group__header">
+                    <span>@rotulo</span>
+                    <span class="@corSubtotal">@subtotal.ToString("c")</span>
+                </h3>
+
+                <div class="mc-mov-list">
+                    @foreach (var item in grupoData)
                     {
-                        <img src="data:@item.Categoria.Icone.MimeType;base64,@item.Categoria.Icone.Conteudo"
-                             title="@item.Categoria.Nome"
-                             alt="@item.Categoria.Nome"
-                             asp-append-version="true" />
-                    }
-                    else
-                    {
-                        <img src="~/img/categ.svg"
-                             title="@item.Categoria.Nome"
-                             alt="@item.Categoria.Nome"
-                             asp-append-version="true" />
-                    }
-                </div>
+                        var txtTitleTransferencia = item.TransferenciaBancariaId == null
+                            ? string.Empty
+                            : item.TipoMovimento == TipoMovimento.Debito
+                                ? $"Enviado para {item.TransferenciaBancaria?.Destino?.ContaBancaria?.Nome}"
+                                : $"Recebido de {item.TransferenciaBancaria?.Origem?.ContaBancaria?.Nome}";
 
-                <div class="mc-mov__body">
-                    <a asp-action="Alterar" asp-controller="MovimentoBancario" asp-route-id="@item.Id" class="mc-mov__title">
-                        @Html.DisplayFor(modelItem => item.Descricao)
-                    </a>
+                        var corTextoTransferencia = item.TransferenciaBancariaId == null
+                            ? string.Empty
+                            : item.TipoMovimento == TipoMovimento.Debito
+                                ? "text-danger"
+                                : "text-primary";
 
-                    <div class="mc-mov__meta text-truncate"
-                         title="@Html.DisplayFor(modelItem => item.Pessoa.Nome) | @Html.DisplayFor(modelItem => item.CentroClassificacao.Nome)">
-                        @Html.DisplayFor(modelItem => item.Pessoa.Nome) | @Html.DisplayFor(modelItem => item.CentroClassificacao.Nome)
-                    </div>
+                        var corFont = item.ValorReal > 0
+                            ? "text-primary"
+                            : item.ValorReal < 0
+                                ? "text-danger"
+                                : "text-secondary";
 
-                    @if (conciliado || transferido)
-                    {
-                        <div class="mc-mov__flags">
-                            @if (conciliado)
-                            {
-                                <span class="mc-mov__flag text-success">
-                                    <i class="fa fa-sm fa-link"></i> Conciliado
-                                </span>
-                            }
+                        var conciliado = item.ConciliacaoBancariaMovimentoId != null && item.ConciliacaoBancariaMovimentoId != Guid.Empty;
+                        var transferido = item.TransferenciaBancariaId != null;
 
-                            @if (transferido)
-                            {
-                                <span class="mc-mov__flag @corTextoTransferencia" title="@txtTitleTransferencia">
-                                    <i class="fa fa-sm fa-arrow-right-arrow-left"></i> Transferência
-                                </span>
-                            }
-                        </div>
-                    }
-                </div>
+                        <article class="mc-mov">
+                            <div class="mc-mov__icon">
+                                @if (!string.IsNullOrWhiteSpace(item.Categoria.Icone?.Conteudo))
+                                {
+                                    <img src="data:@item.Categoria.Icone.MimeType;base64,@item.Categoria.Icone.Conteudo"
+                                         title="@item.Categoria.Nome"
+                                         alt="@item.Categoria.Nome"
+                                         asp-append-version="true" />
+                                }
+                                else
+                                {
+                                    <img src="~/img/categ.svg"
+                                         title="@item.Categoria.Nome"
+                                         alt="@item.Categoria.Nome"
+                                         asp-append-version="true" />
+                                }
+                            </div>
 
-                <div class="mc-mov__side">
-                    <time class="mc-mov__date" datetime="@item.DataMovimento.ToString("s")">
-                        @item.DataMovimento.ToString("dd MMM yy HH:mm")
-                    </time>
-                    <span class="mc-mov__value @corFont">
-                        @Html.DisplayFor(modelItem => item.ValorReal)
-                    </span>
-                </div>
-
-                <div class="mc-mov__menu dropdown">
-                    <button class="btn btn-link p-1" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Ações do movimento">
-                        <i class="fa-solid fa-ellipsis-vertical fa-lg"></i>
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        <li>
-                            <a class="dropdown-item" title="Remover" asp-action="Deletar" asp-route-id="@item.Id">
-                                <i class="fa-solid fa-lg fa-trash-can"></i> Deletar
-                            </a>
-
-                            @if (item.ConciliacaoBancariaMovimentoId == null)
-                            {
-                                <a class="dropdown-item" title="Conciliar" asp-action="ConciliarMovimento" asp-route-id="@item.Id">
-                                    <i class="fa-solid fa-lg fa-link"></i> Conciliar
+                            <div class="mc-mov__body">
+                                <a asp-action="Alterar" asp-controller="MovimentoBancario" asp-route-id="@item.Id" class="mc-mov__title">
+                                    @Html.DisplayFor(modelItem => item.Descricao)
                                 </a>
-                            }
 
-                            <a class="dropdown-item" title="Clonar" asp-action="Clonar" asp-route-id="@item.Id">
-                                <i class="fa-solid fa-lg fa-clone"></i> Clonar
-                            </a>
+                                <div class="mc-mov__meta text-truncate"
+                                     title="@Html.DisplayFor(modelItem => item.Pessoa.Nome) | @Html.DisplayFor(modelItem => item.CentroClassificacao.Nome)">
+                                    @Html.DisplayFor(modelItem => item.Pessoa.Nome) | @Html.DisplayFor(modelItem => item.CentroClassificacao.Nome)
+                                </div>
 
-                            <a class="dropdown-item" title="Detalhes" asp-action="Detalhes" asp-route-id="@item.Id">
-                                <i class="fa-solid fa-lg fa-info-circle"></i> Detalhes
-                            </a>
-                        </li>
-                    </ul>
+                                @if (conciliado || transferido)
+                                {
+                                    <div class="mc-mov__flags">
+                                        @if (conciliado)
+                                        {
+                                            <span class="mc-mov__flag text-success">
+                                                <i class="fa fa-sm fa-link"></i> Conciliado
+                                            </span>
+                                        }
+
+                                        @if (transferido)
+                                        {
+                                            <span class="mc-mov__flag @corTextoTransferencia" title="@txtTitleTransferencia">
+                                                <i class="fa fa-sm fa-arrow-right-arrow-left"></i> Transferência
+                                            </span>
+                                        }
+                                    </div>
+                                }
+                            </div>
+
+                            <div class="mc-mov__side">
+                                <time class="mc-mov__date" datetime="@item.DataMovimento.ToString("s")">
+                                    @item.DataMovimento.ToString("HH:mm")
+                                </time>
+                                <span class="mc-mov__value @corFont">
+                                    @Html.DisplayFor(modelItem => item.ValorReal)
+                                </span>
+                            </div>
+
+                            <div class="mc-mov__menu dropdown">
+                                <button class="btn btn-link p-1" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Ações do movimento">
+                                    <i class="fa-solid fa-ellipsis-vertical fa-lg"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        <a class="dropdown-item" title="Remover" asp-action="Deletar" asp-route-id="@item.Id">
+                                            <i class="fa-solid fa-lg fa-trash-can"></i> Deletar
+                                        </a>
+
+                                        @if (item.ConciliacaoBancariaMovimentoId == null)
+                                        {
+                                            <a class="dropdown-item" title="Conciliar" asp-action="ConciliarMovimento" asp-route-id="@item.Id">
+                                                <i class="fa-solid fa-lg fa-link"></i> Conciliar
+                                            </a>
+                                        }
+
+                                        <a class="dropdown-item" title="Clonar" asp-action="Clonar" asp-route-id="@item.Id">
+                                            <i class="fa-solid fa-lg fa-clone"></i> Clonar
+                                        </a>
+
+                                        <a class="dropdown-item" title="Detalhes" asp-action="Detalhes" asp-route-id="@item.Id">
+                                            <i class="fa-solid fa-lg fa-info-circle"></i> Detalhes
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </article>
+                    }
                 </div>
-            </article>
+            </section>
         }
     </div>
 

@@ -1,4 +1,4 @@
-﻿@using MinhaCarteira.AppCliente.Models
+@using MinhaCarteira.AppCliente.Models
 @using MinhaCarteira.AppCliente.Models.Interface;
 @using MinhaCarteira.AppCliente.ViewModel;
 @model ListaMovimentoBancarioViewModel;
@@ -59,6 +59,48 @@
             $("#page").val(page);
             $("#PaginaAtual").val(page);
             $("#MetaDados").val(contaBancariaId);
+            $("#formBusca").trigger("submit");
+        });
+
+        // Filtros rápidos (chips) do extrato mobile: Todos / Entradas / Saídas.
+        // Injeta (ou remove) o filtro de TipoMovimento no FiltroJson e reenvia o formBusca,
+        // preservando paginação e totais corretos vindos do servidor.
+        $(".mc-chipbar .mc-chip").click(function (event) {
+            if (event.preventDefault) {
+                event.preventDefault();
+            } else {
+                event.returnValue = false;
+            }
+
+            // TipoMovimento: Debito = 0 (Saídas), Credito = 1 (Entradas)
+            let tipo = $(this).attr("data-tipo");
+            let itens = jQuery.parseJSON($("#FiltroJson").val() || "[]");
+
+            itens = itens.filter(function (grupo) {
+                return grupo.NomeGrupoKey !== "TipoMovimento";
+            });
+
+            if (tipo) {
+                itens.push({
+                    NomeGrupoKey: "TipoMovimento",
+                    PersistirGrupo: true,
+                    Filtros: [
+                        {
+                            Id: 0,
+                            Visivel: false,
+                            NomePropriedade: "TipoMovimento",
+                            // O valor precisa ser string: o filtro genérico converte
+                            // o texto para o tipo do enum (número lançaria InvalidCastException).
+                            Valor: tipo,
+                            Operador: 2,
+                            RelacaoOutrosFiltros: 0
+                        }
+                    ]
+                });
+            }
+
+            $("#FiltroJson").val(JSON.stringify(itens));
+            $("#PaginaAtual").val(1);
             $("#formBusca").trigger("submit");
         });
 
