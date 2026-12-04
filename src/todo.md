@@ -88,7 +88,12 @@
 
 ## Fase 13 — Listas & Formulários
 
-- [ ] **T13.1** Extratos em cards no mobile (tabela no desktop).
+- [x] **T13.1** Extratos em cards no mobile (tabela no desktop).
+      → `MovimentoBancarioTabelaExtratoMovel` reescrito de tabela para lista de cards `.mc-mov` (ícone da
+        categoria, descrição, pessoa|centro, data, valor colorido por sinal, kebab e *flags* de conciliado/
+        transferência). Totais (Entradas/Saídas/Total) em `.mc-mov-totais`. Barra de ordenação `.mc-sortbar`
+        reaproveita `asp-cabecalho` (mesma mecânica); `paginacao.js` passou a ligar o sort também em
+        `.mc-sortbar a`. Template desktop (`MovimentoBancarioTabelaExtrato`) mantido intacto.
 - [ ] **T13.2** Agrupar por data + cabeçalho fixo + filtros rápidos por chip.
 - [ ] **T13.3** Ações em menu "kebab" (reduzir poluição de botões na tabela).
 - [ ] **T13.4** Formulários em seções/stepper + validação inline + autosave.
