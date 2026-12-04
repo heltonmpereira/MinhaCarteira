@@ -275,3 +275,31 @@
     --bs-btn-hover-color: var(--mc-primary-hover);
     --bs-btn-active-color: var(--mc-primary-hover);
 }
+
+/* ---- Componente: chip ---- */
+[data-bs-theme] .chip {
+    background-color: var(--mc-surface);
+    border: 1px solid var(--mc-border);
+    border-radius: 999px;
+    box-shadow: var(--mc-shadow-sm);
+}
+
+[data-bs-theme] .chip .operador i {
+    color: var(--mc-primary);
+}
+
+[data-bs-theme] .chip .relacionamento {
+    background-color: transparent;
+    color: var(--mc-text);
+    border: 0;
+}
+
+[data-bs-theme] .chip .closebtn {
+    background-color: var(--mc-expense);
+    color: var(--mc-primary-contrast);
+}
+
+[data-bs-theme] .chip .closebtn:hover {
+    color: var(--mc-primary-contrast);
+    filter: brightness(.92);
+}

@@ -39,7 +39,9 @@
       → Card/KPI concluído (`.mc-kpi` + `.mc-section-title`) aplicado na Home (`_PartialResumo.cshtml`).
       → **Botão** concluído: base (raio, peso, transição), `focus-visible` com anel da marca, `disabled`,
         e variantes `primary`/`outline-primary`/`link` alinhadas aos tokens.
-        Próximos: chip, tabela e input.
+      → **Chip** concluído: `.chip` dos filtros alinhado aos tokens (superfície/borda/sombra, botão de fechar
+        e ícone do operador); markup limpo em `_PartialFiltro.cshtml`.
+        Próximos: tabela e input.
 - [ ] **T10.5** Trocar o mecanismo de tema (remover `switchClass` do jQuery UI) por classe/atributo único + CSS variables.
 
 ## Fase 11 — Layout & Navegação responsiva (mobile-first)

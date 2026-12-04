@@ -125,15 +125,15 @@
                                 @for (int i = 0; i < filtros.Count; i++)
                                 {
                                     var filtro = filtros[i];
-                                    <div class="chip bg-light bg-opacity-25 shadow-sm">
+                                    <div class="chip">
                                         <div class="operador">
-                                            <i class="fa-solid @filtro.IconeOperador() text-primary"
+                                            <i class="fa-solid @filtro.IconeOperador()"
                                                title="@filtro.DescricaoOperador()"></i>
                                         </div>
 
                                         @if (filtros.Count > 1 && i < filtros.Count - 1)
                                         {
-                                            <select class="relacionamento bg-body bg-opacity-10"
+                                            <select class="relacionamento"
                                                     id="relacionamento@(filtro.Id)"
                                                     aria-id="filtro.Id"
                                                     asp-for="@filtro.RelacaoOutrosFiltros">
