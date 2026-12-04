@@ -133,43 +133,75 @@
                     </td>
 
                     <td class="align-middle p-0" width="10">
-                        <div class="d-flex float-end">
-                            @switch (item.StatusParcela)
-                            {
-                                case StatusParcela.Paga:
-                                    <a class="icon-link link-info" asp-action="ConciliarParcela" asp-route-id="@item.Id" title="Conciliar">
-                                        <i class="fa-solid fa-lg fa-link"></i>&nbsp;
-                                    </a>
-                                    <a class="icon-link link-warning" asp-action="RestaurarCondicaoParcela" asp-route-id="@item.Id" title="Desfazer pagamento">
-                                        <i class="fa-solid fa-lg fa-undo"></i>&nbsp;
-                                    </a>
-                                    break;
-                                case StatusParcela.Conciliada:
-                                    <a class="icon-link link-info" asp-action="RestaurarCondicaoParcela" asp-route-id="@item.Id" title="Desfazer conciliação">
-                                        <i class="fa-solid fa-lg fa-undo"></i>&nbsp;
-                                    </a>
-                                    break;
-                                default:
-                                    <a class="icon-link link-success" asp-action="PagarParcela" asp-route-id="@item.Id" title="Pagar/Receber">
-                                        <i class="fa-solid fa-lg fa-credit-card"></i>&nbsp;
-                                    </a>
-                                    break;
-                            }
-                            <a class="icon-link link-primary" asp-action="AlterarParcela" asp-route-id="@item.Id" title="Alterar">
-                                <i class="fa-solid fa-lg fa-pen-to-square"></i>&nbsp;
-                            </a>
-                            <a class="icon-link link-danger" asp-action="DeletarParcela" asp-route-id="@item.Id" title="Remover parcela">
-                                <i class="fa-solid fa-lg fa-trash-can"></i>&nbsp;
-                            </a>
-                            <a class="icon-link link-danger" asp-action="Deletar" asp-route-id="@item.Agendamento.Id" title="Remover agendamento">
-                                <i class="fa-solid fa-lg fa-trash"></i>&nbsp;
-                            </a>
-                            <a class="icon-link link-info" asp-action="Clonar" asp-route-id="@item.Agendamento.Id" title="Clonar">
-                                <i class="fa-solid fa-lg fa-clone"></i>&nbsp;
-                            </a>
-                            <a class="icon-link link-secondary" asp-action="EstenderParcelasPor5Anos" asp-route-id="@item.Agendamento.Id" title="Estender parcelas por 5 anos">
-                                <i class="fa-solid fa-lg fa-calendar-plus"></i>&nbsp;
-                            </a>
+                        <div class="d-flex justify-content-end">
+                            <div class="dropdown">
+                                <button class="btn btn-link p-1" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Ações da parcela">
+                                    <i class="fa-solid fa-ellipsis-vertical fa-lg"></i>
+                                </button>
+
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    @switch (item.StatusParcela)
+                                    {
+                                        case StatusParcela.Paga:
+                                            <li>
+                                                <a class="dropdown-item" asp-action="ConciliarParcela" asp-route-id="@item.Id" title="Conciliar">
+                                                    <i class="fa-solid fa-lg fa-link"></i> Conciliar
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a class="dropdown-item" asp-action="RestaurarCondicaoParcela" asp-route-id="@item.Id" title="Desfazer pagamento">
+                                                    <i class="fa-solid fa-lg fa-undo"></i> Desfazer pagamento
+                                                </a>
+                                            </li>
+                                            break;
+                                        case StatusParcela.Conciliada:
+                                            <li>
+                                                <a class="dropdown-item" asp-action="RestaurarCondicaoParcela" asp-route-id="@item.Id" title="Desfazer conciliação">
+                                                    <i class="fa-solid fa-lg fa-undo"></i> Desfazer conciliação
+                                                </a>
+                                            </li>
+                                            break;
+                                        default:
+                                            <li>
+                                                <a class="dropdown-item" asp-action="PagarParcela" asp-route-id="@item.Id" title="Pagar/Receber">
+                                                    <i class="fa-solid fa-lg fa-credit-card"></i> Pagar/Receber
+                                                </a>
+                                            </li>
+                                            break;
+                                    }
+
+                                    <li><hr class="dropdown-divider"></li>
+
+                                    <li>
+                                        <a class="dropdown-item" asp-action="AlterarParcela" asp-route-id="@item.Id" title="Alterar">
+                                            <i class="fa-solid fa-lg fa-pen-to-square"></i> Alterar
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-action="Clonar" asp-route-id="@item.Agendamento.Id" title="Clonar">
+                                            <i class="fa-solid fa-lg fa-clone"></i> Clonar
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-action="EstenderParcelasPor5Anos" asp-route-id="@item.Agendamento.Id" title="Estender parcelas por 5 anos">
+                                            <i class="fa-solid fa-lg fa-calendar-plus"></i> Estender por 5 anos
+                                        </a>
+                                    </li>
+
+                                    <li><hr class="dropdown-divider"></li>
+
+                                    <li>
+                                        <a class="dropdown-item" asp-action="DeletarParcela" asp-route-id="@item.Id" title="Remover parcela">
+                                            <i class="fa-solid fa-lg fa-trash-can"></i> Remover parcela
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-action="Deletar" asp-route-id="@item.Agendamento.Id" title="Remover agendamento">
+                                            <i class="fa-solid fa-lg fa-trash"></i> Remover agendamento
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
                         </div>
                     </td>
                 </tr>

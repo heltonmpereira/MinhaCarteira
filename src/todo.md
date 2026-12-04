@@ -102,7 +102,14 @@
         totais) e reenviam o `formBusca`. O valor é enviado como string ("0" Débito / "1" Crédito) porque o
         filtro genérico converte o texto para o tipo do enum — número lançaria `InvalidCastException`
         (verificado com um teste isolado do `Dhani.Utilitarios`). Escopo restrito ao Movimento Bancário mobile.
-- [ ] **T13.3** Ações em menu "kebab" (reduzir poluição de botões na tabela).
+- [x] **T13.3** Ações em menu "kebab" (reduzir poluição de botões na tabela).
+      → Tabelas desktop de Movimento Bancário e de Agendamento passaram a agrupar as ações num único menu
+        "kebab" (`.dropdown` + `fa-ellipsis-vertical`), substituindo a fileira de `icon-link`/botões soltos
+        por itens `.dropdown-item` com rótulo textual e ícone. No Agendamento as ações de status
+        (Pagar/Conciliar/Desfazer) ficam no topo, seguidas de Alterar/Clonar/Estender e, por fim,
+        Remover parcela/agendamento após um divisor. Anexos do Movimento entraram no mesmo menu.
+        Menu alinhado à direita (`dropdown-menu-end`). A linha de parcela mobile
+        (`LinhaAgendamentoParcelaViewModel`) permaneceu inalterada.
 - [ ] **T13.4** Formulários em seções/stepper + validação inline + autosave.
 
 ## Fase 14 — Acessibilidade & Feedback
