@@ -48,14 +48,14 @@
                             <div class="input-group mb-3">
                                 @if (Model != null)
                                 {
-                                    <select class="form-select bg-light mw200px"
+                                    <select class="form-select mw200px"
                                             asp-items="Model.Colunas"
                                             asp-for="FiltroAtual.NomePropriedade">
                                         <option selected>Selecione</option>
                                     </select>
                                 }
 
-                                <select class="form-select bg-light mmw175px"
+                                <select class="form-select mmw175px"
                                         asp-for="FiltroAtual.Operador">
                                     @{
                                         var operadores = Enum
@@ -77,7 +77,7 @@
                                            asp-for="FiltroAtual.ValorTexto">
                                 </div>
 
-                                <select class="form-select bg-light mw130px"
+                                <select class="form-select mw130px"
                                         title="Quantidade de itens por página"
                                         asp-for="ItensPorPagina">
                                     <option value="20">20 itens</option>

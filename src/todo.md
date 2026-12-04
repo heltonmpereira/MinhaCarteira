@@ -45,7 +45,10 @@
         sobrepondo `table-dark`/`table-light`, com cabeçalho em tom `muted`.
       → **Input** concluído: `form-control`/`form-select`/`form-label`/`input-group-text`/`form-check-input`
         alinhados aos tokens (superfície, borda, placeholder, foco com anel da marca, estados disabled/readonly).
-- [ ] **T10.5** Trocar o mecanismo de tema (remover `switchClass` do jQuery UI) por classe/atributo único + CSS variables.
+- [~] **T10.5** Trocar o mecanismo de tema (remover `switchClass` do jQuery UI) por classe/atributo único + CSS variables.
+      → `theme.js`: `switchTheme` agora só alterna `data-bs-theme` + `.dark-mode` no body (evento `themeChanged` e cookie preservados).
+      → `design-tokens.css`: camada do cabeçalho (`.main-header.navbar` + breadcrumb) respondendo a `data-bs-theme`.
+      → Removidos `bg-light` residuais dos selects (`_PartialFiltro.cshtml`, `DashboardMonitorViewModel.cshtml`).
 
 ## Fase 11 — Layout & Navegação responsiva (mobile-first)
 

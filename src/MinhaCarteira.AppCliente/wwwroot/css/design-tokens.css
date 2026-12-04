@@ -73,6 +73,34 @@
     border-color: var(--mc-border);
 }
 
+/* ---- Camada de aplicação: cabeçalho (navbar) ---- */
+[data-bs-theme] .main-header.navbar {
+    --bs-navbar-color: var(--mc-text-muted);
+    --bs-navbar-hover-color: var(--mc-text);
+    --bs-navbar-active-color: var(--mc-text);
+    --bs-navbar-brand-color: var(--mc-text);
+    --bs-navbar-brand-hover-color: var(--mc-text);
+    --bs-navbar-toggler-color: var(--mc-text-muted);
+    --bs-navbar-toggler-border-color: var(--mc-border);
+    background-color: var(--mc-surface) !important;
+    border-bottom: 1px solid var(--mc-border);
+    color: var(--mc-text);
+}
+
+[data-bs-theme] .main-header .breadcrumb {
+    --bs-breadcrumb-divider-color: var(--mc-text-muted);
+    --bs-breadcrumb-item-active-color: var(--mc-text);
+}
+
+[data-bs-theme] .main-header .breadcrumb-item a {
+    color: var(--mc-text-muted);
+    text-decoration: none;
+}
+
+[data-bs-theme] .main-header .breadcrumb-item.active a {
+    color: var(--mc-text);
+}
+
 /* ---- Tipografia e espaçamento (escala) ---- */
 :root {
     --mc-font-size-base: 15px;
