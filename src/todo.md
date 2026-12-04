@@ -59,12 +59,13 @@
       → Quick-add global: FAB (`.mc-quickadd`) visível em `>= lg` (no mobile o "+Novo" da barra inferior cobre), com atalhos de criação (Movimento, Agendamento, Conta, Categoria, Pessoa, Monitor). Tokens de `dropdown` aplicados.
 - [x] **T11.3** Command palette (Ctrl+K) reaproveitando a busca global.
       → Modal `#mcCommandPalette` (Bootstrap) aberto por `Ctrl+K`/`Cmd+K` (só autenticado): input reaproveita a busca global (Enter → `Home?termo=`) + lista "ir para" (Home, Movimento, Agendamento, Conta, Categoria, Pessoa, Monitor, Relatórios). Tokens de `modal` e `.mc-command` aplicados. Gatilho visual fica no T11.4.
-- [~] **T11.4** Navbar responsiva (colapsar busca/breadcrumb no mobile).
+- [x] **T11.4** Navbar responsiva (colapsar busca/breadcrumb no mobile).
       → Breadcrumb e busca inline ocultos em `< lg` (`d-none d-lg-*`); no mobile entra um botão-lupa que abre a command palette. Em `>= xl` o campo de busca exibe a dica `Ctrl K` (clicável). Fecha a Fase 11.
 
 ## Fase 12 — Home / Dashboard repaginado
 
-- [ ] **T12.1** Faixa de KPIs (saldo, entradas, saídas, projeção, net worth) com indicador de tendência.
+- [~] **T12.1** Faixa de KPIs (saldo, entradas, saídas, projeção, net worth) com indicador de tendência.
+      → `_PartialResumo.cshtml` reescrito: 5 KPIs (Patrimônio, Entradas, Saídas, Saldo do mês, Projeção) em `.mc-kpi`; barra de progresso realizada÷prevista; chip de tendência `.mc-kpi__trend--up/down` (cor por sinal). Grid `col-12 col-sm-6 col-lg-4 col-xl`.
 - [ ] **T12.2** Orçamento por categoria (reuso dos Monitores) com barras e cores de estado.
 - [ ] **T12.3** Gráficos (fluxo do mês, evolução de saldo) com Chart.js.
 - [ ] **T12.4** Skeletons de carregamento (substituir os textos "Carregando...").

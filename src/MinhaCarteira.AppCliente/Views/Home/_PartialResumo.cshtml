@@ -12,16 +12,22 @@
     var pctReceitas = pct(d.ReceitasRealizadas, d.ReceitasPrevistas);
     var pctDespesas = pct(d.DespesasRealizadas, d.DespesasPrevistas);
 
+    var resultadoMes = d.ReceitasRealizadas - d.DespesasRealizadas;
+    var projecaoMes = d.ReceitasPrevistas - d.DespesasPrevistas;
+
+    var classeResultado = resultadoMes >= 0 ? "mc-kpi__value--income" : "mc-kpi__value--expense";
+    var classeProjecao = projecaoMes >= 0 ? "mc-kpi__value--income" : "mc-kpi__value--expense";
+
     <div class="col-12">
         <h2 class="mc-section-title text-center">Resumo</h2>
 
         <div class="row g-3">
-            <div class="col-12 col-md-4">
+            <div class="col-12 col-sm-6 col-lg-4 col-xl">
                 <div class="mc-kpi">
                     <div class="mc-kpi__head">
-                        <span class="mc-kpi__label">Saldo das contas bancárias</span>
+                        <span class="mc-kpi__label">Patrimônio (saldo das contas)</span>
                         <span class="mc-kpi__icon mc-kpi__icon--primary">
-                            <i class="fas fa-file-alt"></i>
+                            <i class="fas fa-wallet"></i>
                         </span>
                     </div>
 
@@ -32,17 +38,18 @@
                     </div>
 
                     <div class="mc-kpi__sub">
-                        <a asp-action="Index" asp-controller="ContaBancaria" class="text-decoration-none">Saiba mais</a>
+                        <a asp-action="Index" asp-controller="ContaBancaria" class="text-decoration-none">Ver contas</a>
+                        <span class="mc-num">@d.QuantidadeMovimentoBancarios mov.</span>
                     </div>
                 </div>
             </div>
 
-            <div class="col-12 col-md-4">
+            <div class="col-12 col-sm-6 col-lg-4 col-xl">
                 <div class="mc-kpi">
                     <div class="mc-kpi__head">
-                        <span class="mc-kpi__label">Receitas em @mes</span>
+                        <span class="mc-kpi__label">Entradas em @mes</span>
                         <span class="mc-kpi__icon mc-kpi__icon--income">
-                            <i class="fas fa-money-bill-1"></i>
+                            <i class="fas fa-arrow-down"></i>
                         </span>
                     </div>
 
@@ -56,18 +63,20 @@
                     </div>
 
                     <div class="mc-kpi__sub">
-                        <span>Realizadas</span>
+                        <span class="mc-kpi__trend mc-kpi__trend--up">
+                            <i class="fas fa-arrow-trend-up"></i>@pctReceitas% realizado
+                        </span>
                         <span class="mc-num">@d.ReceitasRealizadas.ToString("c")</span>
                     </div>
                 </div>
             </div>
 
-            <div class="col-12 col-md-4">
+            <div class="col-12 col-sm-6 col-lg-4 col-xl">
                 <div class="mc-kpi">
                     <div class="mc-kpi__head">
-                        <span class="mc-kpi__label">Despesas em @mes</span>
+                        <span class="mc-kpi__label">Saídas em @mes</span>
                         <span class="mc-kpi__icon mc-kpi__icon--expense">
-                            <i class="fas fa-money-bill-1"></i>
+                            <i class="fas fa-arrow-up"></i>
                         </span>
                     </div>
 
@@ -81,8 +90,55 @@
                     </div>
 
                     <div class="mc-kpi__sub">
-                        <span>Realizadas</span>
+                        <span class="mc-kpi__trend mc-kpi__trend--down">
+                            <i class="fas fa-arrow-trend-down"></i>@pctDespesas% realizado
+                        </span>
                         <span class="mc-num">@d.DespesasRealizadas.ToString("c")</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-4 col-xl">
+                <div class="mc-kpi">
+                    <div class="mc-kpi__head">
+                        <span class="mc-kpi__label">Saldo do mês (realizado)</span>
+                        <span class="mc-kpi__icon mc-kpi__icon--primary">
+                            <i class="fas fa-scale-balanced"></i>
+                        </span>
+                    </div>
+
+                    <div class="mc-kpi__value @classeResultado mc-num">@resultadoMes.ToString("c")</div>
+
+                    <div class="mc-kpi__progress"></div>
+
+                    <div class="mc-kpi__sub">
+                        <span class="mc-kpi__trend @(resultadoMes >= 0 ? "mc-kpi__trend--up" : "mc-kpi__trend--down")">
+                            <i class="fas @(resultadoMes >= 0 ? "fa-arrow-trend-up" : "fa-arrow-trend-down")"></i>
+                            @(resultadoMes >= 0 ? "Positivo" : "Negativo")
+                        </span>
+                        <span>Entradas − Saídas</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-4 col-xl">
+                <div class="mc-kpi">
+                    <div class="mc-kpi__head">
+                        <span class="mc-kpi__label">Projeção do mês</span>
+                        <span class="mc-kpi__icon mc-kpi__icon--primary">
+                            <i class="fas fa-chart-line"></i>
+                        </span>
+                    </div>
+
+                    <div class="mc-kpi__value @classeProjecao mc-num">@projecaoMes.ToString("c")</div>
+
+                    <div class="mc-kpi__progress"></div>
+
+                    <div class="mc-kpi__sub">
+                        <span class="mc-kpi__trend @(projecaoMes >= 0 ? "mc-kpi__trend--up" : "mc-kpi__trend--down")">
+                            <i class="fas @(projecaoMes >= 0 ? "fa-arrow-trend-up" : "fa-arrow-trend-down")"></i>Previsto
+                        </span>
+                        <span class="mc-num">@d.QuantidadeAgendamentoParcelas agend.</span>
                     </div>
                 </div>
             </div>

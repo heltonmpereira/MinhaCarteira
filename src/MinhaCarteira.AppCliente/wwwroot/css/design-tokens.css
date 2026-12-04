@@ -248,6 +248,23 @@
     font-variant-numeric: tabular-nums;
 }
 
+.mc-kpi__trend {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    font-size: var(--mc-fs-xs);
+    font-weight: var(--mc-fw-medium);
+    color: var(--mc-text-muted);
+    white-space: nowrap;
+}
+
+.mc-kpi__trend i {
+    font-size: .7rem;
+}
+
+.mc-kpi__trend--up { color: var(--mc-income); }
+.mc-kpi__trend--down { color: var(--mc-expense); }
+
 /* ---- Componente: botão ---- */
 [data-bs-theme] .btn {
     border-radius: var(--mc-radius-sm);
