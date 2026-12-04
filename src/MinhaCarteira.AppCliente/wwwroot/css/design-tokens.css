@@ -303,3 +303,29 @@
     color: var(--mc-primary-contrast);
     filter: brightness(.92);
 }
+
+/* ---- Componente: tabela ---- */
+[data-bs-theme] .table {
+    --bs-table-color: var(--mc-text);
+    --bs-table-bg: transparent;
+    --bs-table-border-color: var(--mc-border);
+    --bs-table-striped-color: var(--mc-text);
+    --bs-table-striped-bg: var(--mc-surface-2);
+    --bs-table-active-color: var(--mc-text);
+    --bs-table-active-bg: var(--mc-surface-2);
+    --bs-table-hover-color: var(--mc-text);
+    --bs-table-hover-bg: var(--mc-surface-2);
+    color: var(--mc-text);
+}
+
+[data-bs-theme] .table > :not(caption) > * > * {
+    border-color: var(--mc-border);
+}
+
+[data-bs-theme] .table > thead th {
+    font-size: var(--mc-fs-sm);
+    font-weight: var(--mc-fw-semibold);
+    letter-spacing: var(--mc-letter-tight);
+    color: var(--mc-text-muted);
+    vertical-align: middle;
+}

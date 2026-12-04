@@ -41,7 +41,9 @@
         e variantes `primary`/`outline-primary`/`link` alinhadas aos tokens.
       → **Chip** concluído: `.chip` dos filtros alinhado aos tokens (superfície/borda/sombra, botão de fechar
         e ícone do operador); markup limpo em `_PartialFiltro.cshtml`.
-        Próximos: tabela e input.
+      → **Tabela** concluído: `.table` normalizada aos tokens (cores, bordas, linhas zebradas/hover),
+        sobrepondo `table-dark`/`table-light`, com cabeçalho em tom `muted`.
+        Próximo: input.
 - [ ] **T10.5** Trocar o mecanismo de tema (remover `switchClass` do jQuery UI) por classe/atributo único + CSS variables.
 
 ## Fase 11 — Layout & Navegação responsiva (mobile-first)
