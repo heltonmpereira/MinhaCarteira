@@ -9,18 +9,6 @@
 @if (User.Identity is { IsAuthenticated: true })
 {
     <div class="container-fluid col-sm-11">
-        <form id="formBuscaGlobal" class="mt-3 mb-2">
-            <div class="input-group">
-                <input type="search"
-                       id="txtBuscaGlobal"
-                       class="form-control form-control-lg"
-                       placeholder="Busca global: agendamento, movimento, conta, pessoa, categoria, classificação, monitor..."
-                       autocomplete="off" />
-                <button type="submit" class="btn btn-primary btn-lg" id="btnBuscaGlobal" title="Buscar">
-                    <i class="fa fa-magnifying-glass"></i>
-                </button>
-            </div>
-        </form>
         <div id="divResultadoBusca"></div>
     </div>
 
@@ -95,12 +83,8 @@
                 $('#divResultadoBusca').empty();
                 $('#divPaineisIniciais').removeClass('d-none');
                 $('#txtBuscaGlobal').val('');
+                history.replaceState(null, '', '@Url.Action("Index", "Home", new { area = "" })');
             }
-
-            $(document).on('submit', '#formBuscaGlobal', function (e) {
-                e.preventDefault();
-                executarBuscaGlobal();
-            });
 
             $(document).on('click', '.page-link', function () {
                 carregarMonitores(this.dataset.month);
@@ -109,6 +93,12 @@
             $(document).on('click', '#btnLimparBusca', function () {
                 limparBuscaGlobal();
             });
+
+            var termoInicial = new URLSearchParams(window.location.search).get('termo');
+            if (termoInicial) {
+                $('#txtBuscaGlobal').val(termoInicial);
+                executarBuscaGlobal();
+            }
         </script>
     }
 }

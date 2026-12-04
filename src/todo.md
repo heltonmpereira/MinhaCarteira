@@ -100,6 +100,20 @@ Index.cshtml (barra + lupa + JS)
 - [x] **T8.5** Teste manual: isolamento multi-tenant (usuário não vê dados de outro proprietário).
       → Validado pelo usuário.
 
+## Fase 9 — Mover a busca global para a barra superior (navbar)
+
+> Objetivo: mover o formulário de busca da `Index`/Home para a **navbar principal** (`_Layout.cshtml`),
+> no grupo da direita (`navbar-nav ms-auto`), antes do ícone de tema. Comportamento em telas que não são a Home:
+> **redirecionar para a Home** com `?termo=...` e a Home executa a busca ao carregar.
+
+- [x] **T9.1** Adicionar o `<form id="formBuscaGlobal">` na navbar de `_Layout.cshtml`
+      (grupo `ms-auto`, antes do tema; renderizar só para autenticados) + largura via bloco `<style>` (CSP).
+- [x] **T9.2** Adicionar JS no `_Layout.cshtml` (com nonce) para o submit: redirecionar para `Home/Index?termo=...`.
+- [x] **T9.3** Remover o `<form>` da `Index.cshtml` e ajustar o JS: repor `#divResultadoBusca`, remover o
+      handler de submit e ler `?termo=` na carga para executar a busca.
+- [x] **T9.4** Ajustar `limparBuscaGlobal` (limpar `#txtBuscaGlobal` e remover `?termo=` da URL).
+- [ ] **T9.5** Validar (CSP, compilação e teste manual de busca a partir de outra tela).
+
 ## Pendências / Correções posteriores
 
 - [x] **P1** Corrigir o `AdicionarResultados` de **Categoria** no `HomeServico` (`HomeServico.cs`).

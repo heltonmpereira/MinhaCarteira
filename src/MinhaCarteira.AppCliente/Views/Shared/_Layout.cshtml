@@ -80,6 +80,10 @@
             max-width: 165px;
             min-width: 165px;
         }
+
+        #txtBuscaGlobal {
+            min-width: 220px;
+        }
     </style>
 
     @await RenderSectionAsync("Css", required: false)
@@ -148,7 +152,22 @@
                 }
             </ol>
 
-            <ul class="navbar-nav ms-auto">
+            <ul class="navbar-nav ms-auto align-items-center">
+                @if (User.Identity is { IsAuthenticated: true })
+                {
+                    <li class="nav-item me-2">
+                        <form id="formBuscaGlobal" class="d-flex" role="search">
+                            <div class="input-group input-group-sm">
+                                <input type="search" id="txtBuscaGlobal" class="form-control"
+                                       placeholder="Busca global..." autocomplete="off" />
+                                <button type="submit" class="btn btn-primary" id="btnBuscaGlobal" title="Buscar">
+                                    <i class="fa fa-magnifying-glass"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </li>
+                }
+
                 <li class="nav-item">
                     <div class="theme-container shadow-dark">
                         <img id="theme-icon" width="40" height="40"
@@ -189,6 +208,16 @@
     <script nws-csp-add-nonce="true">
         hljs.highlightAll();
         $('.stacktrace').netStack();
+
+        $(document).on('submit', '#formBuscaGlobal', function (e) {
+            e.preventDefault();
+            var termo = ($('#txtBuscaGlobal').val() || '').trim();
+            var url = '@Url.Action("Index", "Home", new { area = "" })';
+            if (termo) {
+                url += '?termo=' + encodeURIComponent(termo);
+            }
+            window.location.href = url;
+        });
     </script>
 
 </body>
