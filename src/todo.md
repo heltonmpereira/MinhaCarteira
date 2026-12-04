@@ -35,7 +35,7 @@
         (`content-wrapper`/`.card`) para primeira mudança visível.
 - [x] **T10.3** Padronizar escala de tipografia e espaçamento em tokens.
       → Tokens `--mc-fs-*`, `--mc-fw-*`, `--mc-space-*` e aplicação base (body + headings) + utilitário `.mc-num`.
-- [~] **T10.4** Ajustar componentes base: botão, card/KPI, chip, tabela e input (estados hover/focus/disabled).
+- [x] **T10.4** Ajustar componentes base: botão, card/KPI, chip, tabela e input (estados hover/focus/disabled).
       → Card/KPI concluído (`.mc-kpi` + `.mc-section-title`) aplicado na Home (`_PartialResumo.cshtml`).
       → **Botão** concluído: base (raio, peso, transição), `focus-visible` com anel da marca, `disabled`,
         e variantes `primary`/`outline-primary`/`link` alinhadas aos tokens.
@@ -43,7 +43,8 @@
         e ícone do operador); markup limpo em `_PartialFiltro.cshtml`.
       → **Tabela** concluído: `.table` normalizada aos tokens (cores, bordas, linhas zebradas/hover),
         sobrepondo `table-dark`/`table-light`, com cabeçalho em tom `muted`.
-        Próximo: input.
+      → **Input** concluído: `form-control`/`form-select`/`form-label`/`input-group-text`/`form-check-input`
+        alinhados aos tokens (superfície, borda, placeholder, foco com anel da marca, estados disabled/readonly).
 - [ ] **T10.5** Trocar o mecanismo de tema (remover `switchClass` do jQuery UI) por classe/atributo único + CSS variables.
 
 ## Fase 11 — Layout & Navegação responsiva (mobile-first)

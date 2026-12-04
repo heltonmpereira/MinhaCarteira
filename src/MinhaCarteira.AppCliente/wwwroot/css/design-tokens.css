@@ -329,3 +329,60 @@
     color: var(--mc-text-muted);
     vertical-align: middle;
 }
+
+/* ---- Componente: campos de formulário ---- */
+[data-bs-theme] .form-label {
+    font-size: var(--mc-fs-sm);
+    font-weight: var(--mc-fw-medium);
+    color: var(--mc-text-muted);
+}
+
+[data-bs-theme] .form-control,
+[data-bs-theme] .form-select {
+    background-color: var(--mc-surface);
+    border-color: var(--mc-border);
+    color: var(--mc-text);
+    border-radius: var(--mc-radius-sm);
+}
+
+[data-bs-theme] .form-control::placeholder {
+    color: var(--mc-text-muted);
+    opacity: 1;
+}
+
+[data-bs-theme] .form-control:focus,
+[data-bs-theme] .form-select:focus {
+    background-color: var(--mc-surface);
+    border-color: var(--mc-primary);
+    color: var(--mc-text);
+    box-shadow: 0 0 0 .2rem color-mix(in srgb, var(--mc-primary) 25%, transparent);
+}
+
+[data-bs-theme] .form-control:disabled,
+[data-bs-theme] .form-control[readonly],
+[data-bs-theme] .form-select:disabled {
+    background-color: var(--mc-surface-2);
+    color: var(--mc-text-muted);
+    opacity: 1;
+}
+
+[data-bs-theme] .input-group-text {
+    background-color: var(--mc-surface-2);
+    border-color: var(--mc-border);
+    color: var(--mc-text-muted);
+}
+
+[data-bs-theme] .form-check-input {
+    background-color: var(--mc-surface);
+    border-color: var(--mc-border);
+}
+
+[data-bs-theme] .form-check-input:checked {
+    background-color: var(--mc-primary);
+    border-color: var(--mc-primary);
+}
+
+[data-bs-theme] .form-check-input:focus {
+    border-color: var(--mc-primary);
+    box-shadow: 0 0 0 .2rem color-mix(in srgb, var(--mc-primary) 25%, transparent);
+}
