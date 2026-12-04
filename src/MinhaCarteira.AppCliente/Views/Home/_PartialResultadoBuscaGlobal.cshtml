@@ -1,0 +1,69 @@
+@using System.Linq
+@using MinhaCarteira.AppCliente.ViewModel
+@model IList<ItemBuscaGlobalViewModel>
+
+@{
+    var termo = ViewBag.Termo as string;
+    var erro = ViewBag.Erro as string;
+}
+
+@if (!string.IsNullOrWhiteSpace(erro))
+{
+    <div class="alert alert-danger m-2" role="alert">
+        <i class="fa fa-triangle-exclamation me-2"></i>Erro ao realizar a busca: @erro
+    </div>
+}
+else if (Model is null || Model.Count == 0)
+{
+    <div class="alert alert-warning m-2" role="alert">
+        <i class="fa fa-magnifying-glass me-2"></i>Nenhum resultado encontrado para "<strong>@termo</strong>".
+    </div>
+}
+else
+{
+    <div class="d-flex justify-content-between align-items-center my-2">
+        <span class="text-muted">@Model.Count resultado(s) para "<strong>@termo</strong>"</span>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="btnLimparBusca">
+            <i class="fa fa-xmark me-1"></i>Limpar busca
+        </button>
+    </div>
+
+    foreach (var grupo in Model.GroupBy(x => x.Modulo).OrderBy(g => g.Key))
+    {
+        <div class="card mb-3">
+            <div class="card-header bg-info bg-gradient d-flex justify-content-between align-items-center">
+                <strong>@grupo.Key</strong>
+                <span class="badge bg-secondary">@grupo.Count()</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Título</th>
+                            <th scope="col">Descrição</th>
+                            <th scope="col" class="text-end">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in grupo)
+                        {
+                            <tr>
+                                <td>@item.Titulo</td>
+                                <td class="text-muted">@item.Descricao</td>
+                                <td class="text-end">
+                                    <a class="btn btn-sm btn-primary"
+                                       asp-controller="@item.Controlador"
+                                       asp-action="Alterar"
+                                       asp-route-id="@item.Id"
+                                       asp-area="@item.Area">
+                                        <i class="fa fa-eye me-1"></i>Ver detalhes
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+}

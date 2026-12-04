@@ -90,19 +90,19 @@ public class HomeServico(
 
         return criterio;
     }
-    private static void AdicionarResultados<T, TPK>(
-        List<ItemBuscaGlobal<TPK>> resultados, 
+    private static void AdicionarResultados<T>(
+        List<ItemBuscaGlobal> resultados, 
         IList<T> itens, 
         string modulo, 
         string controlador,
         Func<T, string> obterTitulo,
         Func<T, string> obterDescricao,
         string area = "")
-        where T: IEntidade<TPK>
+        where T: IEntidade<Guid>
     {
         if (itens is null) return;
 
-        resultados.AddRange(itens.Select(item => new ItemBuscaGlobal<TPK>
+        resultados.AddRange(itens.Select(item => new ItemBuscaGlobal
         {
             Id = item.Id,
             Modulo = modulo,
@@ -113,12 +113,12 @@ public class HomeServico(
         }));
     }
 
-    public async Task<IRespostaPaginadaServico<ItemBuscaGlobal<Guid>>> BuscaGlobal(string termo)
+    public async Task<IRespostaPaginadaServico<ItemBuscaGlobal>> BuscaGlobal(string termo)
     {
-        var resultados = new List<ItemBuscaGlobal<Guid>>();
+        var resultados = new List<ItemBuscaGlobal>();
 
         if (string.IsNullOrWhiteSpace(termo))
-            return new RespostaPaginadaServico<ItemBuscaGlobal<Guid>>(resultados);
+            return new RespostaPaginadaServico<ItemBuscaGlobal>(resultados);
 
         termo = termo.Trim();
 
@@ -202,7 +202,7 @@ public class HomeServico(
 
         //TODO: adicionar busca por usuarios, papel, instituicao financeira
 
-        return new RespostaPaginadaServico<ItemBuscaGlobal<Guid>>(resultados);
+        return new RespostaPaginadaServico<ItemBuscaGlobal>(resultados);
     }
 
 }

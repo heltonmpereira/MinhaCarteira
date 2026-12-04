@@ -2,9 +2,9 @@
 
 namespace MinhaCarteira.Definicao.Modelo;
 
-public class ItemBuscaGlobal<TPK>
+public class ItemBuscaGlobal
 {
-    public TPK Id { get; set; }
+    public Guid Id { get; set; }
     public string Modulo { get; set; }
     public string Titulo { get; set; }
     public string Descricao { get; set; }

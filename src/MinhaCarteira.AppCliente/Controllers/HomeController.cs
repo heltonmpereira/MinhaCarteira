@@ -104,4 +104,36 @@ public class HomeController(IHomeRefit servico, IContaBancariaRefit contaBancari
             return PartialView("_PartialContasBancarias", retorno);
         }
     }
+
+    public async Task<PartialViewResult> PartialBuscaGlobal(string termo)
+    {
+        IList<ItemBuscaGlobalViewModel> resultados = [];
+        string erro = null;
+
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(termo))
+            {
+                var resposta = await servico.BuscaGlobal(termo.Trim());
+                resultados = resposta?.Dados ?? [];
+            }
+        }
+        catch (ApiException apiEx)
+        {
+#if DEBUG
+            erro = apiEx.Content;
+#else
+            erro = apiEx.Message;
+#endif
+        }
+        catch(Exception ex)
+        {
+            erro = ex.Message;
+        }
+
+        ViewBag.Termo = termo;
+        ViewBag.Erro = erro;
+
+        return PartialView("_PartialBuscaGlobal", resultados);
+    }
 }

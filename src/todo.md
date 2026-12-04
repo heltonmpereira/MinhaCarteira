@@ -61,28 +61,29 @@ Index.cshtml (barra + lupa + JS)
 
 ## Fase 3 — Endpoint na API (AppServer)
 
-- [ ] **T3.1** Adicionar `[HttpPost("buscar-global")]` `BuscarGlobal(string termo)` em
-      `MinhaCarteira.AppServer\Controllers\HomeController.cs`, retornando `ToResult()`.
+- [x] **T3.1** Adicionar `[HttpPost("buscar-global")]` `BuscaGlobal(string termo)` em
+      `MinhaCarteira.AppServer\Controllers\HomeController.cs`, retornando `ToPagedResult()`.
 
 ## Fase 4 — Integração Refit (AppCliente)
 
-- [ ] **T4.1** Adicionar método `BuscarGlobal` em `MinhaCarteira.AppCliente\Refit\IHomeRefit.cs`.
+- [x] **T4.1** Adicionar método `BuscaGlobal(string termo)` em `MinhaCarteira.AppCliente\Refit\IHomeRefit.cs`.
 
 ## Fase 5 — ViewModels do AppCliente
 
-- [ ] **T5.1** Criar `ItemBuscaGlobalViewModel` em `MinhaCarteira.AppCliente\ViewModel\`.
-- [ ] **T5.2** Criar `ResultadoBuscaGlobalViewModel` (agrupamento por módulo).
+- [x] **T5.1** Criar `ItemBuscaGlobalViewModel` em `MinhaCarteira.AppCliente\ViewModel\`.
+- [x] ~~**T5.2** Criar `ResultadoBuscaGlobalViewModel` (agrupamento por módulo).~~
+      → **Dispensado**: agrupamento feito na própria View via `GroupBy(x => x.Modulo)`.
 
 ## Fase 6 — Controller do AppCliente
 
-- [ ] **T6.1** Adicionar action `PartialResultadoBusca(string termo)` em
+- [x] **T6.1** Adicionar action `PartialResultadoBusca(string termo)` em
       `MinhaCarteira.AppCliente\Controllers\HomeController.cs`, retornando `PartialView`.
 
 ## Fase 7 — Views
 
-- [ ] **T7.1** Criar partial `_PartialResultadoBuscaGlobal.cshtml` (tabela agrupada por módulo +
+- [x] **T7.1** Criar partial `_PartialResultadoBuscaGlobal.cshtml` (tabela agrupada por módulo +
       botão "Ver detalhes").
-- [ ] **T7.2** Adicionar barra de pesquisa + botão de lupa na `Views\Home\Index.cshtml`.
+- [~] **T7.2** Adicionar barra de pesquisa + botão de lupa na `Views\Home\Index.cshtml`.  ← **EM ANDAMENTO**
 - [ ] **T7.3** Adicionar JS (com `nws-csp-add-nonce="true"`) para chamar a busca, exibir resultados e
       permitir limpar/voltar aos painéis originais.
 
@@ -93,3 +94,9 @@ Index.cshtml (barra + lupa + JS)
 - [ ] **T8.3** Compilar a solution e corrigir erros.
 - [ ] **T8.4** Teste manual: busca por texto em cada módulo e navegação ao item via "Ver detalhes".
 - [ ] **T8.5** Teste manual: isolamento multi-tenant (usuário não vê dados de outro proprietário).
+
+## Pendências / Correções posteriores
+
+- [ ] **P1** Corrigir o `AdicionarResultados` de **Categoria** no `HomeServico` (`HomeServico.cs`).
+      O `Controlador = nameof(Categoria)` = `"Categoria"` só resolve com `Area = "admin"`; para a rota
+      pessoal usar `"CategoriaPessoal"` + `Area = ""`. → **Adiada por solicitação do usuário.**
