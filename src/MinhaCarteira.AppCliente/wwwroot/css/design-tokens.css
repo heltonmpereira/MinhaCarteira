@@ -378,6 +378,45 @@
     color: var(--mc-primary-contrast);
 }
 
+/* ---- Componente: cartão de gráfico ---- */
+.mc-chart {
+    background-color: var(--mc-surface);
+    border: 1px solid var(--mc-border);
+    border-radius: var(--mc-radius);
+    box-shadow: var(--mc-shadow-sm);
+    padding: var(--mc-space-4) var(--mc-space-5);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--mc-space-3);
+    color: var(--mc-text);
+}
+
+.mc-chart__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--mc-space-2);
+}
+
+.mc-chart__title {
+    font-size: var(--mc-fs-base);
+    font-weight: var(--mc-fw-semibold);
+    color: var(--mc-text);
+}
+
+.mc-chart__hint {
+    font-size: var(--mc-fs-xs);
+    color: var(--mc-text-muted);
+}
+
+.mc-chart__canvas {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 240px;
+    height: 260px;
+}
+
 /* ---- Componente: botão ---- */
 [data-bs-theme] .btn {
     border-radius: var(--mc-radius-sm);

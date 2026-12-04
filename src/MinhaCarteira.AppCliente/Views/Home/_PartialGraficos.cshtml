@@ -1,0 +1,54 @@
+﻿@using MinhaCarteira.AppCliente.ViewModel
+@using MinhaCarteira.AppCliente.ViewModel.Relatorio.EvolucaoSaldo
+@using Newtonsoft.Json
+@model Tuple<DashboardResumoViewModel, EvolucaoSaldoViewModel>
+
+@{
+    var resumo = Model?.Item1;
+    var evolucao = Model?.Item2;
+
+    var temResumo = resumo != null &&
+        (resumo.ReceitasPrevistas != 0 || resumo.DespesasPrevistas != 0 ||
+         resumo.ReceitasRealizadas != 0 || resumo.DespesasRealizadas != 0);
+
+    var temEvolucao = evolucao?.Itens != null && evolucao.Itens.Count > 0;
+}
+
+@if (temResumo || temEvolucao)
+{
+    <div class="col-12">
+        <h2 class="mc-section-title text-center">Análise do mês</h2>
+
+        <div class="row g-3">
+            @if (temResumo)
+            {
+                <div class="col-12 @(temEvolucao ? "col-xl-5" : string.Empty)">
+                    <div class="mc-chart">
+                        <div class="mc-chart__head">
+                            <span class="mc-chart__title">Fluxo do mês</span>
+                            <span class="mc-chart__hint">Previsto × Realizado</span>
+                        </div>
+                        <div class="mc-chart__canvas">
+                            <canvas id="graficoFluxoMes" data-resumo="@JsonConvert.SerializeObject(resumo)"></canvas>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (temEvolucao)
+            {
+                <div class="col-12 @(temResumo ? "col-xl-7" : string.Empty)">
+                    <div class="mc-chart">
+                        <div class="mc-chart__head">
+                            <span class="mc-chart__title">Evolução do saldo</span>
+                            <span class="mc-chart__hint">Acumulado no mês</span>
+                        </div>
+                        <div class="mc-chart__canvas">
+                            <canvas id="graficoEvolucaoSaldo" data-evolucao="@JsonConvert.SerializeObject(evolucao)"></canvas>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}

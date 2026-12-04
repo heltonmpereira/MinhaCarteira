@@ -66,9 +66,14 @@
 
 - [x] **T12.1** Faixa de KPIs (saldo, entradas, saídas, projeção, net worth) com indicador de tendência.
       → `_PartialResumo.cshtml` reescrito: 5 KPIs (Patrimônio, Entradas, Saídas, Saldo do mês, Projeção) em `.mc-kpi`; barra de progresso realizada÷prevista; chip de tendência `.mc-kpi__trend--up/down` (cor por sinal). Grid `col-12 col-sm-6 col-lg-4 col-xl`.
-- [~] **T12.2** Orçamento por categoria (reuso dos Monitores) com barras e cores de estado.
+- [x] **T12.2** Orçamento por categoria (reuso dos Monitores) com barras e cores de estado.
       → `_PartialMonitores.cshtml` repaginado: cards `.mc-budget` (ícone da categoria, título, % e barra de estado `ok`/`warning`/`over`), valores planejado×realizado, modal de detalhes preservado. Paginação de meses com tokens (`.mc-month--active`). Seção renomeada "Orçamento por categoria" + link "Gerenciar monitores".
-- [ ] **T12.3** Gráficos (fluxo do mês, evolução de saldo) com Chart.js.
+- [~] **T12.3** Gráficos (fluxo do mês, evolução de saldo) com Chart.js.
+      → Nova seção "Análise do mês" na Home: `_PartialGraficos.cshtml` (dois cards `.mc-chart`) +
+        `home-graficos.js` (Chart.js lendo os tokens via `getComputedStyle`). Gráfico de **Fluxo do mês**
+        (barras Entradas/Saídas × Previsto/Realizado) e **Evolução do saldo** (linha acumulado realizado ×
+        planejado). Ação `HomeController.PartialGraficos(id)` reúne o resumo + `Relatorio.EvolucaoSaldo`.
+        Recarrega junto do seletor de meses e redesenha no evento `themeChanged`.
 - [ ] **T12.4** Skeletons de carregamento (substituir os textos "Carregando...").
 - [ ] **T12.5** Estados vazios desenhados.
 

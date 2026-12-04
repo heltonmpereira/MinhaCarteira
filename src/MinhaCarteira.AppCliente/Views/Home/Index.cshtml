@@ -39,13 +39,22 @@
                 </div>
             </div>
         </div>
+
+        <div class="container-fluid">
+            <div id="divGraficos" class="row justify-content-center"></div>
+        </div>
     </div>
 
     @section Scripts {
+        <script nws-csp-add-nonce="true" src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+        <script nws-csp-add-nonce="true" src="~/js/views/home-graficos.js" asp-append-version="true"></script>
         <script nws-csp-add-nonce="true">
             $('#divResumo').load("@Url.Action("PartialResumo")");
             $('#divDashboard').load("@Url.Action("PartialMonitores")");
             $('#divContasBancarias').load("@Url.Action("PartialContasBancarias")");
+            $('#divGraficos').load("@Url.Action("PartialGraficos")", function () {
+                if (window.mcCriarGraficosHome) window.mcCriarGraficosHome();
+            });
 
             var urlBuscaGlobal = "@Url.Action("PartialBuscaGlobal")";
 
@@ -61,6 +70,10 @@
 
                 $('#divResumo').load('@Url.Action("PartialResumo")/' + mesAno, function () {
                     $("#loadingResumo").addClass('d-none');
+                });
+
+                $('#divGraficos').load('@Url.Action("PartialGraficos")/' + mesAno, function () {
+                    if (window.mcCriarGraficosHome) window.mcCriarGraficosHome();
                 });
             }
 
