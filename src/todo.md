@@ -52,9 +52,11 @@
 
 ## Fase 11 — Layout & Navegação responsiva (mobile-first)
 
-- [~] **T11.1** Bottom navigation no mobile (Home, Movimento, Agendamento, +Novo, Mais).
+- [x] **T11.1** Bottom navigation no mobile (Home, Movimento, Agendamento, +Novo, Mais).
       → `.mc-bottomnav` em `_Layout.cshtml` (visível `< lg`), com item ativo por controller; `+Novo` usa `ViewData["LinkNovo"]` (fallback `MovimentoBancario/Incluir`); "Mais" abre o menu (`data-widget="pushmenu"`).
-- [ ] **T11.2** Sidebar adaptativa/drawer + quick-add global.
+- [~] **T11.2** Sidebar adaptativa/drawer + quick-add global.
+      → Drawer mobile: fundo escurecido (`.mc-drawer-backdrop`, fecha ao toque) e menu fecha automaticamente ao navegar.
+      → Quick-add global: FAB (`.mc-quickadd`) visível em `>= lg` (no mobile o "+Novo" da barra inferior cobre), com atalhos de criação (Movimento, Agendamento, Conta, Categoria, Pessoa, Monitor). Tokens de `dropdown` aplicados.
 - [ ] **T11.3** Command palette (Ctrl+K) reaproveitando a busca global.
 - [ ] **T11.4** Navbar responsiva (colapsar busca/breadcrumb no mobile).
 

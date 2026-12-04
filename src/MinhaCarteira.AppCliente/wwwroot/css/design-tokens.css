@@ -491,3 +491,90 @@
         margin-bottom: 64px;
     }
 }
+
+/* ---- Camada de aplicação: drawer (fundo escurecido no mobile) ---- */
+.mc-drawer-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1035;
+    background-color: rgba(9, 14, 22, .5);
+    -webkit-backdrop-filter: blur(1px);
+    backdrop-filter: blur(1px);
+}
+
+@media (max-width: 991.98px) {
+    body.sidebar-open .mc-drawer-backdrop {
+        display: block;
+    }
+}
+
+/* ---- Componente: quick-add global (FAB) ---- */
+.mc-quickadd {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 1030;
+}
+
+.mc-quickadd__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border: 0;
+    border-radius: 999px;
+    background-color: var(--mc-primary);
+    color: var(--mc-primary-contrast);
+    font-size: 1.25rem;
+    box-shadow: var(--mc-shadow);
+    cursor: pointer;
+    transition: background-color .15s ease, transform .15s ease;
+}
+
+.mc-quickadd__btn:hover {
+    background-color: var(--mc-primary-hover);
+    transform: translateY(-1px);
+}
+
+.mc-quickadd__menu {
+    min-width: 210px;
+}
+
+.mc-quickadd__menu .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.mc-quickadd__menu .dropdown-item i {
+    width: 18px;
+    text-align: center;
+    color: var(--mc-text-muted);
+}
+
+/* ---- Componente: menu suspenso (dropdown) ---- */
+[data-bs-theme] .dropdown-menu {
+    background-color: var(--mc-surface);
+    border-color: var(--mc-border);
+    box-shadow: var(--mc-shadow);
+    border-radius: var(--mc-radius-sm);
+}
+
+[data-bs-theme] .dropdown-item {
+    color: var(--mc-text);
+}
+
+[data-bs-theme] .dropdown-item:hover,
+[data-bs-theme] .dropdown-item:focus {
+    background-color: var(--mc-surface-2);
+    color: var(--mc-text);
+}
+
+[data-bs-theme] .dropdown-header {
+    color: var(--mc-text-muted);
+    font-size: var(--mc-fs-xs);
+    text-transform: uppercase;
+    letter-spacing: var(--mc-letter-tight);
+}

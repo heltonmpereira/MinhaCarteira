@@ -210,6 +210,8 @@
             ?? Url.Action("Incluir", "MovimentoBancario", new { area = "" });
     }
 
+    <div class="mc-drawer-backdrop"></div>
+
     <nav class="mc-bottomnav d-lg-none" aria-label="Navegação rápida">
         <a class="mc-bottomnav__item @Ativo("Home")" asp-area="" asp-controller="Home" asp-action="Index">
             <i class="fa fa-home-alt"></i><span>Home</span>
@@ -228,6 +230,49 @@
         </button>
     </nav>
 
+    @if (User.Identity is { IsAuthenticated: true })
+    {
+        <div class="mc-quickadd dropdown d-none d-lg-block">
+            <button type="button" class="mc-quickadd__btn" data-bs-toggle="dropdown"
+                    aria-expanded="false" aria-label="Ações rápidas" title="Criar...">
+                <i class="fa fa-plus"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end mc-quickadd__menu">
+                <li><h6 class="dropdown-header">Criar</h6></li>
+                <li>
+                    <a class="dropdown-item" asp-area="" asp-controller="MovimentoBancario" asp-action="Incluir">
+                        <i class="fa fa-money-bill-transfer"></i>Movimento
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" asp-area="" asp-controller="Agendamento" asp-action="Incluir">
+                        <i class="fa fa-calendar-day"></i>Agendamento
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" asp-area="" asp-controller="ContaBancaria" asp-action="Incluir">
+                        <i class="fa fa-money-check-dollar"></i>Conta
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" asp-area="" asp-controller="CategoriaPessoal" asp-action="Incluir">
+                        <i class="fa fa-layer-group"></i>Categoria
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" asp-area="" asp-controller="Pessoa" asp-action="Incluir">
+                        <i class="fa fa-users"></i>Pessoa
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" asp-area="" asp-controller="DashboardMonitor" asp-action="Incluir">
+                        <i class="fa fa-dashboard"></i>Monitor
+                    </a>
+                </li>
+            </ul>
+        </div>
+    }
+
     <script src="~/js/bundleRodape.js" asp-append-version="true" nws-csp-add-nonce="true"></script>
     <script src="~/js/bundleRodape2.js" asp-append-version="true" nws-csp-add-nonce="true"></script>
     @* <script src="~/lib/highlight/highlight.min.js" asp-append-version="true" nws-csp-add-nonce="true"></script> *@
@@ -245,6 +290,23 @@
                 url += '?termo=' + encodeURIComponent(termo);
             }
             window.location.href = url;
+        });
+
+        // Drawer: fecha o menu ao navegar no mobile
+        $(document).on('click', '.main-sidebar a[href]', function () {
+            var href = this.getAttribute('href');
+            if (!href || href === '#') return;
+            if (window.matchMedia('(max-width: 991.98px)').matches &&
+                document.body.classList.contains('sidebar-open')) {
+                var toggler = document.getElementById('pushMenu');
+                if (toggler) toggler.click();
+            }
+        });
+
+        // Drawer: fecha ao tocar no fundo escurecido
+        $(document).on('click', '.mc-drawer-backdrop', function () {
+            var toggler = document.getElementById('pushMenu');
+            if (toggler) toggler.click();
         });
     </script>
 
