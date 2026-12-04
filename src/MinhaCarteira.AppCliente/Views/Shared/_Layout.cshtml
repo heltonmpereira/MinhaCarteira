@@ -273,6 +273,39 @@
         </div>
     }
 
+    @if (User.Identity is { IsAuthenticated: true })
+    {
+        <div class="modal fade" id="mcCommandPalette" tabindex="-1" aria-hidden="true" aria-label="Busca e comandos">
+            <div class="modal-dialog modal-dialog-centered mc-command__dialog">
+                <div class="modal-content mc-command">
+                    <form id="formCommandPalette" role="search">
+                        <div class="input-group mc-command__input">
+                            <span class="input-group-text"><i class="fa fa-magnifying-glass"></i></span>
+                            <input type="search" id="mcCommandInput" class="form-control"
+                                   placeholder="Buscar movimentos, contas, categorias..." autocomplete="off"
+                                   aria-label="Busca global" />
+                        </div>
+                    </form>
+
+                    <p class="mc-command__hint mb-0">
+                        <kbd class="mc-kbd">Enter</kbd> para buscar · <kbd class="mc-kbd">Esc</kbd> para fechar
+                    </p>
+
+                    <ul class="mc-command__list">
+                        <li><a asp-area="" asp-controller="Home" asp-action="Index"><i class="fa fa-home-alt"></i>Home</a></li>
+                        <li><a asp-area="" asp-controller="MovimentoBancario" asp-action="Index"><i class="fa fa-money-bill-transfer"></i>Movimento Bancário</a></li>
+                        <li><a asp-area="" asp-controller="Agendamento" asp-action="Index"><i class="fa fa-calendar-day"></i>Agendamento</a></li>
+                        <li><a asp-area="" asp-controller="ContaBancaria" asp-action="Index"><i class="fa fa-money-check-dollar"></i>Conta Bancária</a></li>
+                        <li><a asp-area="" asp-controller="CategoriaPessoal" asp-action="Index"><i class="fa fa-layer-group"></i>Categoria</a></li>
+                        <li><a asp-area="" asp-controller="Pessoa" asp-action="Index"><i class="fa fa-users"></i>Pessoa</a></li>
+                        <li><a asp-area="" asp-controller="DashboardMonitor" asp-action="Index"><i class="fa fa-dashboard"></i>Monitor</a></li>
+                        <li><a asp-area="" asp-controller="Relatorio" asp-action="Dashboard"><i class="fa fa-chart-line"></i>Relatórios</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    }
+
     <script src="~/js/bundleRodape.js" asp-append-version="true" nws-csp-add-nonce="true"></script>
     <script src="~/js/bundleRodape2.js" asp-append-version="true" nws-csp-add-nonce="true"></script>
     @* <script src="~/lib/highlight/highlight.min.js" asp-append-version="true" nws-csp-add-nonce="true"></script> *@
@@ -307,6 +340,36 @@
         $(document).on('click', '.mc-drawer-backdrop', function () {
             var toggler = document.getElementById('pushMenu');
             if (toggler) toggler.click();
+        });
+
+        // Command palette (Ctrl+K / Cmd+K) reaproveitando a busca global
+        function abrirCommandPalette() {
+            var el = document.getElementById('mcCommandPalette');
+            if (!el || typeof bootstrap === 'undefined') return;
+            var modal = bootstrap.Modal.getOrCreateInstance(el);
+            el.addEventListener('shown.bs.modal', function onShown() {
+                el.removeEventListener('shown.bs.modal', onShown);
+                var input = document.getElementById('mcCommandInput');
+                if (input) { input.focus(); input.select(); }
+            });
+            modal.show();
+        }
+
+        $(document).on('keydown', function (e) {
+            if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+                e.preventDefault();
+                abrirCommandPalette();
+            }
+        });
+
+        $(document).on('submit', '#formCommandPalette', function (e) {
+            e.preventDefault();
+            var termo = ($('#mcCommandInput').val() || '').trim();
+            var url = '@Url.Action("Index", "Home", new { area = "" })';
+            if (termo) {
+                url += '?termo=' + encodeURIComponent(termo);
+            }
+            window.location.href = url;
         });
     </script>
 

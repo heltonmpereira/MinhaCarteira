@@ -54,10 +54,11 @@
 
 - [x] **T11.1** Bottom navigation no mobile (Home, Movimento, Agendamento, +Novo, Mais).
       → `.mc-bottomnav` em `_Layout.cshtml` (visível `< lg`), com item ativo por controller; `+Novo` usa `ViewData["LinkNovo"]` (fallback `MovimentoBancario/Incluir`); "Mais" abre o menu (`data-widget="pushmenu"`).
-- [~] **T11.2** Sidebar adaptativa/drawer + quick-add global.
+- [x] **T11.2** Sidebar adaptativa/drawer + quick-add global.
       → Drawer mobile: fundo escurecido (`.mc-drawer-backdrop`, fecha ao toque) e menu fecha automaticamente ao navegar.
       → Quick-add global: FAB (`.mc-quickadd`) visível em `>= lg` (no mobile o "+Novo" da barra inferior cobre), com atalhos de criação (Movimento, Agendamento, Conta, Categoria, Pessoa, Monitor). Tokens de `dropdown` aplicados.
-- [ ] **T11.3** Command palette (Ctrl+K) reaproveitando a busca global.
+- [~] **T11.3** Command palette (Ctrl+K) reaproveitando a busca global.
+      → Modal `#mcCommandPalette` (Bootstrap) aberto por `Ctrl+K`/`Cmd+K` (só autenticado): input reaproveita a busca global (Enter → `Home?termo=`) + lista "ir para" (Home, Movimento, Agendamento, Conta, Categoria, Pessoa, Monitor, Relatórios). Tokens de `modal` e `.mc-command` aplicados. Gatilho visual fica no T11.4.
 - [ ] **T11.4** Navbar responsiva (colapsar busca/breadcrumb no mobile).
 
 ## Fase 12 — Home / Dashboard repaginado

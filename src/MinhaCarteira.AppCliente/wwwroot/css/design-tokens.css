@@ -578,3 +578,74 @@
     text-transform: uppercase;
     letter-spacing: var(--mc-letter-tight);
 }
+
+/* ---- Componente: modal ---- */
+[data-bs-theme] .modal-content {
+    background-color: var(--mc-surface);
+    border-color: var(--mc-border);
+    border-radius: var(--mc-radius);
+    color: var(--mc-text);
+}
+
+/* ---- Componente: command palette (Ctrl+K) ---- */
+.mc-command__dialog {
+    max-width: 560px;
+}
+
+.mc-command {
+    background-color: var(--mc-surface);
+    border: 1px solid var(--mc-border);
+    border-radius: var(--mc-radius);
+    overflow: hidden;
+}
+
+.mc-command__input {
+    margin: var(--mc-space-3);
+}
+
+.mc-command__hint {
+    padding: 0 var(--mc-space-4) var(--mc-space-3);
+    font-size: var(--mc-fs-xs);
+    color: var(--mc-text-muted);
+}
+
+.mc-command__list {
+    list-style: none;
+    margin: 0;
+    padding: var(--mc-space-2) 0;
+    border-top: 1px solid var(--mc-border);
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.mc-command__list a {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .5rem var(--mc-space-4);
+    color: var(--mc-text);
+    text-decoration: none;
+}
+
+.mc-command__list a:hover,
+.mc-command__list a:focus {
+    background-color: var(--mc-surface-2);
+    color: var(--mc-text);
+}
+
+.mc-command__list i {
+    width: 18px;
+    text-align: center;
+    color: var(--mc-text-muted);
+}
+
+.mc-kbd {
+    display: inline-block;
+    padding: .1rem .35rem;
+    border: 1px solid var(--mc-border);
+    border-radius: 4px;
+    background-color: var(--mc-surface-2);
+    color: var(--mc-text-muted);
+    font-size: var(--mc-fs-xs);
+    line-height: 1;
+}
