@@ -219,3 +219,59 @@
     color: var(--mc-text-muted);
     font-variant-numeric: tabular-nums;
 }
+
+/* ---- Componente: botão ---- */
+[data-bs-theme] .btn {
+    border-radius: var(--mc-radius-sm);
+    font-weight: var(--mc-fw-medium);
+    transition: background-color .15s ease, border-color .15s ease,
+                color .15s ease, box-shadow .15s ease;
+}
+
+[data-bs-theme] .btn:focus-visible {
+    outline: 2px solid var(--mc-primary);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+[data-bs-theme] .btn:disabled,
+[data-bs-theme] .btn.disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+/* Primário — alinhado à marca */
+[data-bs-theme] .btn-primary {
+    --bs-btn-color: var(--mc-primary-contrast);
+    --bs-btn-bg: var(--mc-primary);
+    --bs-btn-border-color: var(--mc-primary);
+    --bs-btn-hover-color: var(--mc-primary-contrast);
+    --bs-btn-hover-bg: var(--mc-primary-hover);
+    --bs-btn-hover-border-color: var(--mc-primary-hover);
+    --bs-btn-active-color: var(--mc-primary-contrast);
+    --bs-btn-active-bg: var(--mc-primary-hover);
+    --bs-btn-active-border-color: var(--mc-primary-hover);
+    --bs-btn-disabled-color: var(--mc-primary-contrast);
+    --bs-btn-disabled-bg: var(--mc-primary);
+    --bs-btn-disabled-border-color: var(--mc-primary);
+}
+
+[data-bs-theme] .btn-outline-primary {
+    --bs-btn-color: var(--mc-primary);
+    --bs-btn-border-color: var(--mc-primary);
+    --bs-btn-hover-color: var(--mc-primary-contrast);
+    --bs-btn-hover-bg: var(--mc-primary);
+    --bs-btn-hover-border-color: var(--mc-primary);
+    --bs-btn-active-color: var(--mc-primary-contrast);
+    --bs-btn-active-bg: var(--mc-primary-hover);
+    --bs-btn-active-border-color: var(--mc-primary-hover);
+    --bs-btn-disabled-color: var(--mc-primary);
+    --bs-btn-disabled-border-color: var(--mc-primary);
+}
+
+/* Links em formato de botão */
+[data-bs-theme] .btn-link {
+    --bs-btn-color: var(--mc-primary);
+    --bs-btn-hover-color: var(--mc-primary-hover);
+    --bs-btn-active-color: var(--mc-primary-hover);
+}

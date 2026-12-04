@@ -36,9 +36,10 @@
 - [x] **T10.3** Padronizar escala de tipografia e espaçamento em tokens.
       → Tokens `--mc-fs-*`, `--mc-fw-*`, `--mc-space-*` e aplicação base (body + headings) + utilitário `.mc-num`.
 - [~] **T10.4** Ajustar componentes base: botão, card/KPI, chip, tabela e input (estados hover/focus/disabled).
-      → Em andamento: **card/KPI** criado (`.mc-kpi` + `.mc-section-title`) e aplicado na Home
-        (`_PartialResumo.cshtml`) — saldo/receitas/despesas com barra de progresso realizada/prevista.
-        Próximos: botão, chip, tabela e input.
+      → Card/KPI concluído (`.mc-kpi` + `.mc-section-title`) aplicado na Home (`_PartialResumo.cshtml`).
+      → **Botão** concluído: base (raio, peso, transição), `focus-visible` com anel da marca, `disabled`,
+        e variantes `primary`/`outline-primary`/`link` alinhadas aos tokens.
+        Próximos: chip, tabela e input.
 - [ ] **T10.5** Trocar o mecanismo de tema (remover `switchClass` do jQuery UI) por classe/atributo único + CSS variables.
 
 ## Fase 11 — Layout & Navegação responsiva (mobile-first)
