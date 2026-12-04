@@ -265,6 +265,119 @@
 .mc-kpi__trend--up { color: var(--mc-income); }
 .mc-kpi__trend--down { color: var(--mc-expense); }
 
+/* ---- Componente: orçamento por categoria ---- */
+.mc-budget {
+    background-color: var(--mc-surface);
+    border: 1px solid var(--mc-border);
+    border-radius: var(--mc-radius);
+    box-shadow: var(--mc-shadow-sm);
+    padding: var(--mc-space-3) var(--mc-space-4);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--mc-space-2);
+    color: var(--mc-text);
+    text-decoration: none;
+    transition: box-shadow .15s ease, border-color .15s ease, transform .15s ease;
+}
+
+.mc-budget:hover {
+    box-shadow: var(--mc-shadow);
+    border-color: var(--mc-primary);
+    transform: translateY(-1px);
+    color: var(--mc-text);
+}
+
+.mc-budget__head {
+    display: flex;
+    align-items: center;
+    gap: var(--mc-space-3);
+}
+
+.mc-budget__icon {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 auto;
+    border-radius: var(--mc-radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--mc-surface-2);
+    color: var(--mc-text-muted);
+    overflow: hidden;
+}
+
+.mc-budget__icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.mc-budget__title {
+    font-size: var(--mc-fs-sm);
+    font-weight: var(--mc-fw-medium);
+    color: var(--mc-text);
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mc-budget__meta {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--mc-space-2);
+    font-size: var(--mc-fs-xs);
+    color: var(--mc-text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.mc-budget__progress {
+    height: 8px;
+    border-radius: 999px;
+    background-color: var(--mc-surface-2);
+    overflow: hidden;
+}
+
+.mc-budget__bar {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background-color: var(--mc-primary);
+}
+
+.mc-budget__bar--ok { background-color: var(--mc-income); }
+.mc-budget__bar--warning { background-color: var(--mc-warning); }
+.mc-budget__bar--over { background-color: var(--mc-expense); }
+
+.mc-budget__state {
+    font-size: var(--mc-fs-xs);
+    font-weight: var(--mc-fw-medium);
+}
+
+.mc-budget__state--ok { color: var(--mc-income); }
+.mc-budget__state--warning { color: var(--mc-warning); }
+.mc-budget__state--over { color: var(--mc-expense); }
+
+/* ---- Componente: paginação (meses) ---- */
+[data-bs-theme] .pagination .page-link {
+    background-color: var(--mc-surface);
+    border-color: var(--mc-border);
+    color: var(--mc-text);
+}
+
+[data-bs-theme] .pagination .page-link:hover {
+    background-color: var(--mc-surface-2);
+    color: var(--mc-text);
+}
+
+[data-bs-theme] .pagination .page-link.mc-month--active {
+    background-color: var(--mc-primary);
+    border-color: var(--mc-primary);
+    color: var(--mc-primary-contrast);
+}
+
 /* ---- Componente: botão ---- */
 [data-bs-theme] .btn {
     border-radius: var(--mc-radius-sm);
