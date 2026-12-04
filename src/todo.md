@@ -1,0 +1,75 @@
+# TODO — MinhaCarteira
+
+> Backlog incremental do sistema MinhaCarteira.
+> Convenção: `[ ]` pendente · `[~]` em andamento · `[x]` concluído.
+
+---
+
+## Histórico — Busca Global (concluído)
+
+- [x] **Fases 0–8** Busca global na tela inicial (Definição → Serviço → API → Refit → ViewModels → Controller → Views → Validação).
+- [x] **Fase 9** Mover o formulário de busca para a barra superior (navbar), redirecionando para a Home com `?termo=`.
+- [x] **P1** Corrigir rota de Categoria (`CategoriaPessoal`, `Area = ""`).
+
+---
+
+## Estratégia da repaginação
+
+- **Objetivo:** repaginar o app **mobile-first** (celulares, tablets e desktop) com apelo visual e boa usabilidade.
+- **Etapa 1 (atual):** trabalhar **design** (fundação visual, layout responsivo, dashboards, listas e formulários).
+- **Etapa 2 (futura):** criar o módulo **Sonhos/Planos** (metas, acompanhamento de progresso, gamificação).
+- **Priorização:** por **impacto × esforço**, começando pela fundação que destrava as demais fases.
+
+---
+
+## Fase 10 — Fundação de Design (design system leve)
+
+> Pré-requisito das fases seguintes: base visual reutilizável (tokens + componentes).
+
+- [x] **T10.1** Auditoria de design: catalogar cores, tipografia, espaçamentos e componentes atuais e listar
+      duplicações (ex.: lógica de cor em `ValorMonetario.cshtml` e o `ViewBag.ClasseBotao`).
+      → Concluída: sem tokens próprios; cor de valor duplicada em `ValorMonetario.cshtml`; tema via `switchClass`.
+- [x] **T10.2** Definir paleta semântica (receita/despesa/neutro/alerta/info) em **CSS custom properties**
+      (`:root` e `[data-bs-theme=dark]`), aplicando a claro/escuro.
+      → `wwwroot/css/design-tokens.css` criado e referenciado no `_Layout`; camada de aplicação no shell
+        (`content-wrapper`/`.card`) para primeira mudança visível.
+- [ ] **T10.3** Padronizar escala de tipografia e espaçamento em tokens.
+- [ ] **T10.4** Ajustar componentes base: botão, card/KPI, chip, tabela e input (estados hover/focus/disabled).
+- [ ] **T10.5** Trocar o mecanismo de tema (remover `switchClass` do jQuery UI) por classe/atributo único + CSS variables.
+
+## Fase 11 — Layout & Navegação responsiva (mobile-first)
+
+- [ ] **T11.1** Bottom navigation no mobile (Home, Movimento, Agendamento, +Novo, Mais).
+- [ ] **T11.2** Sidebar adaptativa/drawer + quick-add global.
+- [ ] **T11.3** Command palette (Ctrl+K) reaproveitando a busca global.
+- [ ] **T11.4** Navbar responsiva (colapsar busca/breadcrumb no mobile).
+
+## Fase 12 — Home / Dashboard repaginado
+
+- [ ] **T12.1** Faixa de KPIs (saldo, entradas, saídas, projeção, net worth) com indicador de tendência.
+- [ ] **T12.2** Orçamento por categoria (reuso dos Monitores) com barras e cores de estado.
+- [ ] **T12.3** Gráficos (fluxo do mês, evolução de saldo) com Chart.js.
+- [ ] **T12.4** Skeletons de carregamento (substituir os textos "Carregando...").
+- [ ] **T12.5** Estados vazios desenhados.
+
+## Fase 13 — Listas & Formulários
+
+- [ ] **T13.1** Extratos em cards no mobile (tabela no desktop).
+- [ ] **T13.2** Agrupar por data + cabeçalho fixo + filtros rápidos por chip.
+- [ ] **T13.3** Ações em menu "kebab" (reduzir poluição de botões na tabela).
+- [ ] **T13.4** Formulários em seções/stepper + validação inline + autosave.
+
+## Fase 14 — Acessibilidade & Feedback
+
+- [ ] **T14.1** `alt`/`aria-label`, skip-link e revisão de contraste.
+- [ ] **T14.2** `aria-live` nos resultados dinâmicos (busca global).
+- [ ] **T14.3** Toasts e microinterações.
+
+## Fase 15 (futuro) — Módulo Sonhos/Planos
+
+> Estratégia pós-design: metas com acompanhamento de progresso, cofrinhos, gamificação leve e notificações.
+
+- [ ] **T15.1** Definir modelo de dados (meta/plano, valor-alvo, prazo, aportes, progresso).
+- [ ] **T15.2** Tela de metas + acompanhamento visual de progresso.
+- [ ] **T15.3** Gamificação (streaks, conquistas, marcos).
+- [ ] **T15.4** Notificações/lembretes de aporte e conquistas.

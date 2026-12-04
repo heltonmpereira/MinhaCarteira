@@ -1,0 +1,121 @@
+﻿/* ============================================================
+   Design System — MinhaCarteira (tokens)
+   Carregado após bundle.css/site.css/larguras.css para sobrescrever.
+   ============================================================ */
+
+:root {
+    /* Superfícies */
+    --mc-bg: #f4f6fb;
+    --mc-surface: #ffffff;
+    --mc-surface-2: #eef2f8;
+    --mc-border: #e2e7f0;
+    /* Texto */
+    --mc-text: #1b2536;
+    --mc-text-muted: #6b7688;
+    /* Marca / acento */
+    --mc-primary: #2f6bff;
+    --mc-primary-hover: #245ce0;
+    --mc-primary-contrast: #ffffff;
+    /* Semânticas (dinheiro) */
+    --mc-income: #16a34a;
+    --mc-expense: #dc2626;
+    --mc-neutral: #64748b;
+    --mc-warning: #f59e0b;
+    --mc-info: #0ea5e9;
+    /* Forma */
+    --mc-radius-sm: 8px;
+    --mc-radius: 14px;
+    --mc-radius-lg: 20px;
+    --mc-shadow-sm: 0 1px 2px rgba(16, 24, 40, .06);
+    --mc-shadow: 0 6px 20px rgba(16, 24, 40, .08);
+    /* Tipografia */
+    --mc-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+[data-bs-theme="dark"] {
+    --mc-bg: #0f141c;
+    --mc-surface: #161c26;
+    --mc-surface-2: #1e2632;
+    --mc-border: #2a3442;
+    --mc-text: #e6ebf2;
+    --mc-text-muted: #9aa6b8;
+    --mc-primary: #5b8cff;
+    --mc-primary-hover: #7aa2ff;
+    --mc-primary-contrast: #0b1220;
+    --mc-income: #34d399;
+    --mc-expense: #f87171;
+    --mc-neutral: #94a3b8;
+    --mc-warning: #fbbf24;
+    --mc-info: #38bdf8;
+    --mc-shadow-sm: 0 1px 2px rgba(0, 0, 0, .4);
+    --mc-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+}
+
+/* ---- Camada de aplicação (shell) ---- */
+[data-bs-theme] body,
+[data-bs-theme] .wrapper,
+[data-bs-theme] .content-wrapper {
+    background-color: var(--mc-bg);
+    color: var(--mc-text);
+    font-family: var(--mc-font);
+}
+
+[data-bs-theme] .card {
+    background-color: var(--mc-surface);
+    border: 1px solid var(--mc-border);
+    border-radius: var(--mc-radius);
+    box-shadow: var(--mc-shadow-sm);
+}
+
+[data-bs-theme] .card .card-header,
+[data-bs-theme] .card .card-footer {
+    background-color: var(--mc-surface);
+    border-color: var(--mc-border);
+}
+
+/* ---- Tipografia e espaçamento (escala) ---- */
+:root {
+    --mc-font-size-base: 15px;
+    --mc-line-height: 1.55;
+
+    --mc-fs-xs: .75rem;
+    --mc-fs-sm: .8125rem;
+    --mc-fs-base: .9375rem;
+    --mc-fs-lg: 1.125rem;
+    --mc-fs-xl: 1.375rem;
+    --mc-fs-2xl: 1.75rem;
+    --mc-fs-3xl: 2.25rem;
+
+    --mc-fw-regular: 400;
+    --mc-fw-medium: 500;
+    --mc-fw-semibold: 600;
+    --mc-fw-bold: 700;
+    --mc-letter-tight: -0.01em;
+
+    --mc-space-1: 4px;
+    --mc-space-2: 8px;
+    --mc-space-3: 12px;
+    --mc-space-4: 16px;
+    --mc-space-5: 24px;
+    --mc-space-6: 32px;
+}
+
+[data-bs-theme] body {
+    font-size: var(--mc-font-size-base);
+    line-height: var(--mc-line-height);
+}
+
+[data-bs-theme] h1,
+[data-bs-theme] h2,
+[data-bs-theme] h3,
+[data-bs-theme] h4,
+[data-bs-theme] h5,
+[data-bs-theme] h6 {
+    font-weight: var(--mc-fw-semibold);
+    letter-spacing: var(--mc-letter-tight);
+}
+
+/* Utilitário para números (valores monetários): dígitos alinhados */
+.mc-num {
+    font-variant-numeric: tabular-nums;
+}
