@@ -10,4 +10,5 @@ public interface IHomeServico
 {
     Task<IRespostaPaginadaServico<DashboardMonitor>> ObterDashboardMonitores(ICriterio criterio, string mesAno);
     Task<IRespostaPaginadaServico<DashboardResumo>> ObterDashboardResumo(ICriterio criterio, string mesAno);
+    Task<IRespostaPaginadaServico<ItemBuscaGlobal>> BuscaGlobal(string termo);
 }

@@ -12,4 +12,7 @@ public interface IHomeRefit
 
     [Post("/obter-dashboard-resumo")]
     Task<RespostaPaginadaServico<DashboardResumoViewModel>> ObterDashboardResumo(string mesAno);
+
+    [Post("/buscar-global")]
+    Task<RespostaPaginadaServico<ItemBuscaGlobalViewModel>> BuscaGlobal(string termo);
 }
