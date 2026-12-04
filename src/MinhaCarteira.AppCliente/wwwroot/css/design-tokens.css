@@ -649,3 +649,8 @@
     font-size: var(--mc-fs-xs);
     line-height: 1;
 }
+
+/* Gatilhos da command palette */
+.mc-open-command {
+    cursor: pointer;
+}

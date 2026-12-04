@@ -122,7 +122,7 @@
                 @await RenderSectionAsync("ItensCabecalho", required: false)
             </ul>
 
-            <ol class="breadcrumb align-center bg-transparent m-0 p-0 pl-3 text-truncate texto" id="breadcrumb">
+            <ol class="breadcrumb align-center bg-transparent m-0 p-0 pl-3 text-truncate texto d-none d-lg-flex" id="breadcrumb">
                 @if (ViewBag.Breadcrumbs != null)
                 {
                     var primeiro = ViewBag.Breadcrumbs[0] as Breadcrumb;
@@ -157,15 +157,24 @@
                 @if (User.Identity is { IsAuthenticated: true })
                 {
                     <li class="nav-item me-2">
-                        <form id="formBuscaGlobal" class="d-flex" role="search">
+                        <form id="formBuscaGlobal" class="d-none d-lg-flex" role="search">
                             <div class="input-group input-group-sm">
                                 <input type="search" id="txtBuscaGlobal" class="form-control"
                                        placeholder="Busca global..." autocomplete="off" />
+                                <button type="button" class="input-group-text mc-open-command d-none d-xl-inline-flex"
+                                        title="Busca rápida (Ctrl+K)" aria-label="Busca rápida">
+                                    <span class="mc-kbd">Ctrl K</span>
+                                </button>
                                 <button type="submit" class="btn btn-primary" id="btnBuscaGlobal" title="Buscar">
                                     <i class="fa fa-magnifying-glass"></i>
                                 </button>
                             </div>
                         </form>
+
+                        <button type="button" class="btn btn-link mc-open-command d-lg-none p-1"
+                                title="Buscar" aria-label="Buscar">
+                            <i class="fa fa-magnifying-glass"></i>
+                        </button>
                     </li>
                 }
 
@@ -360,6 +369,11 @@
                 e.preventDefault();
                 abrirCommandPalette();
             }
+        });
+
+        // Gatilhos visuais da command palette (mobile e dica "Ctrl K")
+        $(document).on('click', '.mc-open-command', function () {
+            abrirCommandPalette();
         });
 
         $(document).on('submit', '#formCommandPalette', function (e) {
