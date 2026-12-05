@@ -133,7 +133,7 @@
                         grid: { color: p.grid },
                         ticks: {
                             color: p.muted,
-                            callback: function (valor) { return formatarMoeda(valor); }
+                            callback: function (valor) { return formatarMoeda(valor / 1000 + "k"); }
                         }
                     }
                 }
@@ -206,7 +206,7 @@
                         grid: { color: p.grid },
                         ticks: {
                             color: p.muted,
-                            callback: function (valor) { return formatarMoeda(valor); }
+                            callback: function (valor) { return formatarMoeda(valor / 1000 + "k"); }
                         }
                     }
                 }

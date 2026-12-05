@@ -18,33 +18,12 @@
     var classeResultado = resultadoMes >= 0 ? "mc-kpi__value--income" : "mc-kpi__value--expense";
     var classeProjecao = projecaoMes >= 0 ? "mc-kpi__value--income" : "mc-kpi__value--expense";
 
-    <div class="col-12">
+    <div class="col-12 m-3">
         <h2 class="mc-section-title text-center">Resumo</h2>
 
-        <div class="row g-3">
-            <div class="col-12 col-sm-6 col-lg-4 col-xl">
-                <div class="mc-kpi">
-                    <div class="mc-kpi__head">
-                        <span class="mc-kpi__label">Patrimônio (saldo das contas)</span>
-                        <span class="mc-kpi__icon mc-kpi__icon--primary">
-                            <i class="fas fa-wallet"></i>
-                        </span>
-                    </div>
+        <div class="row g-3 m-4">
 
-                    <div class="mc-kpi__value mc-num">@d.ValorSaldoAtual.ToString("c")</div>
-
-                    <div class="mc-kpi__progress">
-                        <span class="mc-kpi__bar w100pct"></span>
-                    </div>
-
-                    <div class="mc-kpi__sub">
-                        <a asp-action="Index" asp-controller="ContaBancaria" class="text-decoration-none">Ver contas</a>
-                        <span class="mc-num">@d.QuantidadeMovimentoBancarios mov.</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-12 col-sm-6 col-lg-4 col-xl">
+            <div class="col-12 col-sm-6">
                 <div class="mc-kpi">
                     <div class="mc-kpi__head">
                         <span class="mc-kpi__label">Entradas em @mes</span>
@@ -71,7 +50,7 @@
                 </div>
             </div>
 
-            <div class="col-12 col-sm-6 col-lg-4 col-xl">
+            <div class="col-12 col-sm-6">
                 <div class="mc-kpi">
                     <div class="mc-kpi__head">
                         <span class="mc-kpi__label">Saídas em @mes</span>
@@ -98,7 +77,29 @@
                 </div>
             </div>
 
-            <div class="col-12 col-sm-6 col-lg-4 col-xl">
+            <div class="col-12 col-sm-6 col-lg-4">
+                <div class="mc-kpi">
+                    <div class="mc-kpi__head">
+                        <span class="mc-kpi__label">Patrimônio (saldo das contas)</span>
+                        <span class="mc-kpi__icon mc-kpi__icon--primary">
+                            <i class="fas fa-wallet"></i>
+                        </span>
+                    </div>
+
+                    <div class="mc-kpi__value mc-num">@d.ValorSaldoAtual.ToString("c")</div>
+
+                    <div class="mc-kpi__progress">
+                        <span class="mc-kpi__bar w100pct"></span>
+                    </div>
+
+                    <div class="mc-kpi__sub">
+                        <a asp-action="Index" asp-controller="ContaBancaria" class="text-decoration-none">Ver contas</a>
+                        <span class="mc-num">@d.QuantidadeMovimentoBancarios mov.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-4">
                 <div class="mc-kpi">
                     <div class="mc-kpi__head">
                         <span class="mc-kpi__label">Saldo do mês (realizado)</span>
@@ -121,7 +122,7 @@
                 </div>
             </div>
 
-            <div class="col-12 col-sm-6 col-lg-4 col-xl">
+            <div class="col-12 col-sm-6 col-lg-4">
                 <div class="mc-kpi">
                     <div class="mc-kpi__head">
                         <span class="mc-kpi__label">Projeção do mês</span>

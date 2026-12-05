@@ -12,7 +12,7 @@ using Refit;
 
 namespace MinhaCarteira.AppCliente.Controllers;
 
-[AllowAnonymous]
+[Microsoft.AspNetCore.Authorization.Authorize]
 public class HomeController(IHomeRefit servico, IContaBancariaRefit contaBancariaServico, IRelatorioRefit relatorioServico)
     : PadraoController
 {
