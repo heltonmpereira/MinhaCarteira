@@ -67,6 +67,8 @@ public class SonhoController(
             var aportes = await _aporteServico.ObterPorSonho(id);
             ViewBag.Aportes = aportes?.Dados ?? new List<AporteSonhoViewModel>();
 
+            //await CarregarGamificacao();
+
             return View(sonho);
         }
         catch (Exception ex)

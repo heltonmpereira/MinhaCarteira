@@ -6,6 +6,7 @@
     ViewData["Icone"] = "<i class='fa fa-bullseye fa-lg d-inline'></i>";
 
     var aportes = ViewBag.Aportes as IList<AporteSonhoViewModel> ?? new List<AporteSonhoViewModel>();
+    // var gamificacao = ViewBag.Gamificacao as SonhoGamificacaoViewModel;
     var pct = (int)Math.Round(Model.PercentualConcluido);
     var pctBarra = Math.Min(100, Math.Max(0, pct));
     var classBotao = ViewBag.Theme == "dark" ? string.Empty : "-outline";
@@ -55,6 +56,13 @@
             </div>
         </div>
     </div>
+@* 
+    @if (gamificacao != null && (gamificacao.TotalAportes > 0 || gamificacao.Conquistas.Any(c => c.Desbloqueada)))
+    {
+        <div class="mt-3">
+            @{ await Html.RenderPartialAsync("_PartialGamificacao", gamificacao); }
+        </div>
+    } *@
 
     <div class="card mt-3">
         <div class="card-header">

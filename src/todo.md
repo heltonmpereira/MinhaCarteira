@@ -170,10 +170,11 @@
         concluída, colecionador, aporte significativo, poupador dedicado) com progresso. Modelo `SonhoGamificacao`
         na Definição, espelho `SonhoGamificacaoViewModel` no AppCliente, `ObterGamificacao()` no `ISonhoServico`
         (via `ObterTodos()` nos repositórios) e endpoint `[HttpGet("gamificacao")]` no AppServer + `ISonhoRefit`.
-        Painel (`.mc-streak`/`.mc-achievements`/`.mc-achievement`) renderizado no `Views\Sonho\Index.cshtml` e
-        estilos adicionados ao `design-tokens.css`.
+        Painel (`.mc-streak`/`.mc-achievements`/`.mc-achievement`) extraído no partial
+        `Views\Sonho\_PartialGamificacao.cshtml` e renderizado em `Index.cshtml` e `Detalhes.cshtml`
+        (ambos via `CarregarGamificacao()`); estilos adicionados ao `design-tokens.css`.
 - [x] **T15.4** Notificações/lembretes de aporte e conquistas.
       → Avisos in-app gerados em tempo real pelo `GamificacaoSonhoHelper.MontarAvisos` (sem metas, meta concluída,
         streak interrompido, mês sem aporte, prazo vencido/próximo em ≤30d e progresso ≥75%), com tipo
-        `info`/`sucesso`/`alerta`. Renderizados na listagem em `.mc-notices`/`.mc-notice` com `aria-live="polite"`
-        e link "Ver meta" para a tela de detalhes.
+        `info`/`sucesso`/`alerta`. Renderizados em `.mc-notices`/`.mc-notice` (na listagem e na tela de detalhes,
+        via `_PartialGamificacao`) com `aria-live="polite"` e link "Ver meta" para a tela de detalhes.
