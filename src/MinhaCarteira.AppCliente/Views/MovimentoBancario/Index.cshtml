@@ -158,76 +158,44 @@
 }
 else
 {
-    <nav class="navbar navbar-expand-sm navbar-@ViewBag.Theme bg-gradient shadow p-0 mb-3 sticky-top contasBancarias">
-        <a class="navbar-brand d-sm-none ps-4" href="#">
-            <span>Contas bancárias</span>
-        </a>
+    <nav class="mc-account-nav contasBancarias" aria-label="Selecionar conta bancária">
+        <div id="divContas" class="mc-account-cards">
+            <ul id="lstContas" class="mc-account-cards__list">
+                @foreach (var contaBancaria in Model.Contas)
+                {
+                    var ativo = contaBancaria.Id == Model.ContaSelecionada?.Id;
+                    var corFundo = contaBancaria.InstituicaoFinanceira.CorFundo ?? "bg-gradient-info";
 
-        <div class="d-sm-none float-end">
-            @if (!string.IsNullOrWhiteSpace(Model.ContaSelecionada?.InstituicaoFinanceira.Icone?.Conteudo))
-            {
-                <img src="data:@Model.ContaSelecionada.InstituicaoFinanceira.Icone.MimeType;base64,@Model.ContaSelecionada.InstituicaoFinanceira.Icone.Conteudo"
-                     height="24" width="24" asp-append-version="true" class="img-fluid pt-2" alt="Ícone @Model.ContaSelecionada.InstituicaoFinanceira.Nome" />
-            }
+                    <li class="contabancaria mc-account-cards__item @(ativo ? "active" : "")" title="@contaBancaria.Nome">
+                        <a class="mc-bank-card mc-bank-card--sm @corFundo @(ativo ? "mc-bank-card--active" : "")"
+                           asp-controller="MovimentoBancario" asp-action="Index"
+                           asp-route-contaId="@contaBancaria.Id" id="@contaBancaria.Id">
+                            <div class="mc-bank-card__top">
+                                <span class="mc-bank-card__logo">
+                                    @if (string.IsNullOrWhiteSpace(contaBancaria.InstituicaoFinanceira.Icone?.Conteudo))
+                                    {
+                                        <i class="fa fa-building-columns"></i>
+                                    }
+                                    else
+                                    {
+                                        <img src="data:@contaBancaria.InstituicaoFinanceira.Icone.MimeType;base64,@contaBancaria.InstituicaoFinanceira.Icone.Conteudo"
+                                             alt="Ícone @contaBancaria.InstituicaoFinanceira.Nome" asp-append-version="true" />
+                                    }
+                                </span>
 
-            <div class="d-inline-block float-end ps-2">
-                <small class="text-sm-end d-block text-truncate mw100px">
-                    @Model.ContaSelecionada?.Nome
-                </small>
-                <small class="d-inline-block float-start fs-xs">
-                    @Model.ContaSelecionada?.ValorSaldoAtual.ToString("c")
-                </small>
-            </div>
-        </div>
+                                <span class="mc-bank-card__name">@contaBancaria.Nome</span>
 
-        <button class="navbar-toggler" type="button"
-                data-bs-target="#navContas"
-                data-bs-toggle="collapse"
-                aria-controls="navContas"
-                aria-expanded="false"
-                aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+                                <span class="mc-bank-card__chip" aria-hidden="true"></span>
+                            </div>
 
-        <div class="collapse navbar-collapse col-11 mx-auto p-0" id="navContas">
-            <div id="divContas" class="overflow-auto">
-                <ul id="lstContas" class="navbar-nav">
-                    @foreach (var contaBancaria in Model.Contas)
-                    {
-                        var classe = contaBancaria.Id == Model.ContaSelecionada?.Id
-                        ? "active bg-primary"
-                        : "";
-
-                        var corFont = contaBancaria.Id == Model.ContaSelecionada?.Id
-                        ? "text-light"
-                        : contaBancaria.ValorSaldoAtual > 0
-                        ? ViewBag.Theme == "dark" ? "text-info" : "text-primary"
-                        : contaBancaria.ValorSaldoAtual < 0
-                        ? ViewBag.Theme == "dark" ? "text-warning" : "text-danger"
-                        : "text-secondary";
-
-                        <li class="nav-item @classe contabancaria d-flex">
-                            <a class="nav-link d-flex flex-wrap align-items-center" href="#" id="@contaBancaria.Id">
-                                @if (!string.IsNullOrWhiteSpace(contaBancaria.InstituicaoFinanceira.Icone?.Conteudo))
-                                {
-                                    <img src="data:@contaBancaria.InstituicaoFinanceira.Icone.MimeType;base64,@contaBancaria.InstituicaoFinanceira.Icone.Conteudo"
-                                         height="40" width="40" asp-append-version="true" class="mx-auto p-0 shadow" alt="Ícone @contaBancaria.InstituicaoFinanceira.Nome" />
-                                }
-                                <div class="text-truncate text-sm-center mx-auto mw150px">
-                                    <span class="text-break">@contaBancaria.Nome</span><br />
-
-                                    <small>Saldo</small>
-                                    <small class="@corFont text-end">
-                                        <strong>
-                                            @Html.DisplayFor(modelItem => contaBancaria.ValorSaldoAtual)
-                                        </strong>
-                                    </small>
-                                </div>
-                            </a>
-                        </li>
-                    }
-                </ul>
-            </div>
+                            <div class="mc-bank-card__body">
+                                <span class="mc-bank-card__label">Saldo</span>
+                                <span class="mc-bank-card__balance">@contaBancaria.ValorSaldoAtual.ToString("c")</span>
+                            </div>
+                        </a>
+                    </li>
+                }
+            </ul>
         </div>
     </nav>
 
