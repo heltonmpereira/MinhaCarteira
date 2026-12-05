@@ -39,52 +39,52 @@
     @if (!String.IsNullOrWhiteSpace(Context.Request.PathBase.Value))
     {
         <script type="text/javascript" nws-csp-add-nonce="true">
-            window.siteRoot = "@($"{@Context.Request.Scheme}://{Context.Request.Host.Value}{Context.Request.PathBase.Value}")";
+                window.siteRoot = "@($"{@Context.Request.Scheme}://{Context.Request.Host.Value}{Context.Request.PathBase.Value}")";
         </script>
     }
     else
     {
         <script type="text/javascript" nws-csp-add-nonce="true">
-            window.siteRoot = "@($"{@Context.Request.Scheme}://{Context.Request.Host.Value}")";
+                window.siteRoot = "@($"{@Context.Request.Scheme}://{Context.Request.Host.Value}")";
         </script>
     }
     <script nws-csp-add-nonce="true" src="~/js/theme.js" asp-append-version="true"></script>
     <style nws-csp-add-nonce="true">
-        #pushMenu {
-            width: 24px;
-        }
+            #pushMenu {
+                width: 24px;
+            }
 
-        #breadcrumb {
-            height: 40px;
-        }
+            #breadcrumb {
+                height: 40px;
+            }
 
-        #brandLink {
-            height: 57px;
-        }
+            #brandLink {
+                height: 57px;
+            }
 
-        #brandText {
-            font-family: 'Raleway', sans-serif;
-        }
+            #brandText {
+                font-family: 'Raleway', sans-serif;
+            }
 
-        #wipeArea {
-            width: 25px;
-            z-index: 0;
-        }
+            #wipeArea {
+                width: 25px;
+                z-index: 0;
+            }
 
-        #arrowLateral {
-            position: absolute;
-            top: 8px;
-            right: 8px;
-        }
+            #arrowLateral {
+                position: absolute;
+                top: 8px;
+                right: 8px;
+            }
 
-        #nomeUsuario {
-            max-width: 165px;
-            min-width: 165px;
-        }
+            #nomeUsuario {
+                max-width: 165px;
+                min-width: 165px;
+            }
 
-        #txtBuscaGlobal {
-            min-width: 220px;
-        }
+            #txtBuscaGlobal {
+                min-width: 220px;
+            }
     </style>
 
     @await RenderSectionAsync("Css", required: false)
@@ -204,13 +204,14 @@
             </section>
         </main>
 
-@*         <footer class="main-footer">
+        @*         <footer class="main-footer">
             <a class="link-primary text-decoration-none" href="https://dhaniprojetos.com">DhaniProjetos</a> © <strong>@DateTime.Now.Year</strong>
             <div class="float-right d-sm-inline-block">
                 <b>Versão</b> 1.2.0
             </div>
         </footer>
- *@    </div>
+ *@
+    </div>
 
     @{
         var controllerAtual = ViewContext.RouteData.Values["Controller"]?.ToString();
@@ -240,7 +241,7 @@
             <i class="fa fa-bars"></i><span>Mais</span>
         </button>
     </nav>
-
+    @*
     @if (User.Identity is { IsAuthenticated: true })
     {
         <div class="mc-quickadd dropdown d-none d-lg-block">
@@ -283,7 +284,7 @@
             </ul>
         </div>
     }
-
+    *@
     @if (User.Identity is { IsAuthenticated: true })
     {
         <div class="modal fade" id="mcCommandPalette" tabindex="-1" aria-hidden="true" aria-label="Busca e comandos">
@@ -323,70 +324,70 @@
     @await RenderSectionAsync("Scripts", required: false)
 
     <script nws-csp-add-nonce="true">
-        hljs.highlightAll();
-        $('.stacktrace').netStack();
+            hljs.highlightAll();
+            $('.stacktrace').netStack();
 
-        $(document).on('submit', '#formBuscaGlobal', function (e) {
-            e.preventDefault();
-            var termo = ($('#txtBuscaGlobal').val() || '').trim();
-            var url = '@Url.Action("Index", "Home", new { area = "" })';
-            if (termo) {
-                url += '?termo=' + encodeURIComponent(termo);
-            }
-            window.location.href = url;
-        });
+            $(document).on('submit', '#formBuscaGlobal', function (e) {
+                e.preventDefault();
+                var termo = ($('#txtBuscaGlobal').val() || '').trim();
+                var url = '@Url.Action("Index", "Home", new { area = "" })';
+                if (termo) {
+                    url += '?termo=' + encodeURIComponent(termo);
+                }
+                window.location.href = url;
+            });
 
-        // Drawer: fecha o menu ao navegar no mobile
-        $(document).on('click', '.main-sidebar a[href]', function () {
-            var href = this.getAttribute('href');
-            if (!href || href === '#') return;
-            if (window.matchMedia('(max-width: 991.98px)').matches &&
-                document.body.classList.contains('sidebar-open')) {
+            // Drawer: fecha o menu ao navegar no mobile
+            $(document).on('click', '.main-sidebar a[href]', function () {
+                var href = this.getAttribute('href');
+                if (!href || href === '#') return;
+                if (window.matchMedia('(max-width: 991.98px)').matches &&
+                    document.body.classList.contains('sidebar-open')) {
+                    var toggler = document.getElementById('pushMenu');
+                    if (toggler) toggler.click();
+                }
+            });
+
+            // Drawer: fecha ao tocar no fundo escurecido
+            $(document).on('click', '.mc-drawer-backdrop', function () {
                 var toggler = document.getElementById('pushMenu');
                 if (toggler) toggler.click();
-            }
-        });
-
-        // Drawer: fecha ao tocar no fundo escurecido
-        $(document).on('click', '.mc-drawer-backdrop', function () {
-            var toggler = document.getElementById('pushMenu');
-            if (toggler) toggler.click();
-        });
-
-        // Command palette (Ctrl+K / Cmd+K) reaproveitando a busca global
-        function abrirCommandPalette() {
-            var el = document.getElementById('mcCommandPalette');
-            if (!el || typeof bootstrap === 'undefined') return;
-            var modal = bootstrap.Modal.getOrCreateInstance(el);
-            el.addEventListener('shown.bs.modal', function onShown() {
-                el.removeEventListener('shown.bs.modal', onShown);
-                var input = document.getElementById('mcCommandInput');
-                if (input) { input.focus(); input.select(); }
             });
-            modal.show();
-        }
 
-        $(document).on('keydown', function (e) {
-            if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
-                e.preventDefault();
+            // Command palette (Ctrl+K / Cmd+K) reaproveitando a busca global
+            function abrirCommandPalette() {
+                var el = document.getElementById('mcCommandPalette');
+                if (!el || typeof bootstrap === 'undefined') return;
+                var modal = bootstrap.Modal.getOrCreateInstance(el);
+                el.addEventListener('shown.bs.modal', function onShown() {
+                    el.removeEventListener('shown.bs.modal', onShown);
+                    var input = document.getElementById('mcCommandInput');
+                    if (input) { input.focus(); input.select(); }
+                });
+                modal.show();
+            }
+
+            $(document).on('keydown', function (e) {
+                if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+                    e.preventDefault();
+                    abrirCommandPalette();
+                }
+            });
+
+            // Gatilhos visuais da command palette (mobile e dica "Ctrl K")
+            $(document).on('click', '.mc-open-command', function () {
                 abrirCommandPalette();
-            }
-        });
+            });
 
-        // Gatilhos visuais da command palette (mobile e dica "Ctrl K")
-        $(document).on('click', '.mc-open-command', function () {
-            abrirCommandPalette();
-        });
-
-        $(document).on('submit', '#formCommandPalette', function (e) {
-            e.preventDefault();
-            var termo = ($('#mcCommandInput').val() || '').trim();
-            var url = '@Url.Action("Index", "Home", new { area = "" })';
-            if (termo) {
-                url += '?termo=' + encodeURIComponent(termo);
-            }
-            window.location.href = url;
-        });
+            $(document).on('submit', '#formCommandPalette', function (e) {
+                e.preventDefault();
+                var termo = ($('#mcCommandInput').val() || '').trim();
+                var url = '@Url.Action("Index", "Home", new { area = "" })';
+                if (termo) {
+                    url += '?termo=' + encodeURIComponent(termo);
+                }
+                window.location.href = url;
+            });
     </script>
 
 </body>

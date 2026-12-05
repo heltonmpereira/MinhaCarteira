@@ -246,7 +246,7 @@ public abstract class BaseController<T, TPK, TServico> : PadraoController, ICont
         var criterio = new FiltroBase
         {
             AdicionarIncludes = true,
-            ItensPorPagina = 20
+            ItensPorPagina = 100
         };
         criterio.AdicionarFiltro("Tela", new FiltroOpcao()
         {

@@ -2176,6 +2176,13 @@
     margin-bottom: var(--mc-space-3);
 }
 
+/* Dentro do seletor de contas, a barra de meses fica encaixada logo abaixo dos cartões,
+   rolando junto com a barra de contas (o próprio seletor é sticky). */
+.mc-account-nav .mc-monthbar {
+    margin: 0 10px var(--mc-space-2);
+    border-radius: var(--mc-radius);
+}
+
 .mc-account-cards {
     overflow-x: auto;
     scroll-snap-type: x mandatory;
