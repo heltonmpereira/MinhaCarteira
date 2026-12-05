@@ -1940,8 +1940,8 @@
 
     .mc-bank-cards__item {
         flex: 1 1 240px;
-        width: auto;
-        max-width: 300px;
+        width: 230px;
+        max-width: 230px;
     }
 }
 
