@@ -9,12 +9,12 @@
 }
 else if (Model is { Item1: not null } && Model.Item1.Any())
 {
-    <div class="row mt-4 justify-content-center g-3">
+    <div class="mc-bank-cards mt-4">
         @foreach (var item in Model.Item1)
         {
         var corFundo = item.InstituicaoFinanceira.CorFundo ?? "bg-gradient-info";
 
-        <div class="col-sm-6 col-lg-4 col-xl-3" title="@item.Nome">
+        <div class="mc-bank-cards__item" title="@item.Nome">
             <div class="mc-bank-card @corFundo">
                 <div class="mc-bank-card__top">
                     <span class="mc-bank-card__logo">
