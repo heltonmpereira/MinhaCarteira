@@ -5,12 +5,17 @@
 {
     var d = Model.Item1;
 
-    Func<decimal, decimal, int> pct = (parte, total) =>
-        total <= 0 ? 0 : Math.Clamp((int)Math.Round(parte / total * 100), 0, 100);
+    // Percentual real de execução (pode passar de 100% quando o realizado supera o previsto).
+    Func<decimal, decimal, int> pctReal = (parte, total) =>
+        total <= 0 ? 0 : (int)Math.Round(parte / total * 100);
 
     var mes = DateTime.ParseExact(Model.Item2 + "01", "yyyyMMdd", null).ToString("MMMyy");
-    var pctReceitas = pct(d.ReceitasRealizadas, d.ReceitasPrevistas);
-    var pctDespesas = pct(d.DespesasRealizadas, d.DespesasPrevistas);
+    var pctReceitas = pctReal(d.ReceitasRealizadas, d.ReceitasPrevistas);
+    var pctDespesas = pctReal(d.DespesasRealizadas, d.DespesasPrevistas);
+
+    // A largura da barra é limitada a 100%; o texto pode ultrapassar.
+    var barraReceitas = Math.Clamp(pctReceitas, 0, 100);
+    var barraDespesas = Math.Clamp(pctDespesas, 0, 100);
 
     var resultadoMes = d.ReceitasRealizadas - d.DespesasRealizadas;
     var projecaoMes = d.ReceitasPrevistas - d.DespesasPrevistas;
@@ -35,9 +40,9 @@
                     <div class="mc-kpi__value mc-kpi__value--income mc-num">@d.ReceitasPrevistas.ToString("c")</div>
 
                     <div class="mc-kpi__progress">
-                        @if (pctReceitas > 0)
+                        @if (barraReceitas > 0)
                         {
-                            <span class="mc-kpi__bar mc-kpi__bar--income w@(pctReceitas)pct"></span>
+                            <span class="mc-kpi__bar mc-kpi__bar--income w@(barraReceitas)pct"></span>
                         }
                     </div>
 
@@ -62,9 +67,9 @@
                     <div class="mc-kpi__value mc-kpi__value--expense mc-num">@d.DespesasPrevistas.ToString("c")</div>
 
                     <div class="mc-kpi__progress">
-                        @if (pctDespesas > 0)
+                        @if (barraDespesas > 0)
                         {
-                            <span class="mc-kpi__bar mc-kpi__bar--expense w@(pctDespesas)pct"></span>
+                            <span class="mc-kpi__bar mc-kpi__bar--expense w@(barraDespesas)pct"></span>
                         }
                     </div>
 

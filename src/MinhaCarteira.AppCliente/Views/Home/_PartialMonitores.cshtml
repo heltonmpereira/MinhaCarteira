@@ -30,10 +30,11 @@ else if (Model is { Item2: not null } && Model.Item2.Any())
             var valorRealizado = item.Movimentos?.Sum(s => s.ValorReal) ?? 0;
             var valorAbs = Math.Abs(valorRealizado);
 
+            // Sem previsão não há o que comparar: mantém 0% (barra vazia) em vez de sinalizar 100%.
             var pct = valorParcelas > 0
                 ? (int)Math.Floor(valorAbs / valorParcelas * 100)
-                : valorAbs > 0 ? 100 : 0;
-            var pctBarra = Math.Min(100, pct);
+                : 0;
+            var pctBarra = Math.Clamp(pct, 0, 100);
 
             var estado = pct > 100
                 ? item.Agendamento?.Tipo == TipoMovimento.Debito ? "over" : "ok"
@@ -61,7 +62,10 @@ else if (Model is { Item2: not null } && Model.Item2.Any())
                     </div>
 
                     <div class="mc-budget__progress" title="@pct% realizado">
-                        <span class="mc-budget__bar mc-budget__bar--@estado w@(pctBarra)pct"></span>
+                        @if (pctBarra > 0)
+                        {
+                            <span class="mc-budget__bar mc-budget__bar--@estado w@(pctBarra)pct"></span>
+                        }
                     </div>
 
                     <div class="mc-budget__meta">
