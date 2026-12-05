@@ -29,7 +29,7 @@ public abstract class BaseController<T, TPK, TServico> : PadraoController, ICont
     protected IHttpContextAccessor _httpContextAcessor;
     protected Guid IdUsuarioLogado { get; }
     protected virtual string OrdenacaoPadrao { get; set; }
-    protected virtual int ItensPorPaginaPadrao { get; set; } = 20;
+    protected virtual int ItensPorPaginaPadrao { get; set; } = 100;
 
     public TServico Servico { get; }
     private static Guid ConverterId(TPK id) => (Guid)(object)id;
@@ -121,7 +121,7 @@ public abstract class BaseController<T, TPK, TServico> : PadraoController, ICont
         var criterio = new FiltroBase()
         {
             Pagina = model.PaginaAtual,
-            ItensPorPagina = model?.ItensPorPagina ?? 20,
+            ItensPorPagina = model?.ItensPorPagina ?? ItensPorPaginaPadrao,
             Ordenacao = model.Ordenacao
         };
         criterio.AdicionarGrupo(model.GruposFiltro);
@@ -246,7 +246,7 @@ public abstract class BaseController<T, TPK, TServico> : PadraoController, ICont
         var criterio = new FiltroBase
         {
             AdicionarIncludes = true,
-            ItensPorPagina = 100
+            ItensPorPagina = ItensPorPaginaPadrao / 2
         };
         criterio.AdicionarFiltro("Tela", new FiltroOpcao()
         {

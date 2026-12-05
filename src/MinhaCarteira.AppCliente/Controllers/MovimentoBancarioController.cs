@@ -162,8 +162,8 @@ public class MovimentoBancarioController(
         var filtroViewModel = new CriterioViewModel()
         {
             PaginaAtual = 1,
-            ItensPorPagina = 20,
             Ordenacao = OrdenacaoPadrao,
+            ItensPorPagina = ItensPorPaginaPadrao,
             Colunas = ObterColunasFiltro(typeof(MovimentoBancarioViewModel)),
             MetaDados = contaId.ToString()
         };
