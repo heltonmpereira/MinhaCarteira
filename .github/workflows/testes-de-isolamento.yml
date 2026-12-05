@@ -1,0 +1,60 @@
+name: Testes de Isolamento
+
+# Roda sempre que houver push na main ou abertura/atualização de Pull Request.
+# Enquanto este job falhar, o merge/deploy deve ser bloqueado (ver proteção de branch).
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  testes:
+    name: Testes de isolamento (usuario e organizacao)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      # O projeto depende do pacote privado Dhani.Utilitarios, hospedado no feed
+      # Azure DevOps "DhaniProjetos" (não disponível no nuget.org). Autenticamos
+      # com um Personal Access Token guardado no segredo AZURE_DEVOPS_PAT
+      # (Settings > Secrets and variables > Actions > New repository secret).
+      - name: Configurar feed privado (Azure DevOps)
+        run: >
+          dotnet nuget add source
+          "https://pkgs.dev.azure.com/DhaniProjetos/_packaging/DhaniProjetos/nuget/v3/index.json"
+          --name DhaniProjetos
+          --username az
+          --password "${{ secrets.AZURE_DEVOPS_PAT }}"
+          --store-password-in-clear-text
+
+      - name: Restore
+        run: dotnet restore src/MinhaCarteira.sln
+
+      - name: Build
+        run: dotnet build src/MinhaCarteira.sln --configuration Release --no-restore
+
+      # Os testes de integração sobem um PostgreSQL efêmero via Testcontainers.
+      # O runner ubuntu-latest já possui Docker disponível, portanto não é preciso configurar nada.
+      # Qualquer teste que falhar encerra o job com erro, bloqueando a esteira de deploy.
+      - name: Executar testes
+        run: >
+          dotnet test src/MinhaCarteira.Teste.AppServer/MinhaCarteira.Teste.AppServer.csproj
+          --configuration Release
+          --no-build
+          --logger "trx;LogFileName=resultados.trx"
+          --results-directory ./TestResults
+
+      - name: Publicar resultados dos testes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultados-testes
+          path: ./TestResults
