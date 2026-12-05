@@ -1981,7 +1981,8 @@
 /* ---- Seletor de contas (Movimento Bancário): carrossel no mobile, linha no desktop ---- */
 .mc-account-nav {
     position: sticky;
-    top: 0;
+    /* Abaixo do cabeçalho fixo (layout-navbar-fixed): 3.5rem + 1px da borda */
+    top: calc(3.5rem + 1px);
     z-index: 1020;
     background-color: var(--mc-bg);
     border-bottom: 1px solid var(--mc-border);
