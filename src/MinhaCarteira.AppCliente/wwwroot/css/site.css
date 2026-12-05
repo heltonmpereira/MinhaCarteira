@@ -120,6 +120,8 @@ table thead th {
 
     .chip .closebtn {
         float: right;
+        border: 0;
+        padding: 0;
         border-radius: 50%;
         background-color: darkred;
         margin: 10px;

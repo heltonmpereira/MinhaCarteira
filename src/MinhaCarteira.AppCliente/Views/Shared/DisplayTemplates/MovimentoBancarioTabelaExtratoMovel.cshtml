@@ -1,192 +1,219 @@
-﻿@using MinhaCarteira.AppCliente.Models
+@using System.Linq
+@using MinhaCarteira.AppCliente.Models
+@using MinhaCarteira.AppCliente.Models.Interface
 @using MinhaCarteira.AppCliente.ViewModel;
 @model ListaMovimentoBancarioViewModel;
 
 @{
-    var total = (decimal)0.00;
-    var totalSaidas = (decimal)0.00;
-    var totalEntradas = (decimal)0.00;
-    var tableTheme = $"table-{ViewBag.Theme}";
+    var total = Model.Itens.Sum(i => i.ValorReal);
+    var totalEntradas = Model.Itens
+        .Where(i => i.TipoMovimento == TipoMovimento.Credito)
+        .Sum(i => i.Valor);
+    var totalSaidas = Model.Itens
+        .Where(i => i.TipoMovimento == TipoMovimento.Debito)
+        .Sum(i => i.Valor);
+
+    // Filtro rápido ativo: "" = todos, "1" = entradas (crédito), "0" = saídas (débito)
+    var tipoAtivo = Model.FiltroViewModel?.GruposFiltro?
+        .SelectMany(g => g.Filtros)
+        .FirstOrDefault(f => f.NomePropriedade == "TipoMovimento")?
+        .Valor?.ToString() ?? string.Empty;
+
+    var hoje = DateTime.Today;
 }
 
-<div class="table-responsive col-sm-11 px-sm-3 px-md-0 pt-4 mx-auto p-0 p-sm-2">
-    <table class="table table-striped table-hover table-valign-middle @tableTheme">
-        <thead>
-            <tr>
-                <th class="p-0" width="35"></th>
+<div class="col-12 col-sm-11 px-3 px-sm-2 pt-3 mx-auto">
+    <div class="mc-chipbar" role="group" aria-label="Filtro rápido por tipo de movimento">
+        <button type="button"
+                class="mc-chip @(string.IsNullOrEmpty(tipoAtivo) ? "mc-chip--active" : "")"
+                data-tipo=""
+                aria-pressed="@(string.IsNullOrEmpty(tipoAtivo) ? "true" : "false")">
+            Todos
+        </button>
+        <button type="button"
+                class="mc-chip @(tipoAtivo == "1" ? "mc-chip--active" : "")"
+                data-tipo="1"
+                aria-pressed="@(tipoAtivo == "1" ? "true" : "false")">
+            Entradas
+        </button>
+        <button type="button"
+                class="mc-chip @(tipoAtivo == "0" ? "mc-chip--active" : "")"
+                data-tipo="0"
+                aria-pressed="@(tipoAtivo == "0" ? "true" : "false")">
+            Saídas
+        </button>
+    </div>
 
-                <th class="p-0">
-                    <asp-cabecalho asp-for="@Model.Itens.FirstOrDefault().Descricao" />
-                </th>
+    <div class="mc-sortbar">
+        <span class="mc-sortbar__label">Ordenar:</span>
+        <asp-cabecalho asp-for="@Model.Itens.FirstOrDefault().DataMovimento" />
+        <asp-cabecalho campo="TipoMovimento;Valor" titulo="Valor" />
+        <asp-cabecalho asp-for="@Model.Itens.FirstOrDefault().Descricao" />
+    </div>
 
-                <th class="p-0 py-1 text-end" width="110">
-                    <asp-cabecalho asp-for="@Model.Itens.FirstOrDefault().DataMovimento" />
-                    <asp-cabecalho campo="TipoMovimento;Valor" titulo="Valor" />
-                </th>
+    <div class="mc-mov-groups">
+        @foreach (var grupoData in Model.Itens.GroupBy(i => i.DataMovimento.Date))
+        {
+            var subtotal = grupoData.Sum(i => i.ValorReal);
+            var corSubtotal = subtotal > 0
+                ? "text-primary"
+                : subtotal < 0
+                    ? "text-danger"
+                    : "text-secondary";
 
-                <th class="p-0 py-1" width="30"></th>
-            </tr>
-        </thead>
+            var rotulo = grupoData.Key == hoje
+                ? "Hoje"
+                : grupoData.Key == hoje.AddDays(-1)
+                    ? "Ontem"
+                    : grupoData.Key.ToString("ddd, dd 'de' MMM 'de' yyyy");
 
-        <tbody>
-            @foreach (var item in Model.Itens)
-            {
-                total += item.ValorReal;
-                switch (item.TipoMovimento)
-                {
-                    case TipoMovimento.Debito:
-                        totalSaidas += item.Valor;
-                        break;
-                    case TipoMovimento.Credito:
-                    default:
-                        totalEntradas += item.Valor;
-                        break;
-                }
+            <section class="mc-mov-group">
+                <h3 class="mc-mov-group__header">
+                    <span>@rotulo</span>
+                    <span class="@corSubtotal">@subtotal.ToString("c")</span>
+                </h3>
 
-                var txtTitleTransferencia = item.TransferenciaBancariaId == null
-                    ? string.Empty
-                    : item.TipoMovimento == TipoMovimento.Debito
-                        ? $"Enviado para {item.TransferenciaBancaria?.Destino?.ContaBancaria?.Nome}"
-                        : $"Recebido de {item.TransferenciaBancaria?.Origem?.ContaBancaria?.Nome}";
+                <div class="mc-mov-list">
+                    @foreach (var item in grupoData)
+                    {
+                        var txtTitleTransferencia = item.TransferenciaBancariaId == null
+                            ? string.Empty
+                            : item.TipoMovimento == TipoMovimento.Debito
+                                ? $"Enviado para {item.TransferenciaBancaria?.Destino?.ContaBancaria?.Nome}"
+                                : $"Recebido de {item.TransferenciaBancaria?.Origem?.ContaBancaria?.Nome}";
 
-                var corTextoTransferencia = item.TransferenciaBancariaId == null
-                    ? string.Empty
-                    : item.TipoMovimento == TipoMovimento.Debito
-                        ? "text-danger"
-                        : "text-primary";
+                        var corTextoTransferencia = item.TransferenciaBancariaId == null
+                            ? string.Empty
+                            : item.TipoMovimento == TipoMovimento.Debito
+                                ? "text-danger"
+                                : "text-primary";
 
-                var corFont = item.ValorReal > 0
-                    ? "text-primary"
-                    : item.ValorReal < 0
-                        ? "text-danger"
-                        : "text-secondary";
+                        var corFont = item.ValorReal > 0
+                            ? "text-primary"
+                            : item.ValorReal < 0
+                                ? "text-danger"
+                                : "text-secondary";
 
-                <tr class="align-middle">
-                    <td class="p-0 pt-3 align-top">
-                        @if (!string.IsNullOrWhiteSpace(item.Categoria.Icone?.Conteudo))
-                        {
-                            <img src="data:@item.Categoria.Icone.MimeType;base64,@item.Categoria.Icone.Conteudo"
-                                 title="@item.Categoria.Nome"
-                                 alt="@item.Categoria.Nome"
-                                 width="28" height="24"
-                                 class="ps-1"
-                                 asp-append-version="true" />
-                        }
-                        else
-                        {
-                            <img src="~/img/categ.svg"
-                                 title="@item.Categoria.Nome"
-                                 alt="@item.Categoria.Nome"
-                                 width="28" height="24"
-                                 class="ps-1"
-                                 asp-append-version="true" />
-                        }
+                        var conciliado = item.ConciliacaoBancariaMovimentoId != null && item.ConciliacaoBancariaMovimentoId != Guid.Empty;
+                        var transferido = item.TransferenciaBancariaId != null;
 
-                        @if (item.ConciliacaoBancariaMovimentoId != null && item.ConciliacaoBancariaMovimentoId != Guid.Empty)
-                        {
-                            <i class="p-0 px-2 text-success fa fa-sm fa-link"></i>
-                        }
+                        <article class="mc-mov">
+                            <div class="mc-mov__icon">
+                                @if (!string.IsNullOrWhiteSpace(item.Categoria.Icone?.Conteudo))
+                                {
+                                    <img src="data:@item.Categoria.Icone.MimeType;base64,@item.Categoria.Icone.Conteudo"
+                                         title="@item.Categoria.Nome"
+                                         alt="@item.Categoria.Nome"
+                                         asp-append-version="true" />
+                                }
+                                else
+                                {
+                                    <img src="~/img/categ.svg"
+                                         title="@item.Categoria.Nome"
+                                         alt="@item.Categoria.Nome"
+                                         asp-append-version="true" />
+                                }
+                            </div>
 
-                        @if (item.TransferenciaBancariaId != null)
-                        {
-                            <i class="@corTextoTransferencia p-0 px-2 fa fa-sm fa-arrow-right-arrow-left"
-                               Title="@txtTitleTransferencia"></i>
-                        }
-                    </td>
+                            <div class="mc-mov__body">
+                                <a asp-action="Alterar" asp-controller="MovimentoBancario" asp-route-id="@item.Id" class="mc-mov__title">
+                                    @Html.DisplayFor(modelItem => item.Descricao)
+                                </a>
 
-                    <td class="align-top p-0">
-                        <a asp-action="Alterar" asp-controller="MovimentoBancario" asp-route-id="@item.Id" class="text-@ViewBag.ThemeInverse d-block p-0 pt-3">
-                            <span class="modernWay1">
-                                @Html.DisplayFor(modelItem => item.Descricao)
-                            </span>
-                            <small class="text-secondary d-block p-0 mw210px text-truncate"
-                                   title="@Html.DisplayFor(modelItem => item.Pessoa.Nome) | @Html.DisplayFor(modelItem => item.CentroClassificacao.Nome)">
-                                <span class="d-inline-block">
-                                    @Html.DisplayFor(modelItem => item.Pessoa.Nome) |
+                                <div class="mc-mov__meta text-truncate"
+                                     title="@Html.DisplayFor(modelItem => item.Pessoa.Nome) | @Html.DisplayFor(modelItem => item.CentroClassificacao.Nome)">
+                                    @Html.DisplayFor(modelItem => item.Pessoa.Nome) | @Html.DisplayFor(modelItem => item.CentroClassificacao.Nome)
+                                </div>
+
+                                @if (conciliado || transferido)
+                                {
+                                    <div class="mc-mov__flags">
+                                        @if (conciliado)
+                                        {
+                                            <span class="mc-mov__flag text-success">
+                                                <i class="fa fa-sm fa-link"></i> Conciliado
+                                            </span>
+                                        }
+
+                                        @if (transferido)
+                                        {
+                                            <span class="mc-mov__flag @corTextoTransferencia" title="@txtTitleTransferencia">
+                                                <i class="fa fa-sm fa-arrow-right-arrow-left"></i> Transferência
+                                            </span>
+                                        }
+                                    </div>
+                                }
+                            </div>
+
+                            <div class="mc-mov__side">
+                                <time class="mc-mov__date" datetime="@item.DataMovimento.ToString("s")">
+                                    @item.DataMovimento.ToString("HH:mm")
+                                </time>
+                                <span class="mc-mov__value @corFont">
+                                    @Html.DisplayFor(modelItem => item.ValorReal)
                                 </span>
-                                <span class="d-inline-block">
-                                    @Html.DisplayFor(modelItem => item.CentroClassificacao.Nome)
-                                </span>
-                            </small>
-                        </a>
-                    </td>
+                            </div>
 
-                    <td data-title="Valor" class="text-end align-top p-0 pt-2">
-                        <small class="text-secondary">
-                            @Convert.ToDateTime(item.DataMovimento).ToString("dd MMM yy HH:mm")
-                        </small>
-                        <span class="@corFont d-block text-nowrap fw-bold">
-                            @Html.DisplayFor(modelItem => item.ValorReal)
-                        </span>
-                    </td>
-
-                    <td class="p-0" width="10">
-                        <div class="dropdown">
-                            <button class="btn btn-link" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fa-solid fa-ellipsis-vertical fa-lg"></i>
-                            </button>
-                            <ul class="dropdown-menu">
-                                <li>
-                                    <a class="dropdown-item" title="Remover" asp-action="Deletar" asp-route-id="@item.Id">
-                                        <i class="fa-solid fa-lg fa-trash-can"></i> Deletar
-                                    </a>
-
-                                    @if (item.ConciliacaoBancariaMovimentoId == null)
-                                    {
-                                        <a class="dropdown-item" title="Conciliar" asp-action="ConciliarMovimento" asp-route-id="@item.Id">
-                                            <i class="fa-solid fa-lg fa-link"></i> Conciliar
+                            <div class="mc-mov__menu dropdown">
+                                <button class="btn btn-link p-1" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Ações do movimento">
+                                    <i class="fa-solid fa-ellipsis-vertical fa-lg"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        <a class="dropdown-item" title="Remover" asp-action="Deletar" asp-route-id="@item.Id">
+                                            <i class="fa-solid fa-lg fa-trash-can"></i> Deletar
                                         </a>
-                                    }
 
-                                    <a class="dropdown-item" title="Clonar" asp-action="Clonar" asp-route-id="@item.Id">
-                                        <i class="fa-solid fa-lg fa-clone"></i> Clonar
-                                    </a>
+                                        @if (item.ConciliacaoBancariaMovimentoId == null)
+                                        {
+                                            <a class="dropdown-item" title="Conciliar" asp-action="ConciliarMovimento" asp-route-id="@item.Id">
+                                                <i class="fa-solid fa-lg fa-link"></i> Conciliar
+                                            </a>
+                                        }
 
-                                    <a class="dropdown-item" title="Detalhes" asp-action="Detalhes" asp-route-id="@item.Id">
-                                        <i class="fa-solid fa-lg fa-info-circle"></i> Detalhes
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                    </td>
-                </tr>
-            }
-        </tbody>
-        
-        <tfoot class="table-secondary">
-            @{
-                var corFontRodape = total > 0
-                    ? "text-primary"
-                    : total < 0
-                        ? "text-danger"
-                        : "text-secondary";
-            }
+                                        <a class="dropdown-item" title="Clonar" asp-action="Clonar" asp-route-id="@item.Id">
+                                            <i class="fa-solid fa-lg fa-clone"></i> Clonar
+                                        </a>
 
-            <tr>
-                <td class="p-1 text-center" colspan="6">
-                    <div class="d-flex p-0">
-                        <div class="col">
-                            Entradas
-                            <small class="d-block text-nowrap @(totalEntradas > 0 ? "text-primary" : "text-secondary")">
-                                @totalEntradas.ToString("c")
-                            </small>
-                        </div>
-                        <div class="col">
-                            Saídas
-                            <small class="d-block text-nowrap @(totalSaidas > 0 ? "text-danger" : "text-secondary")">
-                                @totalSaidas.ToString("c")
-                            </small>
-                        </div>
-                        <div class="col">
-                            Total
-                            <small class="d-block text-nowrap fw-bold @corFontRodape">
-                                @total.ToString("c")
-                            </small>
-                        </div>
-                    </div>
-                </td>
-            </tr>
-        </tfoot>
+                                        <a class="dropdown-item" title="Detalhes" asp-action="Detalhes" asp-route-id="@item.Id">
+                                            <i class="fa-solid fa-lg fa-info-circle"></i> Detalhes
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </article>
+                    }
+                </div>
+            </section>
+        }
+    </div>
 
-    </table>
+    @{
+        var corFontRodape = total > 0
+            ? "text-primary"
+            : total < 0
+                ? "text-danger"
+                : "text-secondary";
+    }
+
+    <div class="mc-mov-totais">
+        <div class="mc-mov-totais__item">
+            <span>Entradas</span>
+            <strong class="@(totalEntradas > 0 ? "text-primary" : "text-secondary")">
+                @totalEntradas.ToString("c")
+            </strong>
+        </div>
+        <div class="mc-mov-totais__item">
+            <span>Saídas</span>
+            <strong class="@(totalSaidas > 0 ? "text-danger" : "text-secondary")">
+                @totalSaidas.ToString("c")
+            </strong>
+        </div>
+        <div class="mc-mov-totais__item">
+            <span>Total</span>
+            <strong class="@corFontRodape">
+                @total.ToString("c")
+            </strong>
+        </div>
+    </div>
 </div>

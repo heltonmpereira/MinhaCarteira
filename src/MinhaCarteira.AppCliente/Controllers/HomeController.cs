@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -7,12 +7,13 @@ using Microsoft.AspNetCore.Mvc;
 using MinhaCarteira.AppCliente.Controllers.Base;
 using MinhaCarteira.AppCliente.Refit;
 using MinhaCarteira.AppCliente.ViewModel;
+using MinhaCarteira.AppCliente.ViewModel.Relatorio.EvolucaoSaldo;
 using Refit;
 
 namespace MinhaCarteira.AppCliente.Controllers;
 
-[AllowAnonymous]
-public class HomeController(IHomeRefit servico, IContaBancariaRefit contaBancariaServico)
+[Microsoft.AspNetCore.Authorization.Authorize]
+public class HomeController(IHomeRefit servico, IContaBancariaRefit contaBancariaServico, IRelatorioRefit relatorioServico)
     : PadraoController
 {
     public IActionResult Index()
@@ -81,6 +82,37 @@ public class HomeController(IHomeRefit servico, IContaBancariaRefit contaBancari
         }
     }
 
+    public async Task<PartialViewResult> PartialGraficos(string id)
+    {
+        if (string.IsNullOrEmpty(id))
+            id = DateTime.Now.ToString("yyyyMM");
+
+        DashboardResumoViewModel resumo = null;
+        EvolucaoSaldoViewModel evolucao = null;
+
+        try
+        {
+            var resumoRequest = await servico.ObterDashboardResumo(id);
+            resumo = resumoRequest?.Dados?.FirstOrDefault();
+
+            if (int.TryParse(id.Substring(0, 4), out var ano) && int.TryParse(id.Substring(4, 2), out var mes))
+            {
+                var evolucaoRequest = await relatorioServico.EvolucaoSaldo(ano, mes);
+                evolucao = evolucaoRequest?.Dados;
+            }
+        }
+        catch (ApiException)
+        {
+            // Falha silenciosa: os gráficos são complementares e apenas não serão exibidos.
+        }
+        catch (Exception)
+        {
+            // Falha silenciosa: os gráficos são complementares e apenas não serão exibidos.
+        }
+
+        return PartialView("_PartialGraficos", new Tuple<DashboardResumoViewModel, EvolucaoSaldoViewModel>(resumo, evolucao));
+    }
+
     public async Task<PartialViewResult> PartialContasBancarias()
     {
         try
@@ -92,9 +124,9 @@ public class HomeController(IHomeRefit servico, IContaBancariaRefit contaBancari
         catch (ApiException apiEx)
         {
 #if DEBUG
-            var retorno = new Tuple<string, IList<DashboardMonitorViewModel>, string>(null, null, apiEx.Content);
+            var retorno = new Tuple<IList<ContaBancariaViewModel>, string>(null, apiEx.Content);
 #else
-            var retorno = new Tuple<string, IList<DashboardMonitorViewModel>, string>(null, null, apiEx.Message);
+            var retorno = new Tuple<IList<ContaBancariaViewModel>, string>(null, apiEx.Message);
 #endif
             return PartialView("_PartialContasBancarias", retorno);
         }

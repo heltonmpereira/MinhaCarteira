@@ -1,4 +1,4 @@
-﻿@model MinhaCarteira.AppCliente.ViewModel.MovimentoBancarioViewModel
+@model MinhaCarteira.AppCliente.ViewModel.MovimentoBancarioViewModel
 
 @{
     var arqCount = Model.MovimentoBancarioArquivos?.Count ?? 0;
@@ -10,6 +10,7 @@
             <script src="~/js/autoComplete/configurarAutoComplete.js" asp-append-version="true"></script>
             <script src="~/js/autoComplete/cadastroAutoComplete.js" asp-append-version="true"></script>
             <script src="~/js/views/selecionarArquivos.js" asp-append-version="true" nws-csp-add-nonce="true"></script>
+            <script src="~/js/views/rascunhoFormulario.js" asp-append-version="true" nws-csp-add-nonce="true"></script>
             <script asp-append-version="true" nws-csp-add-nonce="true">
                 document.addEventListener('DOMContentLoaded', function () {
                     inicializarContador(@arqCount);
@@ -19,7 +20,7 @@
     }
 }
 
-<form asp-action="Incluir" method="post" enctype="multipart/form-data" class="col-11 px-sm-3 px-md-0 pt-4 mx-auto">
+<form asp-action="Incluir" method="post" enctype="multipart/form-data" data-rascunho class="col-11 px-sm-3 px-md-0 pt-4 mx-auto">
     <h1>Cadastrar</h1>
     <hr />
 

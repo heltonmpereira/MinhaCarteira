@@ -1,9 +1,82 @@
-﻿let ehErro = $(".alert").hasClass("alert-danger");
+let ehErro = $(".alert").hasClass("alert-danger");
 let tempo = ehErro ? 27000 : 1500;
 
 function isEmpty(val) {
     return val === undefined || val == null || val.length <= 0 || val === NaN || val === "";
 }
+
+/* Toast: feedback efêmero, acessível e CSP-safe (sem estilos/eventos inline) */
+var MC_TOAST_ICONES = {
+    success: 'fa-circle-check',
+    error: 'fa-circle-exclamation',
+    warning: 'fa-triangle-exclamation',
+    info: 'fa-circle-info'
+};
+
+function mcToast(mensagem, opcoes) {
+    opcoes = opcoes || {};
+    var tipo = opcoes.tipo || 'info';
+    var duracao = typeof opcoes.duracao === 'number' ? opcoes.duracao : 4000;
+
+    var stack = document.querySelector('.mc-toast-stack');
+    if (!stack) {
+        stack = document.createElement('div');
+        stack.className = 'mc-toast-stack';
+        stack.setAttribute('aria-live', 'polite');
+        stack.setAttribute('aria-atomic', 'false');
+        document.body.appendChild(stack);
+    }
+
+    var toast = document.createElement('div');
+    toast.className = 'mc-toast mc-toast--' + tipo;
+
+    var icone = document.createElement('i');
+    icone.className = 'fa ' + (MC_TOAST_ICONES[tipo] || MC_TOAST_ICONES.info) + ' mc-toast__icon';
+    icone.setAttribute('aria-hidden', 'true');
+
+    var corpo = document.createElement('div');
+    corpo.className = 'mc-toast__body';
+
+    if (opcoes.titulo) {
+        var titulo = document.createElement('span');
+        titulo.className = 'mc-toast__title';
+        titulo.textContent = opcoes.titulo;
+        corpo.appendChild(titulo);
+    }
+
+    var texto = document.createElement('span');
+    texto.textContent = mensagem;
+    corpo.appendChild(texto);
+
+    var fechar = document.createElement('button');
+    fechar.type = 'button';
+    fechar.className = 'mc-toast__close';
+    fechar.setAttribute('aria-label', 'Fechar');
+    fechar.innerHTML = '<i class="fa fa-xmark" aria-hidden="true"></i>';
+
+    function remover() {
+        if (!toast.parentNode) return;
+        toast.classList.add('mc-toast--leaving');
+        setTimeout(function () {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+        }, 200);
+    }
+
+    fechar.addEventListener('click', remover);
+
+    toast.appendChild(icone);
+    toast.appendChild(corpo);
+    toast.appendChild(fechar);
+    stack.appendChild(toast);
+
+    if (duracao > 0) {
+        setTimeout(remover, duracao);
+    }
+
+    return toast;
+}
+
+window.mcToast = mcToast;
 
 $("#btnImprimir").on("click", function () {
     $('#divTabelaPrincipal').printThis({
@@ -151,8 +224,11 @@ function fallbackCopyTextToClipboard(text) {
         var successful = document.execCommand('copy');
         var msg = successful ? 'successful' : 'unsuccessful';
         console.log('Fallback: Copying text command was ' + msg);
+        mcToast(successful ? 'Detalhes copiados para a área de transferência.' : 'Não foi possível copiar os detalhes.',
+            { tipo: successful ? 'success' : 'error' });
     } catch (err) {
         console.error('Fallback: Oops, unable to copy', err);
+        mcToast('Não foi possível copiar os detalhes.', { tipo: 'error' });
     }
 
     document.body.removeChild(textArea);
@@ -164,8 +240,10 @@ function copyTextToClipboard(text) {
     }
     navigator.clipboard.writeText(text).then(function () {
         console.log('Async: Copying to clipboard was successful!');
+        mcToast('Detalhes copiados para a área de transferência.', { tipo: 'success' });
     }, function (err) {
         console.error('Async: Could not copy text: ', err);
+        mcToast('Não foi possível copiar os detalhes.', { tipo: 'error' });
     });
 }
 

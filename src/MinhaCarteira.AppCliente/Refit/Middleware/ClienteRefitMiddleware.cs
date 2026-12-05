@@ -81,6 +81,18 @@ public static class ClienteRefitMiddleware
                 new Uri($"{baseUrlApi}/Agendamento"));
 
         services
+            .AddRefitGeneratedClient<ISonhoRefit>()
+            .AddHttpMessageHandler<AuthorizationMessageHandler>()
+            .ConfigureHttpClient(c => c.BaseAddress =
+                new Uri($"{baseUrlApi}/Sonho"));
+
+        services
+            .AddRefitGeneratedClient<IAporteSonhoRefit>()
+            .AddHttpMessageHandler<AuthorizationMessageHandler>()
+            .ConfigureHttpClient(c => c.BaseAddress =
+                new Uri($"{baseUrlApi}/AporteSonho"));
+
+        services
             .AddRefitGeneratedClient<IRegraImportacaoRefit>()
             .AddHttpMessageHandler<AuthorizationMessageHandler>()
             .ConfigureHttpClient(c => c.BaseAddress =

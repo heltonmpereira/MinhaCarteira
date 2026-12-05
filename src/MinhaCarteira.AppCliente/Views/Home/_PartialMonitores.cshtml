@@ -1,4 +1,4 @@
-﻿@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using Microsoft.AspNetCore.Mvc.TagHelpers
 @using MinhaCarteira.AppCliente.Models
 @using MinhaCarteira.AppCliente.ViewModel
 @model Tuple<string, IList<DashboardMonitorViewModel>, string>
@@ -10,66 +10,39 @@
     </div>
 }
 
-@if (Model is { Item2: not null } && Model.Item2.Any())
+else if (Model is { Item2: not null } && Model.Item2.Any())
 {
-    var dataInicial = DateTime.ParseExact(Model.Item1 + "01", "yyyyMMdd", null);
     var isMobile = ((BrowserViewModel)ViewBag.BrowserInfo).IsMobile;
-    var data = dataInicial.AddMonths(isMobile ? -2 : -6);
-    var totalItens = isMobile ? 5 : 13;
 
-    <div class="text-center p-2 my-3 bg-transparent bg-gradient shadow-sm">
-        <h5 class="display-6 text-center">Monitores</h5>
+    <div class="col-12 text-center my-3">
+        <h2 class="mc-section-title">Orçamento por categoria</h2>
+        <p class="mb-0">
+            <a class="text-decoration-none" asp-controller="DashboardMonitor" asp-action="Index">Gerenciar monitores</a>
+        </p>
     </div>
 
-    <div class="row">
-        <ul id="paginationMes" class="pagination pagination-month justify-content-center">
-            <li class="page-item d-none">
-                <a class="page-link" href="#">«</a>
-            </li>
+    @await Html.PartialAsync("_PartialMeses", new Tuple<string, bool, bool>(Model.Item1, isMobile, false))
 
-            @for (var i = 0; i < totalItens; i++)
-            {
-                <li class="page-item">
-                    <a class="page-link @(data.AddMonths(i).ToString("yyyyMM") == Model.Item1 ? "bg-white" : "")"
-                       data-month="@data.AddMonths(i).ToString("yyyyMM")" href="#">
-                        <p class="page-month">@data.AddMonths(i).ToString("MMM")</p>
-                        <p class="page-year">@data.AddMonths(i).Year</p>
-                    </a>
-                </li>
-            }
-
-            <li class="page-item d-none">
-                <a class="page-link" href="#">»</a>
-            </li>
-        </ul>
-
-        <div id="loadingMonitor" class="d-none text-center">
-            <div class="spinner-border text-primary" role="status"></div>
-            <span class="text-center d-inline">Carregando a lista de monitores, por favor aguarde...</span>
-        </div>
-    </div>
-
-    <div class="row col-sm-11 mx-auto p-0 justify-content-center">
+    <div class="row col-sm-11 mx-auto p-0 g-3 justify-content-center">
         @foreach (var item in Model.Item2)
         {
-            var valorParcelas = item.Agendamento?.Parcelas?.Sum(s => s.Valor);
-            var primeiraParcela = item.Agendamento.Parcelas.FirstOrDefault(f => f.Data.ToString("yyyyMM") == Model.Item1);
-            var totalMovimentos = item.Movimentos?.Sum(s => s.ValorReal);
-            var valorAbs = Math.Abs(totalMovimentos ?? 0);
-            var pct = Math.Floor((valorAbs / Math.Max(valorParcelas ?? 0, 1)) * 100);
-            var corProgressBar = pct >= 70
-                ? pct >= 110
-                    ? item.Agendamento.Tipo == TipoMovimento.Debito
-                        ? "bg-danger"
-                        : "bg-primary"
-                    : "bg-yellow"
-                : string.Empty;
-            pct = Math.Min(100, pct);
+            var valorParcelas = item.Agendamento?.Parcelas?.Sum(s => s.Valor) ?? 0;
+            var valorRealizado = item.Movimentos?.Sum(s => s.ValorReal) ?? 0;
+            var valorAbs = Math.Abs(valorRealizado);
 
-            <div class="col-md-3 col-sm-6">
-                <a href="#" data-bs-toggle="modal" data-bs-target="#modalDashboard@(item.Id)">
-                    <div class="info-box @item.CorFundo">
-                        <div class="info-box-icon">
+            var pct = valorParcelas > 0
+                ? (int)Math.Floor(valorAbs / valorParcelas * 100)
+                : valorAbs > 0 ? 100 : 0;
+            var pctBarra = Math.Min(100, pct);
+
+            var estado = pct > 100
+                ? item.Agendamento?.Tipo == TipoMovimento.Debito ? "over" : "ok"
+                : pct >= 70 ? "warning" : "ok";
+
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                <a class="mc-budget" href="#" data-bs-toggle="modal" data-bs-target="#modalDashboard@(item.Id)">
+                    <div class="mc-budget__head">
+                        <span class="mc-budget__icon @item.CorFundo">
                             @if (string.IsNullOrEmpty(item.Agendamento?.Categoria?.Icone?.Conteudo))
                             {
                                 <i class="far fa-bookmark"></i>
@@ -77,38 +50,26 @@
                             else
                             {
                                 <img src="data:@item.Agendamento.Categoria.Icone.MimeType;base64,@item.Agendamento.Categoria.Icone.Conteudo"
-                                     alt="Icone para a categoria "
-                                     height="48" width="48"
+                                     alt="Ícone da categoria"
                                      asp-append-version="true" />
                             }
-                        </div>
-                        <div class="info-box-content">
-                            <span class="info-box-text" title="@item.Titulo">
-                                @item.Titulo
-                            </span>
+                        </span>
 
-                            <small class="info-box-number">
-                                <span class="float-start" title="Realizado">
-                                    @if (valorAbs > 0)
-                                    {
-                                        @valorAbs.ToString("#.00")
-                                    }
-                                </span>
-                                <span class="float-end" title="Planejado">
-                                    @if (valorParcelas != null && valorParcelas > 0)
-                                    {
-                                        @valorParcelas?.ToString("#.00")
-                                    }
-                                </span>
-                            </small>
-                            <div class="progress h5px" title="@pct% realizado">
-                                <div class="progress-bar @corProgressBar w@(pct)pct"></div>
-                            </div>
-                        </div>
+                        <span class="mc-budget__title" title="@item.Titulo">@item.Titulo</span>
+
+                        <span class="mc-budget__state mc-budget__state--@estado" title="@pct% realizado">@pct%</span>
+                    </div>
+
+                    <div class="mc-budget__progress" title="@pct% realizado">
+                        <span class="mc-budget__bar mc-budget__bar--@estado w@(pctBarra)pct"></span>
+                    </div>
+
+                    <div class="mc-budget__meta">
+                        <span title="Planejado">@valorParcelas.ToString("c")</span>
+                        <span title="Realizado">@valorAbs.ToString("c")</span>
                     </div>
                 </a>
             </div>
-
 
             <!-- Modal -->
             <div class="modal" id="modalDashboard@(item.Id)" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
@@ -181,11 +142,24 @@
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
-                            @* <button type="button" class="btn btn-primary">Save changes</button> *@
                         </div>
                     </div>
                 </div>
             </div>
         }
+    </div>
+}
+else
+{
+    <div class="col-12">
+        <h2 class="mc-section-title text-center">Orçamento por categoria</h2>
+        <div class="mc-empty">
+            <span class="mc-empty__icon"><i class="fas fa-bullseye"></i></span>
+            <span class="mc-empty__title">Nenhum orçamento monitorado</span>
+            <span class="mc-empty__text">Crie um monitor para acompanhar seus gastos por categoria ao longo do mês.</span>
+            <a class="btn btn-outline-primary btn-sm" asp-controller="DashboardMonitor" asp-action="Index">
+                <i class="fas fa-sliders"></i>Gerenciar monitores
+            </a>
+        </div>
     </div>
 }

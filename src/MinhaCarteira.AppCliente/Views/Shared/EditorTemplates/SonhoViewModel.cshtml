@@ -1,0 +1,51 @@
+@using MinhaCarteira.AppCliente.Models
+@model MinhaCarteira.AppCliente.ViewModel.SonhoViewModel
+
+<div asp-validation-summary="ModelOnly" class="@ViewBag.ColorTextError"></div>
+<input disabled type="hidden" class="form-control" asp-for="Id" />
+<input disabled type="hidden" class="form-control" asp-for="ProprietarioId" />
+<input type="hidden" asp-for="ValorAportado" />
+
+<section class="mc-form-section">
+    <h2 class="mc-form-section__title">
+        <i class="fa fa-bullseye"></i>
+        Meta
+    </h2>
+
+    <div class="row">
+        <div class="mb-3 col-sm-8">
+            <label asp-for="Nome" class="control-label"></label>
+            <input asp-for="Nome" class="form-control" autofocus />
+            <span asp-validation-for="Nome" class="@ViewBag.ColorTextError"></span>
+        </div>
+
+        <div class="mb-3 col-sm-4">
+            <label asp-for="Prazo" class="control-label"></label>
+            <input asp-for="Prazo" class="form-control" />
+            <span asp-validation-for="Prazo" class="@ViewBag.ColorTextError"></span>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="mb-3 col-sm-4">
+            <label asp-for="ValorAlvo" class="control-label"></label>
+            <div class="input-group">
+                <span class="input-group-text">R$</span>
+                <input asp-for="ValorAlvo" class="form-control" />
+            </div>
+            <span asp-validation-for="ValorAlvo" class="@ViewBag.ColorTextError"></span>
+        </div>
+
+        <div class="mb-3 col-sm-8">
+            <label asp-for="Descricao" class="control-label"></label>
+            <input asp-for="Descricao" class="form-control" />
+            <span asp-validation-for="Descricao" class="@ViewBag.ColorTextError"></span>
+        </div>
+    </div>
+</section>
+
+<div class="mc-form-actions">
+    <input asp-accessando-como type="submit" value="Salvar" class="btn @(ViewBag.ClasseBotao)primary" />
+
+    <a class="btn @(ViewBag.ClasseBotao)secondary" asp-action="Index">Cancelar</a>
+</div>

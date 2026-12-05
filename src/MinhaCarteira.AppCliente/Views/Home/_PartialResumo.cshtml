@@ -1,93 +1,163 @@
-﻿@using MinhaCarteira.AppCliente.ViewModel
+@using MinhaCarteira.AppCliente.ViewModel
 @model Tuple<DashboardResumoViewModel, string>
 
 @if (Model.Item1 != null && (Model.Item1.ValorSaldoAtual > 0 || Model.Item1.ReceitasPrevistas > 0 || Model.Item1.DespesasPrevistas > 0))
 {
-    <div class="text-center p-2 my-3 bg-transparent bg-gradient shadow-sm">
-        <h5 class="display-6 text-center">Resumo</h5>
+    var d = Model.Item1;
+
+    Func<decimal, decimal, int> pct = (parte, total) =>
+        total <= 0 ? 0 : Math.Clamp((int)Math.Round(parte / total * 100), 0, 100);
+
+    var mes = DateTime.ParseExact(Model.Item2 + "01", "yyyyMMdd", null).ToString("MMMyy");
+    var pctReceitas = pct(d.ReceitasRealizadas, d.ReceitasPrevistas);
+    var pctDespesas = pct(d.DespesasRealizadas, d.DespesasPrevistas);
+
+    var resultadoMes = d.ReceitasRealizadas - d.DespesasRealizadas;
+    var projecaoMes = d.ReceitasPrevistas - d.DespesasPrevistas;
+
+    var classeResultado = resultadoMes >= 0 ? "mc-kpi__value--income" : "mc-kpi__value--expense";
+    var classeProjecao = projecaoMes >= 0 ? "mc-kpi__value--income" : "mc-kpi__value--expense";
+
+    <div class="col-12 m-3">
+        <h2 class="mc-section-title text-center">Resumo</h2>
+
+        <div class="row g-3 m-4">
+
+            <div class="col-12 col-sm-6">
+                <div class="mc-kpi">
+                    <div class="mc-kpi__head">
+                        <span class="mc-kpi__label">Entradas em @mes</span>
+                        <span class="mc-kpi__icon mc-kpi__icon--income">
+                            <i class="fas fa-arrow-down"></i>
+                        </span>
+                    </div>
+
+                    <div class="mc-kpi__value mc-kpi__value--income mc-num">@d.ReceitasPrevistas.ToString("c")</div>
+
+                    <div class="mc-kpi__progress">
+                        @if (pctReceitas > 0)
+                        {
+                            <span class="mc-kpi__bar mc-kpi__bar--income w@(pctReceitas)pct"></span>
+                        }
+                    </div>
+
+                    <div class="mc-kpi__sub">
+                        <span class="mc-kpi__trend mc-kpi__trend--up">
+                            <i class="fas fa-arrow-trend-up"></i>@pctReceitas% realizado
+                        </span>
+                        <span class="mc-num">@d.ReceitasRealizadas.ToString("c")</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6">
+                <div class="mc-kpi">
+                    <div class="mc-kpi__head">
+                        <span class="mc-kpi__label">Saídas em @mes</span>
+                        <span class="mc-kpi__icon mc-kpi__icon--expense">
+                            <i class="fas fa-arrow-up"></i>
+                        </span>
+                    </div>
+
+                    <div class="mc-kpi__value mc-kpi__value--expense mc-num">@d.DespesasPrevistas.ToString("c")</div>
+
+                    <div class="mc-kpi__progress">
+                        @if (pctDespesas > 0)
+                        {
+                            <span class="mc-kpi__bar mc-kpi__bar--expense w@(pctDespesas)pct"></span>
+                        }
+                    </div>
+
+                    <div class="mc-kpi__sub">
+                        <span class="mc-kpi__trend mc-kpi__trend--down">
+                            <i class="fas fa-arrow-trend-down"></i>@pctDespesas% realizado
+                        </span>
+                        <span class="mc-num">@d.DespesasRealizadas.ToString("c")</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-4">
+                <div class="mc-kpi">
+                    <div class="mc-kpi__head">
+                        <span class="mc-kpi__label">Patrimônio (saldo das contas)</span>
+                        <span class="mc-kpi__icon mc-kpi__icon--primary">
+                            <i class="fas fa-wallet"></i>
+                        </span>
+                    </div>
+
+                    <div class="mc-kpi__value mc-num">@d.ValorSaldoAtual.ToString("c")</div>
+
+                    <div class="mc-kpi__progress">
+                        <span class="mc-kpi__bar w100pct"></span>
+                    </div>
+
+                    <div class="mc-kpi__sub">
+                        <a asp-action="Index" asp-controller="ContaBancaria" class="text-decoration-none">Ver contas</a>
+                        <span class="mc-num">@d.QuantidadeMovimentoBancarios mov.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-4">
+                <div class="mc-kpi">
+                    <div class="mc-kpi__head">
+                        <span class="mc-kpi__label">Saldo do mês (realizado)</span>
+                        <span class="mc-kpi__icon mc-kpi__icon--primary">
+                            <i class="fas fa-scale-balanced"></i>
+                        </span>
+                    </div>
+
+                    <div class="mc-kpi__value @classeResultado mc-num">@resultadoMes.ToString("c")</div>
+
+                    <div class="mc-kpi__progress"></div>
+
+                    <div class="mc-kpi__sub">
+                        <span class="mc-kpi__trend @(resultadoMes >= 0 ? "mc-kpi__trend--up" : "mc-kpi__trend--down")">
+                            <i class="fas @(resultadoMes >= 0 ? "fa-arrow-trend-up" : "fa-arrow-trend-down")"></i>
+                            @(resultadoMes >= 0 ? "Positivo" : "Negativo")
+                        </span>
+                        <span>Entradas − Saídas</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-4">
+                <div class="mc-kpi">
+                    <div class="mc-kpi__head">
+                        <span class="mc-kpi__label">Projeção do mês</span>
+                        <span class="mc-kpi__icon mc-kpi__icon--primary">
+                            <i class="fas fa-chart-line"></i>
+                        </span>
+                    </div>
+
+                    <div class="mc-kpi__value @classeProjecao mc-num">@projecaoMes.ToString("c")</div>
+
+                    <div class="mc-kpi__progress"></div>
+
+                    <div class="mc-kpi__sub">
+                        <span class="mc-kpi__trend @(projecaoMes >= 0 ? "mc-kpi__trend--up" : "mc-kpi__trend--down")">
+                            <i class="fas @(projecaoMes >= 0 ? "fa-arrow-trend-up" : "fa-arrow-trend-down")"></i>Previsto
+                        </span>
+                        <span class="mc-num">@d.QuantidadeAgendamentoParcelas agend.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <div class="row col-sm-11 p-0">
-        <div class="col-sm-4">
-            <div class="info-box bg-success">
-                <span class="info-box-icon">
-                    <i class="fas fa-lg fa-file-alt opacity-50"></i>
-                </span>
-
-                <div class="info-box-content">
-                    <span class="info-box-text">
-                        Saldo das contas bancárias
-                    </span>
-                    <span class="info-box-number">@Model.Item1.ValorSaldoAtual.ToString("c")</span>
-                    <div class="progress">
-                        <div class="progress-bar w100pct"></div>
-                    </div>
-                    <span class="progress-description">
-                        <a asp-action="Index" asp-controller="ContaBancaria" class="btn btn-link btn-success py-1 px-3">
-                            Saiba mais
-                        </a>
-                    </span>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-sm-4">
-            <div class="info-box bg-info">
-                <span class="info-box-icon">
-                    <i class="fas fa-lg fa-money-bill-1 opacity-50"></i>
-                </span>
-
-                <div class="info-box-content">
-                    <span class="info-box-text">
-                        Receitas em @DateTime.ParseExact(Model.Item2 + "01", "yyyyMMdd", null).ToString("MMMyy")
-                    </span>
-                    <span class="info-box-number">
-                        <span>Previstas</span>
-                        <span class="float-end">@Model.Item1.ReceitasPrevistas.ToString("c")</span>
-                    </span>
-                    <div class="progress">
-                        <div class="progress-bar w100pct"></div>
-                    </div>
-                    <span class="progress-description">
-                        <span class="info-box-number">
-                            <span>Realizadas</span>
-                            <span class="float-end">@Model.Item1.ReceitasRealizadas.ToString("c")</span>
-                        </span>
-                    </span>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-sm-4">
-            <div class="info-box bg-danger">
-                <span class="info-box-icon">
-                    <i class="fas fa-lg fa-money-bill-1 opacity-50"></i>
-                </span>
-
-                <div class="info-box-content">
-                    <span class="info-box-text">
-                        Despesas em @DateTime.ParseExact(Model.Item2 + "01", "yyyyMMdd", null).ToString("MMMyy")
-                    </span>
-                    <span class="info-box-number">
-                        <span>Previstas</span>
-                        <span class="float-end">@Model.Item1.DespesasPrevistas.ToString("c")</span>
-                    </span>
-                    <div class="progress">
-                        <div class="progress-bar w100pct"></div>
-                    </div>
-                    <span class="progress-description">
-                        <span class="info-box-number">
-                            <span>Realizadas</span>
-                            <span class="float-end">@Model.Item1.DespesasRealizadas.ToString("c")</span>
-                        </span>
-                    </span>
-                </div>
-            </div>
-        </div>
-
-        <div id="loadingMonitor" class="d-none text-center">
-            <div class="spinner-border text-primary" role="status"></div>
-            <span class="text-center d-inline">Carregando a lista de monitores, por favor aguarde...</span>
+}
+else
+{
+    <div class="col-12">
+        <h2 class="mc-section-title text-center">Resumo</h2>
+        <div class="mc-empty">
+            <span class="mc-empty__icon"><i class="fas fa-chart-pie"></i></span>
+            <span class="mc-empty__title">Sem resumo para este mês</span>
+            <span class="mc-empty__text">Ainda não há entradas ou saídas registradas neste mês. Inclua um movimento para começar a acompanhar seus números.</span>
+            <a class="btn btn-primary btn-sm" asp-controller="MovimentoBancario" asp-action="Incluir">
+                <i class="fas fa-plus"></i>Novo movimento
+            </a>
         </div>
     </div>
 }

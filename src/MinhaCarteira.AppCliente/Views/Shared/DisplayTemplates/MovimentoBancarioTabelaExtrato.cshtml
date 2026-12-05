@@ -1,4 +1,4 @@
-﻿@using MinhaCarteira.AppCliente.Models
+@using MinhaCarteira.AppCliente.Models
 @using MinhaCarteira.AppCliente.ViewModel;
 @model ListaMovimentoBancarioViewModel;
 
@@ -122,41 +122,49 @@
                     </td>
 
                     <td class="align-middle p-0" width="10">
-                        <div class="d-flex float-end">
-                            @if (item.MovimentoBancarioArquivos?.Any() == true)
-                            {
-                                <div class="dropdown">
-                                    <button class="btn btn-link" data-bs-toggle="dropdown" aria-expanded="false">
-                                        <i class="fa-solid fa-paperclip fa-lg"></i>
-                                    </button>
+                        <div class="d-flex justify-content-end">
+                            <div class="dropdown">
+                                <button class="btn btn-link p-1" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Ações do movimento">
+                                    <i class="fa-solid fa-ellipsis-vertical fa-lg"></i>
+                                </button>
 
-                                    <ul class="dropdown-menu">
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    @if (item.MovimentoBancarioArquivos?.Any() == true)
+                                    {
                                         @foreach (var anexo in item.MovimentoBancarioArquivos)
                                         {
                                             <li>
-                                                <a class="dropdown-item" target="_blank" href="@Url.Action("BaixarArquivo", "MovimentoBancario", new { arquivoId = anexo.ArquivoId })">
-                                                    <i class="fa-solid fa-lg fa-paperclip"></i>&nbsp;@anexo.Arquivo.Nome
+                                                <a class="dropdown-item" target="_blank" title="@anexo.Arquivo.Nome" href="@Url.Action("BaixarArquivo", "MovimentoBancario", new { arquivoId = anexo.ArquivoId })">
+                                                    <i class="fa-solid fa-lg fa-paperclip"></i> @anexo.Arquivo.Nome
                                                 </a>
                                             </li>
                                         }
-                                    </ul>
-                                </div>
-                            }
-    
-                            @if (item.ConciliacaoBancariaMovimentoId == null)
-                            {
-                                <a class="icon-link link-success" asp-action="ConciliarMovimento" asp-route-id="@item.Id" title="Conciliar">
-                                    <i class="fa-solid fa-lg fa-link"></i>&nbsp;
-                                </a>
-                            }
-                            
-                            <a class="icon-link link-danger" asp-action="Deletar" asp-route-id="@item.Id" title="Remover">
-                                <i class="fa-solid fa-lg fa-trash-can"></i>&nbsp;
-                            </a>
 
-                            <a class="icon-link link-primary" asp-action="Clonar" asp-route-id="@item.Id" title="Clonar">
-                                <i class="fa-solid fa-lg fa-clone"></i>&nbsp;
-                            </a>
+                                        <li><hr class="dropdown-divider"></li>
+                                    }
+
+                                    @if (item.ConciliacaoBancariaMovimentoId == null)
+                                    {
+                                        <li>
+                                            <a class="dropdown-item" asp-action="ConciliarMovimento" asp-route-id="@item.Id" title="Conciliar">
+                                                <i class="fa-solid fa-lg fa-link"></i> Conciliar
+                                            </a>
+                                        </li>
+                                    }
+
+                                    <li>
+                                        <a class="dropdown-item" asp-action="Deletar" asp-route-id="@item.Id" title="Remover">
+                                            <i class="fa-solid fa-lg fa-trash-can"></i> Deletar
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a class="dropdown-item" asp-action="Clonar" asp-route-id="@item.Id" title="Clonar">
+                                            <i class="fa-solid fa-lg fa-clone"></i> Clonar
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
                         </div>
                     </td>
                 </tr>

@@ -57,6 +57,12 @@ public static class ServidorMiddleware
 
         services.AddScoped<IAgendamentoParcelaRepositorio, AgendamentoParcelaRepositorio>();
 
+        services.AddScoped<ISonhoRepositorio, SonhoRepositorio>();
+        services.AddScoped<ISonhoServico, SonhoServico>();
+
+        services.AddScoped<IAporteSonhoRepositorio, AporteSonhoRepositorio>();
+        services.AddScoped<IAporteSonhoServico, AporteSonhoServico>();
+
         services.AddScoped<IRegraImportacaoRepositorio, RegraImportacaoRepositorio>();
         services.AddScoped<IRegraImportacaoServico, RegraImportacaoServico>();
 

@@ -1,4 +1,4 @@
-﻿@model MinhaCarteira.AppCliente.ViewModel.CategoriaViewModel
+@model MinhaCarteira.AppCliente.ViewModel.CategoriaViewModel
 
 @{
     ViewData["Title"] = "CategoriaViewModel";
@@ -60,6 +60,7 @@
             <label class="custom-file-label" asp-for="Icone.IconeForm">Procurar ícone...</label>
             <img id="preview" class="img-fluid border-0 @(Model.Icone?.Conteudo == null ? "d-none" : string.Empty)"
                  src="data:@Model.Icone?.MimeType;base64,@Model.Icone?.Conteudo"
+                 alt="Pré-visualização do ícone"
                  asp-append-version="true" height="78" width="78" />
         </div>
         <span asp-validation-for="Icone.IconeForm" class="@ViewBag.ColorTextError"></span>

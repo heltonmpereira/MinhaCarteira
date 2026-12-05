@@ -45,13 +45,13 @@
         <div class="row">
 
             <div class="input-group mb-3">
-                <select class="form-select bg-light mw200px"
+                <select class="form-select mw200px"
                         asp-items="Model.Criterio.Colunas"
                         id="edtCampo">
                     <option value="Campo" selected>Campo</option>
                 </select>
 
-                <select class="form-select bg-light mw130px"
+                <select class="form-select mw130px"
                         id="edtOperador">
                     @{
                         var operadores = Enum

@@ -1,0 +1,65 @@
+@using MinhaCarteira.AppCliente.ViewModel
+@model SonhoGamificacaoViewModel
+
+<div class="row g-3">
+    <div class="col-12 col-lg-4">
+        <div class="mc-streak @(Model.StreakMeses > 0 ? "mc-streak--on" : "")">
+            <span class="mc-streak__icon"><i class="fa fa-fire"></i></span>
+            <span class="mc-streak__body">
+                <span class="mc-streak__value">@Model.StreakMeses</span>
+                <span class="mc-streak__label">
+                    @(Model.StreakMeses == 1 ? "mês seguido poupando" : "meses seguidos poupando")
+                </span>
+            </span>
+        </div>
+    </div>
+    <div class="col-12 col-lg-8">
+        <div class="mc-achievements">
+            <h2 class="mc-achievements__title"><i class="fa fa-award"></i> Conquistas</h2>
+            <div class="mc-achievements__grid">
+                @foreach (var conquista in Model.Conquistas)
+                {
+                    var progresso = Math.Min(100, Math.Max(0, conquista.Progresso));
+                    <div class="mc-achievement @(conquista.Desbloqueada ? "" : "mc-achievement--locked")" title="@conquista.Descricao">
+                        <span class="mc-achievement__icon"><i class="fa @conquista.Icone"></i></span>
+                        <span class="mc-achievement__title">@conquista.Titulo</span>
+                        @if (conquista.Desbloqueada)
+                        {
+                            <span class="mc-achievement__badge" title="Conquistada"><i class="fa fa-check"></i></span>
+                        }
+                        else
+                        {
+                            <span class="mc-achievement__progress" title="@progresso%">
+                                @if (progresso > 0)
+                                {
+                                    <span class="mc-achievement__bar w@(progresso)pct"></span>
+                                }
+                            </span>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.Avisos.Any())
+{
+    <div class="mc-notices" role="status" aria-live="polite">
+        @foreach (var aviso in Model.Avisos)
+        {
+            var tipo = string.IsNullOrWhiteSpace(aviso.Tipo) ? "info" : aviso.Tipo;
+            <div class="mc-notice mc-notice--@tipo">
+                <span class="mc-notice__icon"><i class="fa @aviso.Icone"></i></span>
+                <span class="mc-notice__body">
+                    <strong class="mc-notice__title">@aviso.Titulo</strong>
+                    <span class="mc-notice__text">@aviso.Mensagem</span>
+                </span>
+                @if (aviso.SonhoId.HasValue)
+                {
+                    <a class="mc-notice__link" asp-action="Detalhes" asp-route-id="@aviso.SonhoId">Ver meta</a>
+                }
+            </div>
+        }
+    </div>
+}

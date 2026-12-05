@@ -1,4 +1,4 @@
-﻿@using Microsoft.AspNetCore.Razor.Language.Extensions
+@using Microsoft.AspNetCore.Razor.Language.Extensions
 @model MinhaCarteira.AppCliente.ViewModel.AgendamentoViewModel
 
 @{
@@ -10,11 +10,12 @@
             <script src="~/js/autoComplete/configurarAutoComplete.js" asp-append-version="true"></script>
             <script src="~/js/autoComplete/cadastroAutoComplete.js" asp-append-version="true"></script>
             <script src="~/js/views/agendamentoView.js" asp-append-version="true"></script>
+            <script src="~/js/views/rascunhoFormulario.js" asp-append-version="true" nws-csp-add-nonce="true"></script>
         }
     }
 }
 
-<form asp-action="Incluir" method="post" class="col-11 px-sm-3 px-md-0 pt-4 mx-auto">
+<form asp-action="Incluir" method="post" data-rascunho class="col-11 px-sm-3 px-md-0 pt-4 mx-auto">
     <h1>Cadastrar</h1>
     <hr />
 

@@ -1,4 +1,4 @@
-﻿@using Dhani.Utilitarios.Helper;
+@using Dhani.Utilitarios.Helper;
 @using Newtonsoft.Json;
 
 @{
@@ -50,10 +50,11 @@
 
     <div class="alert @classAlert alert-dismissible fade show position-fixed bottom-0 end-0 me-3 botaoFechar" role="alert">
         <input type="hidden" value="@erroDetalhado" id="txtDetalhesErro" />
-        <button class="float-right btn m-0 @classFont btn-copiar-detalhes">
-            <i class="fa fa-clipboard"></i>
+        <button type="button" class="float-right btn m-0 @classFont btn-copiar-detalhes"
+                aria-label="Copiar detalhes do erro">
+            <i class="fa fa-clipboard" aria-hidden="true"></i>
         </button>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
 
         <h5 class="alert-heading">
             <i class="fa @iconeFont fs-6"></i>

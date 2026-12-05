@@ -1,4 +1,4 @@
-﻿function sanitizeInputField(nomeCampo) {
+function sanitizeInputField(nomeCampo) {
     let valor = document.getElementById(nomeCampo).value;
     let sanitizedInput = DOMPurify.sanitize(valor);
     document.getElementById(nomeCampo).value = sanitizedInput;
@@ -46,7 +46,7 @@ $(".pagination a").click(function (event) {
     $("#formBusca").trigger("submit");
 });
 
-$("th a").click(function (event) {
+$("th a, .mc-sortbar a").click(function (event) {
     if (event.preventDefault) {
         event.preventDefault();
     } else {

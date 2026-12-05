@@ -1,0 +1,53 @@
+@model Tuple<string, bool, bool>
+
+@{
+    var mesAnoSelecionado = string.IsNullOrWhiteSpace(Model.Item1)
+        ? DateTime.Now.ToString("yyyyMM")
+        : Model.Item1;
+
+    var isMobile = Model.Item2;
+    var sticky = Model.Item3;
+    var mesAtual = DateTime.Now.ToString("yyyyMM");
+
+    var dataInicial = DateTime.ParseExact(mesAnoSelecionado + "01", "yyyyMMdd", null);
+    var data = dataInicial.AddMonths(isMobile ? -2 : -6);
+    var totalItens = isMobile ? 5 : 13;
+
+    var classeBarra = sticky ? "mc-monthbar mc-monthbar--sticky" : "mc-monthbar";
+}
+
+<nav class="@classeBarra" data-mc-monthbar aria-label="Selecionar mês">
+    <button type="button" class="mc-monthbar__nav" data-mc-month-nav="-1" aria-label="Mês anterior">
+        <i class="fa fa-chevron-left" aria-hidden="true"></i>
+    </button>
+
+    <ul class="mc-monthbar__track">
+        @for (var i = 0; i < totalItens; i++)
+        {
+            var mes = data.AddMonths(i);
+            var chave = mes.ToString("yyyyMM");
+            var ativo = chave == mesAnoSelecionado;
+            var hoje = chave == mesAtual;
+
+            <li>
+                <a class="mc-monthbar__pill @(ativo ? "mc-monthbar__pill--active" : "") @(hoje ? "mc-monthbar__pill--today" : "")"
+                   href="#"
+                   data-mc-month="@chave"
+                   aria-current="@(ativo ? "true" : null)"
+                   title="@mes.ToString("MMMM yyyy", System.Globalization.CultureInfo.CurrentCulture)">
+                    <span class="mc-monthbar__mes">@mes.ToString("MMM").TrimEnd('.')</span>
+                    <span class="mc-monthbar__ano">@mes.Year</span>
+                </a>
+            </li>
+        }
+    </ul>
+
+    <button type="button" class="mc-monthbar__nav" data-mc-month-nav="1" aria-label="Próximo mês">
+        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+    </button>
+
+    <button type="button" class="mc-monthbar__today" data-mc-month-today aria-label="Ir para o mês atual">
+        <i class="fa fa-calendar-day" aria-hidden="true"></i>
+        <span>Mês atual</span>
+    </button>
+</nav>

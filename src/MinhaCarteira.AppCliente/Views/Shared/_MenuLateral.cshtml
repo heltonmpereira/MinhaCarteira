@@ -1,6 +1,6 @@
 @using Microsoft.AspNetCore.Http
 
-<aside class="main-sidebar sidebar-dark-primary elevation-1">
+<aside class="main-sidebar sidebar-dark-primary elevation-1" aria-label="Menu principal">
     <a class="brand-link text-decoration-none ps-1 pt-3"
        asp-area="" asp-controller="Home" asp-action="Index" id="brandLink">
         <img class="brand-image" src="~/img/logoSistema.png" alt="Icone do sistema">
@@ -132,6 +132,12 @@
                 <li class="nav-item">
                     <a is-active-route class="nav-link" destacar-subaction="true" asp-area="" asp-controller="CategoriaPessoal" asp-action="Index">
                         <i class='nav-icon fa fa-layer-group'></i> <p>Categoria</p>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a is-active-route class="nav-link" destacar-subaction="true" asp-area="" asp-controller="Sonho" asp-action="Index">
+                        <i class='nav-icon fa fa-bullseye text-warning'></i> <p>Sonhos &amp; Planos</p>
                     </a>
                 </li>
 

@@ -1,4 +1,4 @@
-﻿@using Microsoft.Extensions.Configuration
+@using Microsoft.Extensions.Configuration
 @using MinhaCarteira.AppCliente.Models;
 
 @inject IConfiguration Configuration
@@ -32,58 +32,59 @@
     <link rel="stylesheet" asp-append-version="true" href="~/css/bundle.css">
     <link rel="stylesheet" asp-append-version="true" href="~/css/site.css">
     <link rel="stylesheet" asp-append-version="true" href="~/css/larguras.css">
+    <link rel="stylesheet" asp-append-version="true" href="~/css/design-tokens.css">
     <script asp-append-version="true" nws-csp-add-nonce="true" src="~/lib/jquery/jquery.js"></script>
     <script asp-append-version="true" nws-csp-add-nonce="true" src="~/js/bundle.js"></script>
 
     @if (!String.IsNullOrWhiteSpace(Context.Request.PathBase.Value))
     {
         <script type="text/javascript" nws-csp-add-nonce="true">
-            window.siteRoot = "@($"{@Context.Request.Scheme}://{Context.Request.Host.Value}{Context.Request.PathBase.Value}")";
+                window.siteRoot = "@($"{@Context.Request.Scheme}://{Context.Request.Host.Value}{Context.Request.PathBase.Value}")";
         </script>
     }
     else
     {
         <script type="text/javascript" nws-csp-add-nonce="true">
-            window.siteRoot = "@($"{@Context.Request.Scheme}://{Context.Request.Host.Value}")";
+                window.siteRoot = "@($"{@Context.Request.Scheme}://{Context.Request.Host.Value}")";
         </script>
     }
     <script nws-csp-add-nonce="true" src="~/js/theme.js" asp-append-version="true"></script>
     <style nws-csp-add-nonce="true">
-        #pushMenu {
-            width: 24px;
-        }
+            #pushMenu {
+                width: 24px;
+            }
 
-        #breadcrumb {
-            height: 40px;
-        }
+            #breadcrumb {
+                height: 40px;
+            }
 
-        #brandLink {
-            height: 57px;
-        }
+            #brandLink {
+                height: 57px;
+            }
 
-        #brandText {
-            font-family: 'Raleway', sans-serif;
-        }
+            #brandText {
+                font-family: 'Raleway', sans-serif;
+            }
 
-        #wipeArea {
-            width: 25px;
-            z-index: 0;
-        }
+            #wipeArea {
+                width: 25px;
+                z-index: 0;
+            }
 
-        #arrowLateral {
-            position: absolute;
-            top: 8px;
-            right: 8px;
-        }
+            #arrowLateral {
+                position: absolute;
+                top: 8px;
+                right: 8px;
+            }
 
-        #nomeUsuario {
-            max-width: 165px;
-            min-width: 165px;
-        }
+            #nomeUsuario {
+                max-width: 165px;
+                min-width: 165px;
+            }
 
-        #txtBuscaGlobal {
-            min-width: 220px;
-        }
+            #txtBuscaGlobal {
+                min-width: 220px;
+            }
     </style>
 
     @await RenderSectionAsync("Css", required: false)
@@ -91,14 +92,15 @@
 
 </head>
 <body class="sidebar-mini layout-fixed layout-navbar-fixed @mode @condicaoSideBar">
+    <a class="mc-skip-link" href="#conteudo">Pular para o conteúdo</a>
     <div class="wrapper">
-        <nav class="main-header navbar navbar-expand shadow-sm @navTheme">
+        <nav class="main-header navbar navbar-expand shadow-sm @navTheme" aria-label="Barra superior">
             <ul class="navbar-nav">
                 <li class="nav-item">
                     <!--data-enable-remember="true"-->
                     <a class="nav-link" data-widget="pushmenu"
-                       role="button" id="pushMenu">
-                        <i class="fas fa-bars"></i>
+                       role="button" id="pushMenu" aria-label="Alternar menu">
+                        <i class="fas fa-bars" aria-hidden="true"></i>
                     </a>
                 </li>
 
@@ -121,7 +123,7 @@
                 @await RenderSectionAsync("ItensCabecalho", required: false)
             </ul>
 
-            <ol class="breadcrumb align-center bg-transparent m-0 p-0 pl-3 text-truncate texto" id="breadcrumb">
+            <ol class="breadcrumb align-center bg-transparent m-0 p-0 pl-3 text-truncate texto d-none d-lg-flex" id="breadcrumb" aria-label="Trilha de navegação">
                 @if (ViewBag.Breadcrumbs != null)
                 {
                     var primeiro = ViewBag.Breadcrumbs[0] as Breadcrumb;
@@ -156,23 +158,33 @@
                 @if (User.Identity is { IsAuthenticated: true })
                 {
                     <li class="nav-item me-2">
-                        <form id="formBuscaGlobal" class="d-flex" role="search">
+                        <form id="formBuscaGlobal" class="d-none d-lg-flex" role="search">
                             <div class="input-group input-group-sm">
                                 <input type="search" id="txtBuscaGlobal" class="form-control"
                                        placeholder="Busca global..." autocomplete="off" />
-                                <button type="submit" class="btn btn-primary" id="btnBuscaGlobal" title="Buscar">
-                                    <i class="fa fa-magnifying-glass"></i>
+                                <button type="button" class="input-group-text mc-open-command d-none d-xl-inline-flex"
+                                        title="Busca rápida (Ctrl+K)" aria-label="Busca rápida">
+                                    <span class="mc-kbd">Ctrl K</span>
+                                </button>
+                                <button type="submit" class="btn btn-primary" id="btnBuscaGlobal" title="Buscar" aria-label="Buscar">
+                                    <i class="fa fa-magnifying-glass" aria-hidden="true"></i>
                                 </button>
                             </div>
                         </form>
+
+                        <button type="button" class="btn btn-link mc-open-command d-lg-none p-1"
+                                title="Buscar" aria-label="Buscar">
+                            <i class="fa fa-magnifying-glass"></i>
+                        </button>
                     </li>
                 }
 
                 <li class="nav-item">
-                    <div class="theme-container shadow-dark">
+                    <button type="button" class="theme-container shadow-dark border-0 bg-transparent p-0"
+                            aria-label="Alternar tema">
                         <img id="theme-icon" width="40" height="40"
-                             src="~/img/@(mode == "dark-mode" ? "dark" : "light").png" alt="Tema">
-                    </div>
+                             src="~/img/@(mode == "dark-mode" ? "dark" : "light").png" alt="">
+                    </button>
                 </li>
             </ul>
         </nav>
@@ -181,8 +193,8 @@
             await Html.RenderPartialAsync("_MenuLateral");
         }
 
-        <div id="wipearea" class="d-sm-none position-absolute h-100" id="wipeArea"></div>
-        <main class="content-wrapper p-0">
+        <div id="wipeArea" class="d-sm-none position-absolute h-100" aria-hidden="true"></div>
+        <main id="conteudo" tabindex="-1" class="content-wrapper p-0">
             @{
                 await Html.RenderPartialAsync("_PartialAlertas");
             }
@@ -192,13 +204,119 @@
             </section>
         </main>
 
-        <footer class="main-footer">
+        @*         <footer class="main-footer">
             <a class="link-primary text-decoration-none" href="https://dhaniprojetos.com">DhaniProjetos</a> © <strong>@DateTime.Now.Year</strong>
             <div class="float-right d-sm-inline-block">
                 <b>Versão</b> 1.2.0
             </div>
         </footer>
+ *@
     </div>
+
+    @{
+        var controllerAtual = ViewContext.RouteData.Values["Controller"]?.ToString();
+        string Ativo(params string[] controllers) =>
+            controllers.Any(c => string.Equals(c, controllerAtual, StringComparison.OrdinalIgnoreCase))
+                ? "active" : string.Empty;
+        var linkNovo = ViewData["LinkNovo"] as string
+            ?? Url.Action("Incluir", "MovimentoBancario", new { area = "" });
+    }
+
+    <div class="mc-drawer-backdrop"></div>
+
+    <nav class="mc-bottomnav d-lg-none" aria-label="Navegação rápida">
+        <a class="mc-bottomnav__item @Ativo("Home")" asp-area="" asp-controller="Home" asp-action="Index">
+            <i class="fa fa-home-alt"></i><span>Home</span>
+        </a>
+        <a class="mc-bottomnav__item @Ativo("MovimentoBancario")" asp-area="" asp-controller="MovimentoBancario" asp-action="Index">
+            <i class="fa fa-money-bill-transfer"></i><span>Movimento</span>
+        </a>
+        <a class="mc-bottomnav__item @Ativo("Agendamento")" asp-area="" asp-controller="Agendamento" asp-action="Index">
+            <i class="fa fa-calendar-day"></i><span>Agenda</span>
+        </a>
+        <a class="mc-bottomnav__item mc-bottomnav__item--fab" href="@linkNovo">
+            <i class="fa fa-plus"></i><span>Novo</span>
+        </a>
+        <button type="button" class="mc-bottomnav__item" data-widget="pushmenu" aria-label="Mais opções">
+            <i class="fa fa-bars"></i><span>Mais</span>
+        </button>
+    </nav>
+    @*
+    @if (User.Identity is { IsAuthenticated: true })
+    {
+        <div class="mc-quickadd dropdown d-none d-lg-block">
+            <button type="button" class="mc-quickadd__btn" data-bs-toggle="dropdown"
+                    aria-expanded="false" aria-label="Ações rápidas" title="Criar...">
+                <i class="fa fa-plus"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end mc-quickadd__menu">
+                <li><h6 class="dropdown-header">Criar</h6></li>
+                <li>
+                    <a class="dropdown-item" asp-area="" asp-controller="MovimentoBancario" asp-action="Incluir">
+                        <i class="fa fa-money-bill-transfer"></i>Movimento
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" asp-area="" asp-controller="Agendamento" asp-action="Incluir">
+                        <i class="fa fa-calendar-day"></i>Agendamento
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" asp-area="" asp-controller="ContaBancaria" asp-action="Incluir">
+                        <i class="fa fa-money-check-dollar"></i>Conta
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" asp-area="" asp-controller="CategoriaPessoal" asp-action="Incluir">
+                        <i class="fa fa-layer-group"></i>Categoria
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" asp-area="" asp-controller="Pessoa" asp-action="Incluir">
+                        <i class="fa fa-users"></i>Pessoa
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" asp-area="" asp-controller="DashboardMonitor" asp-action="Incluir">
+                        <i class="fa fa-dashboard"></i>Monitor
+                    </a>
+                </li>
+            </ul>
+        </div>
+    }
+    *@
+    @if (User.Identity is { IsAuthenticated: true })
+    {
+        <div class="modal fade" id="mcCommandPalette" tabindex="-1" aria-hidden="true" aria-label="Busca e comandos">
+            <div class="modal-dialog modal-dialog-centered mc-command__dialog">
+                <div class="modal-content mc-command">
+                    <form id="formCommandPalette" role="search">
+                        <div class="input-group mc-command__input">
+                            <span class="input-group-text"><i class="fa fa-magnifying-glass"></i></span>
+                            <input type="search" id="mcCommandInput" class="form-control"
+                                   placeholder="Buscar movimentos, contas, categorias..." autocomplete="off"
+                                   aria-label="Busca global" />
+                        </div>
+                    </form>
+
+                    <p class="mc-command__hint mb-0">
+                        <kbd class="mc-kbd">Enter</kbd> para buscar · <kbd class="mc-kbd">Esc</kbd> para fechar
+                    </p>
+
+                    <ul class="mc-command__list">
+                        <li><a asp-area="" asp-controller="Home" asp-action="Index"><i class="fa fa-home-alt"></i>Home</a></li>
+                        <li><a asp-area="" asp-controller="MovimentoBancario" asp-action="Index"><i class="fa fa-money-bill-transfer"></i>Movimento Bancário</a></li>
+                        <li><a asp-area="" asp-controller="Agendamento" asp-action="Index"><i class="fa fa-calendar-day"></i>Agendamento</a></li>
+                        <li><a asp-area="" asp-controller="ContaBancaria" asp-action="Index"><i class="fa fa-money-check-dollar"></i>Conta Bancária</a></li>
+                        <li><a asp-area="" asp-controller="CategoriaPessoal" asp-action="Index"><i class="fa fa-layer-group"></i>Categoria</a></li>
+                        <li><a asp-area="" asp-controller="Pessoa" asp-action="Index"><i class="fa fa-users"></i>Pessoa</a></li>
+                        <li><a asp-area="" asp-controller="DashboardMonitor" asp-action="Index"><i class="fa fa-dashboard"></i>Monitor</a></li>
+                        <li><a asp-area="" asp-controller="Relatorio" asp-action="Dashboard"><i class="fa fa-chart-line"></i>Relatórios</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    }
 
     <script src="~/js/bundleRodape.js" asp-append-version="true" nws-csp-add-nonce="true"></script>
     <script src="~/js/bundleRodape2.js" asp-append-version="true" nws-csp-add-nonce="true"></script>
@@ -206,18 +324,70 @@
     @await RenderSectionAsync("Scripts", required: false)
 
     <script nws-csp-add-nonce="true">
-        hljs.highlightAll();
-        $('.stacktrace').netStack();
+            hljs.highlightAll();
+            $('.stacktrace').netStack();
 
-        $(document).on('submit', '#formBuscaGlobal', function (e) {
-            e.preventDefault();
-            var termo = ($('#txtBuscaGlobal').val() || '').trim();
-            var url = '@Url.Action("Index", "Home", new { area = "" })';
-            if (termo) {
-                url += '?termo=' + encodeURIComponent(termo);
+            $(document).on('submit', '#formBuscaGlobal', function (e) {
+                e.preventDefault();
+                var termo = ($('#txtBuscaGlobal').val() || '').trim();
+                var url = '@Url.Action("Index", "Home", new { area = "" })';
+                if (termo) {
+                    url += '?termo=' + encodeURIComponent(termo);
+                }
+                window.location.href = url;
+            });
+
+            // Drawer: fecha o menu ao navegar no mobile
+            $(document).on('click', '.main-sidebar a[href]', function () {
+                var href = this.getAttribute('href');
+                if (!href || href === '#') return;
+                if (window.matchMedia('(max-width: 991.98px)').matches &&
+                    document.body.classList.contains('sidebar-open')) {
+                    var toggler = document.getElementById('pushMenu');
+                    if (toggler) toggler.click();
+                }
+            });
+
+            // Drawer: fecha ao tocar no fundo escurecido
+            $(document).on('click', '.mc-drawer-backdrop', function () {
+                var toggler = document.getElementById('pushMenu');
+                if (toggler) toggler.click();
+            });
+
+            // Command palette (Ctrl+K / Cmd+K) reaproveitando a busca global
+            function abrirCommandPalette() {
+                var el = document.getElementById('mcCommandPalette');
+                if (!el || typeof bootstrap === 'undefined') return;
+                var modal = bootstrap.Modal.getOrCreateInstance(el);
+                el.addEventListener('shown.bs.modal', function onShown() {
+                    el.removeEventListener('shown.bs.modal', onShown);
+                    var input = document.getElementById('mcCommandInput');
+                    if (input) { input.focus(); input.select(); }
+                });
+                modal.show();
             }
-            window.location.href = url;
-        });
+
+            $(document).on('keydown', function (e) {
+                if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+                    e.preventDefault();
+                    abrirCommandPalette();
+                }
+            });
+
+            // Gatilhos visuais da command palette (mobile e dica "Ctrl K")
+            $(document).on('click', '.mc-open-command', function () {
+                abrirCommandPalette();
+            });
+
+            $(document).on('submit', '#formCommandPalette', function (e) {
+                e.preventDefault();
+                var termo = ($('#mcCommandInput').val() || '').trim();
+                var url = '@Url.Action("Index", "Home", new { area = "" })';
+                if (termo) {
+                    url += '?termo=' + encodeURIComponent(termo);
+                }
+                window.location.href = url;
+            });
     </script>
 
 </body>
