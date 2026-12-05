@@ -104,45 +104,29 @@
             $("#formBusca").trigger("submit");
         });
 
-        function getIndex(ele) {
-            var index = 0;
-            var texto = "";
-            for (i = 0; i < ele.length; i++) {
-                if (ele[i].innerText.indexOf("R$") > 0) {
-                    texto = ele[i].innerText
-                }
-            };
-
-            $("#lstContas > li").each(function () {
-                var textoElemento = $(this)[0].innerText;
-                if (textoElemento === texto) {
-                    index = $(this).index();
-                    return index;
-                }
-            });
-
-            return index;
-        }
-
+        // Centraliza horizontalmente o cartão da conta selecionada na barra de rolagem.
         function scrollToElement(ele) {
-            var index = getIndex(ele);
-            var larguraElemento = ele.width();
-            var larguraDiv = $('#divContas').width();
-
-            // console.log(index);
-            // console.log(larguraElemento);
-            // console.log(larguraDiv);
-            // console.log(larguraElemento * index);
-
-            if (larguraElemento * index > larguraDiv / 2) {
-                $('#divContas').animate({
-                    scrollLeft: larguraElemento * index
-                }, 100, 'linear');
+            var container = document.getElementById('divContas');
+            if (!ele || !ele.length || !container) {
+                return;
             }
+
+            var item = ele[0];
+            var itemRect = item.getBoundingClientRect();
+            var containerRect = container.getBoundingClientRect();
+
+            var delta = (itemRect.left + (itemRect.width / 2))
+                - (containerRect.left + (containerRect.width / 2));
+
+            var maxScroll = container.scrollWidth - container.clientWidth;
+            var target = Math.max(0, Math.min(container.scrollLeft + delta, maxScroll));
+
+            var semAnimacao = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            container.scrollTo({ left: target, behavior: semAnimacao ? 'auto' : 'smooth' });
         }
 
         $(document).ready(function () {
-            scrollToElement($('li.active'));
+            scrollToElement($('#lstContas > li.active'));
         });
     </script>
 }
