@@ -128,9 +128,25 @@
 
 ## Fase 14 — Acessibilidade & Feedback
 
-- [ ] **T14.1** `alt`/`aria-label`, skip-link e revisão de contraste.
-- [ ] **T14.2** `aria-live` nos resultados dinâmicos (busca global).
-- [ ] **T14.3** Toasts e microinterações.
+- [x] **T14.1** `alt`/`aria-label`, skip-link e revisão de contraste.
+      → **Skip-link** "Pular para o conteúdo" (`.mc-skip-link`) no `_Layout` + `<main id="conteudo" tabindex="-1">`;
+        `aria-label` na navbar, breadcrumb, menu lateral, `pushmenu`, botão de busca, botão de tema
+        (virou `<button>` com `aria-label`, icon decorativo `alt=""`), botões de copiar/fechar alertas e
+        kebab do agendamento mobile; `alt` nos ícones que faltavam (categoria/pessoa e preview de ícone) e
+        `alt=""` nos ícones decorativos (cloud de upload). O chip de filtro virou `<button>` acessível
+        (removeu o id duplicado `#btnRemoverFiltro`). **Contraste:** `--mc-text-muted` escurecido
+        (`#626d80`, ≥ 4.5:1) e texto escuro sobre superfícies `.bg-info` (banner da Home e cabeçalho dos
+        resultados da busca ficavam ilegíveis no tema escuro).
+- [x] **T14.2** `aria-live` nos resultados dinâmicos (busca global).
+      → `#divResultadoBusca` recebeu `role="status" aria-live="polite"` e `aria-busy` enquanto o resultado
+        é carregado via `load`, sendo liberado no callback (e ao limpar a busca), de modo que leitores de
+        tela anunciem "Buscando por ..." e, em seguida, os resultados.
+- [x] **T14.3** Toasts e microinterações.
+      → Componente `.mc-toast-stack`/`.mc-toast` (+ variantes success/error/warning/info, animação de
+        entrada/saída com `prefers-reduced-motion`) em `design-tokens.css`; helper `mcToast(mensagem,
+        { tipo, titulo, duracao })` em `site.js` (CSP-safe: DOM via `createElement`, sem estilos/eventos
+        inline) já ligado ao botão "copiar detalhes do erro". Microinterações de toque (`:active`) em
+        botões, FAB de ação rápida, cards de orçamento e bottom nav.
 
 ## Fase 15 (futuro) — Módulo Sonhos/Planos
 

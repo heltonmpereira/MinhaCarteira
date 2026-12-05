@@ -9,7 +9,7 @@
 @if (User.Identity is { IsAuthenticated: true })
 {
     <div class="container-fluid col-sm-11">
-        <div id="divResultadoBusca"></div>
+        <div id="divResultadoBusca" role="status" aria-live="polite" aria-atomic="false"></div>
     </div>
 
     <div id="divPaineisIniciais">
@@ -351,13 +351,16 @@
 
                 $('#divPaineisIniciais').addClass('d-none');
                 $('#divResultadoBusca')
-                    .html('<div class="text-center my-4"><div class="spinner-border text-primary" role="status"></div>' +
+                    .attr('aria-busy', 'true')
+                    .html('<div class="text-center my-4"><div class="spinner-border text-primary" role="status" aria-hidden="true"></div>' +
                         '<span class="d-block mt-2">Buscando por "' + termo + '"...</span></div>')
-                    .load(urlBuscaGlobal + '?termo=' + encodeURIComponent(termo));
+                    .load(urlBuscaGlobal + '?termo=' + encodeURIComponent(termo), function () {
+                        $(this).attr('aria-busy', 'false');
+                    });
             }
 
             function limparBuscaGlobal() {
-                $('#divResultadoBusca').empty();
+                $('#divResultadoBusca').empty().attr('aria-busy', 'false');
                 $('#divPaineisIniciais').removeClass('d-none');
                 $('#txtBuscaGlobal').val('');
                 history.replaceState(null, '', '@Url.Action("Index", "Home", new { area = "" })');

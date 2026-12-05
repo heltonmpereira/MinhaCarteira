@@ -11,7 +11,8 @@
     --mc-border: #e2e7f0;
     /* Texto */
     --mc-text: #1b2536;
-    --mc-text-muted: #6b7688;
+    /* Contraste AA (>= 4.5:1) sobre --mc-bg e --mc-surface-2 */
+    --mc-text-muted: #626d80;
     /* Marca / acento */
     --mc-primary: #2f6bff;
     --mc-primary-hover: #245ce0;
@@ -71,6 +72,11 @@
 [data-bs-theme] .card .card-footer {
     background-color: var(--mc-surface);
     border-color: var(--mc-border);
+}
+
+/* ---- Contraste: superfícies "info" (azul-claro) exigem texto escuro ---- */
+[data-bs-theme] .bg-info {
+    color: #08283a;
 }
 
 /* ---- Camada de aplicação: cabeçalho (navbar) ---- */
@@ -1182,4 +1188,161 @@
 
 [data-bs-theme] .field-validation-valid {
     display: none;
+}
+
+/* ---- Acessibilidade: link "pular para o conteúdo" ---- */
+.mc-skip-link {
+    position: fixed;
+    top: var(--mc-space-2);
+    left: var(--mc-space-2);
+    z-index: 1080;
+    padding: var(--mc-space-2) var(--mc-space-4);
+    background-color: var(--mc-surface);
+    color: var(--mc-text);
+    border: 2px solid var(--mc-primary);
+    border-radius: var(--mc-radius-sm);
+    box-shadow: var(--mc-shadow);
+    font-size: var(--mc-fs-sm);
+    font-weight: var(--mc-fw-semibold);
+    text-decoration: none;
+    transform: translateY(-150%);
+    transition: transform .15s ease;
+}
+
+.mc-skip-link:focus-visible,
+.mc-skip-link:focus {
+    transform: translateY(0);
+    color: var(--mc-text);
+    outline: 2px solid var(--mc-primary);
+    outline-offset: 2px;
+}
+
+/* Alvo do skip-link: recebe foco sem anel visível */
+[data-bs-theme] #conteudo:focus {
+    outline: none;
+}
+
+/* ---- Componente: toast (feedback efêmero) ---- */
+.mc-toast-stack {
+    position: fixed;
+    top: calc(3.5rem + var(--mc-space-3));
+    right: var(--mc-space-4);
+    z-index: 1090;
+    display: flex;
+    flex-direction: column;
+    gap: var(--mc-space-2);
+    width: min(360px, calc(100vw - 2 * var(--mc-space-4)));
+    pointer-events: none;
+}
+
+.mc-toast {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--mc-space-3);
+    padding: var(--mc-space-3) var(--mc-space-4);
+    background-color: var(--mc-surface);
+    border: 1px solid var(--mc-border);
+    border-left: 4px solid var(--mc-primary);
+    border-radius: var(--mc-radius-sm);
+    box-shadow: var(--mc-shadow);
+    color: var(--mc-text);
+    font-size: var(--mc-fs-sm);
+    pointer-events: auto;
+    opacity: 0;
+    transform: translateY(8px);
+    animation: mc-toast-in .2s ease forwards;
+}
+
+.mc-toast--success { border-left-color: var(--mc-income); }
+.mc-toast--error { border-left-color: var(--mc-expense); }
+.mc-toast--warning { border-left-color: var(--mc-warning); }
+.mc-toast--info { border-left-color: var(--mc-info); }
+
+.mc-toast__icon {
+    flex: 0 0 auto;
+    margin-top: 1px;
+    color: var(--mc-primary);
+}
+
+.mc-toast--success .mc-toast__icon { color: var(--mc-income); }
+.mc-toast--error .mc-toast__icon { color: var(--mc-expense); }
+.mc-toast--warning .mc-toast__icon { color: var(--mc-warning); }
+.mc-toast--info .mc-toast__icon { color: var(--mc-info); }
+
+.mc-toast__body {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.mc-toast__title {
+    font-weight: var(--mc-fw-semibold);
+}
+
+.mc-toast__close {
+    flex: 0 0 auto;
+    border: 0;
+    background: transparent;
+    color: var(--mc-text-muted);
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+}
+
+.mc-toast__close:hover {
+    color: var(--mc-text);
+}
+
+.mc-toast--leaving {
+    animation: mc-toast-out .2s ease forwards;
+}
+
+@keyframes mc-toast-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes mc-toast-out {
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 0; transform: translateY(8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mc-toast {
+        animation: none;
+        opacity: 1;
+        transform: none;
+    }
+
+    .mc-toast--leaving {
+        animation: none;
+        opacity: 0;
+    }
+}
+
+/* ---- Microinterações (feedback tátil) ---- */
+[data-bs-theme] .btn:not(:disabled):active {
+    transform: translateY(1px);
+}
+
+.mc-quickadd__btn:active {
+    transform: scale(.95);
+}
+
+.mc-bottomnav__item:active {
+    color: var(--mc-primary);
+}
+
+.mc-budget:active {
+    transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-bs-theme] .btn:not(:disabled):active,
+    .mc-quickadd__btn:active,
+    .mc-budget:active {
+        transform: none;
+    }
 }

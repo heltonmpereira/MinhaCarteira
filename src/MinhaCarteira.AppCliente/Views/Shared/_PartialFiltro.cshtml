@@ -1,4 +1,4 @@
-﻿@using System.Linq
+@using System.Linq
 @using Dhani.Utilitarios.Filtro
 @model MinhaCarteira.AppCliente.Models.Interface.ICriterioViewModel
 
@@ -161,9 +161,10 @@
                                             </tr>
                                         </table>
 
-                                        <span class="closebtn removerFiltro" id="btnRemoverFiltro" aria-id="@filtro.Id">
+                                        <button type="button" class="closebtn removerFiltro" aria-id="@filtro.Id"
+                                                aria-label="Remover filtro @filtro.NomePropriedade">
                                             &times;
-                                        </span>
+                                        </button>
                                     </div>
                                 }
                             </div>

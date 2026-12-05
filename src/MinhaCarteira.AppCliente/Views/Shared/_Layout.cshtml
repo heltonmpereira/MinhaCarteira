@@ -1,4 +1,4 @@
-﻿@using Microsoft.Extensions.Configuration
+@using Microsoft.Extensions.Configuration
 @using MinhaCarteira.AppCliente.Models;
 
 @inject IConfiguration Configuration
@@ -92,14 +92,15 @@
 
 </head>
 <body class="sidebar-mini layout-fixed layout-navbar-fixed @mode @condicaoSideBar">
+    <a class="mc-skip-link" href="#conteudo">Pular para o conteúdo</a>
     <div class="wrapper">
-        <nav class="main-header navbar navbar-expand shadow-sm @navTheme">
+        <nav class="main-header navbar navbar-expand shadow-sm @navTheme" aria-label="Barra superior">
             <ul class="navbar-nav">
                 <li class="nav-item">
                     <!--data-enable-remember="true"-->
                     <a class="nav-link" data-widget="pushmenu"
-                       role="button" id="pushMenu">
-                        <i class="fas fa-bars"></i>
+                       role="button" id="pushMenu" aria-label="Alternar menu">
+                        <i class="fas fa-bars" aria-hidden="true"></i>
                     </a>
                 </li>
 
@@ -122,7 +123,7 @@
                 @await RenderSectionAsync("ItensCabecalho", required: false)
             </ul>
 
-            <ol class="breadcrumb align-center bg-transparent m-0 p-0 pl-3 text-truncate texto d-none d-lg-flex" id="breadcrumb">
+            <ol class="breadcrumb align-center bg-transparent m-0 p-0 pl-3 text-truncate texto d-none d-lg-flex" id="breadcrumb" aria-label="Trilha de navegação">
                 @if (ViewBag.Breadcrumbs != null)
                 {
                     var primeiro = ViewBag.Breadcrumbs[0] as Breadcrumb;
@@ -165,8 +166,8 @@
                                         title="Busca rápida (Ctrl+K)" aria-label="Busca rápida">
                                     <span class="mc-kbd">Ctrl K</span>
                                 </button>
-                                <button type="submit" class="btn btn-primary" id="btnBuscaGlobal" title="Buscar">
-                                    <i class="fa fa-magnifying-glass"></i>
+                                <button type="submit" class="btn btn-primary" id="btnBuscaGlobal" title="Buscar" aria-label="Buscar">
+                                    <i class="fa fa-magnifying-glass" aria-hidden="true"></i>
                                 </button>
                             </div>
                         </form>
@@ -179,10 +180,11 @@
                 }
 
                 <li class="nav-item">
-                    <div class="theme-container shadow-dark">
+                    <button type="button" class="theme-container shadow-dark border-0 bg-transparent p-0"
+                            aria-label="Alternar tema">
                         <img id="theme-icon" width="40" height="40"
-                             src="~/img/@(mode == "dark-mode" ? "dark" : "light").png" alt="Tema">
-                    </div>
+                             src="~/img/@(mode == "dark-mode" ? "dark" : "light").png" alt="">
+                    </button>
                 </li>
             </ul>
         </nav>
@@ -191,8 +193,8 @@
             await Html.RenderPartialAsync("_MenuLateral");
         }
 
-        <div id="wipearea" class="d-sm-none position-absolute h-100" id="wipeArea"></div>
-        <main class="content-wrapper p-0">
+        <div id="wipeArea" class="d-sm-none position-absolute h-100" aria-hidden="true"></div>
+        <main id="conteudo" tabindex="-1" class="content-wrapper p-0">
             @{
                 await Html.RenderPartialAsync("_PartialAlertas");
             }

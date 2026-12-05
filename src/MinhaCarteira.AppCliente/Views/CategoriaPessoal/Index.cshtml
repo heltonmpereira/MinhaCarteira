@@ -1,4 +1,4 @@
-﻿@using MinhaCarteira.AppCliente.Models.Interface;
+@using MinhaCarteira.AppCliente.Models.Interface;
 @using MinhaCarteira.AppCliente.ViewModel.Base;
 @using MinhaCarteira.AppCliente.ViewModel;
 @model ListaBaseViewModel<CategoriaViewModel>
@@ -58,6 +58,7 @@ else
                             {
                                 <img src="data:@item.Icone.MimeType;base64,@item.Icone.Conteudo"
                                      height="48" width="48"
+                                     alt=""
                                      asp-append-version="true" />
                             }
                         </td>
