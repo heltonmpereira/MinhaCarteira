@@ -12,10 +12,7 @@
 
 else if (Model is { Item2: not null } && Model.Item2.Any())
 {
-    var dataInicial = DateTime.ParseExact(Model.Item1 + "01", "yyyyMMdd", null);
     var isMobile = ((BrowserViewModel)ViewBag.BrowserInfo).IsMobile;
-    var data = dataInicial.AddMonths(isMobile ? -2 : -6);
-    var totalItens = isMobile ? 5 : 13;
 
     <div class="col-12 text-center my-3">
         <h2 class="mc-section-title">Orçamento por categoria</h2>
@@ -24,29 +21,7 @@ else if (Model is { Item2: not null } && Model.Item2.Any())
         </p>
     </div>
 
-    <div class="row">
-        <ul id="paginationMes" class="pagination pagination-month justify-content-center">
-            <li class="page-item d-none">
-                <a class="page-link" href="#">«</a>
-            </li>
-
-            @for (var i = 0; i < totalItens; i++)
-            {
-                <li class="page-item">
-                    <a class="page-link @(data.AddMonths(i).ToString("yyyyMM") == Model.Item1 ? "mc-month--active" : "")"
-                       data-month="@data.AddMonths(i).ToString("yyyyMM")" href="#">
-                        <p class="page-month">@data.AddMonths(i).ToString("MMM")</p>
-                        <p class="page-year">@data.AddMonths(i).Year</p>
-                    </a>
-                </li>
-            }
-
-            <li class="page-item d-none">
-                <a class="page-link" href="#">»</a>
-            </li>
-        </ul>
-
-    </div>
+    @await Html.PartialAsync("_PartialMeses", new Tuple<string, bool, bool>(Model.Item1, isMobile, false))
 
     <div class="row col-sm-11 mx-auto p-0 g-3 justify-content-center">
         @foreach (var item in Model.Item2)

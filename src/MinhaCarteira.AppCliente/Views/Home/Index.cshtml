@@ -301,6 +301,7 @@
     @section Scripts {
         <script nws-csp-add-nonce="true" src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
         <script nws-csp-add-nonce="true" src="~/js/views/home-graficos.js" asp-append-version="true"></script>
+        <script nws-csp-add-nonce="true" src="~/js/views/meses.js" asp-append-version="true"></script>
         <script nws-csp-add-nonce="true">
             function mcMostrarSkeleton(idTemplate, seletor) {
                 var template = document.getElementById(idTemplate);
@@ -337,6 +338,9 @@
                 });
             }
 
+            // A barra de meses (_PartialMeses) dispara este callback ao trocar de mês.
+            window.mcMesCallback = carregarMonitores;
+
             function executarBuscaGlobal() {
                 var termo = ($('#txtBuscaGlobal').val() || '').trim();
 
@@ -361,10 +365,6 @@
                 $('#txtBuscaGlobal').val('');
                 history.replaceState(null, '', '@Url.Action("Index", "Home", new { area = "" })');
             }
-
-            $(document).on('click', '.page-link', function () {
-                carregarMonitores(this.dataset.month);
-            });
 
             $(document).on('click', '#btnLimparBusca', function () {
                 limparBuscaGlobal();

@@ -8,17 +8,7 @@
 
 @{
     var mesAnoSelecionado = ViewBag.MesAnoSelecionado as string ?? DateTime.Now.ToString("yyyyMM");
-    var dataInicial = DateTime.ParseExact(mesAnoSelecionado + "01", "yyyyMMdd", null);
     var isMobile = ((BrowserViewModel)ViewBag.BrowserInfo).IsMobile;
-    var data = dataInicial.AddMonths(isMobile ? -2 : -6);
-    var totalItens = isMobile ? 5 : 13;
-
-    var meses = new List<(string MesAno, string NomeMes, int Ano)>();
-    for (var i = 0; i < totalItens; i++)
-    {
-        var mesAtual = data.AddMonths(i);
-        meses.Add((mesAtual.ToString("yyyyMM"), mesAtual.ToString("MMM"), mesAtual.Year));
-    }
 }
 
 @section ItensCabecalho
@@ -43,57 +33,7 @@
     var filtro = Model?.FiltroViewModel;
 }
 
-<nav class="navbar navbar-expand-sm navbar-@ViewBag.Theme bg-gradient shadow p-0 mb-3 sticky-top">
-    <a class="navbar-brand d-sm-none ps-4" href="#">
-        <span>Meses</span>
-    </a>
-
-    <div class="d-sm-none float-end">
-        <div class="d-inline-block float-end ps-2">
-            <small class="text-sm-end d-block text-truncate mw100px">
-                @meses.FirstOrDefault(m => m.MesAno == mesAnoSelecionado).NomeMes
-            </small>
-            <small class="d-inline-block float-start fs-xs">
-                @meses.FirstOrDefault(m => m.MesAno == mesAnoSelecionado).Ano
-            </small>
-        </div>
-    </div>
-
-    <button class="navbar-toggler" type="button"
-            data-bs-target="#navMeses"
-            data-bs-toggle="collapse"
-            aria-controls="navMeses"
-            aria-expanded="false"
-            aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-    </button>
-
-    <div class="collapse navbar-collapse col-11 mx-auto p-0" id="navMeses">
-        <div class="overflow-auto mx-auto">
-            <ul class="navbar-nav">
-                @foreach (var mes in meses)
-                {
-                    var classe = mes.MesAno == mesAnoSelecionado
-                    ? "active bg-primary"
-                    : "";
-
-                    var corFont = mes.MesAno == mesAnoSelecionado
-                    ? "text-light"
-                    : ViewBag.Theme == "dark" ? "text-info" : "text-primary";
-
-                    <li class="nav-item @classe d-flex">
-                        <a class="nav-link d-flex flex-wrap align-items-center" href="#" data-month="@mes.MesAno">
-                            <div class="text-truncate text-sm-center mx-auto mw150px">
-                                <span class="text-break">@mes.NomeMes</span><br />
-                                <small>@mes.Ano</small>
-                            </div>
-                        </a>
-                    </li>
-                }
-            </ul>
-        </div>
-    </div>
-</nav>
+@await Html.PartialAsync("_PartialMeses", new Tuple<string, bool, bool>(mesAnoSelecionado, isMobile, true))
 
 @{
     await Html.RenderPartialAsync("_PartialFiltro", filtro);
@@ -122,6 +62,7 @@ else
 @section Scripts {
     <script src="~/lib/dompurify/purify.min.js" asp-append-version="true"></script>
     <script src="~/js/views/paginacao.js" asp-append-version="true"></script>
+    <script src="~/js/views/meses.js" asp-append-version="true" nws-csp-add-nonce="true"></script>
     <script language="javascript" type="text/javascript" nws-csp-add-nonce="true">
         const btnConciliar = document.querySelector("#btnConciliarParcelasMonitor");
         btnConciliar.addEventListener("click", conciliarParcelasAPartirMonitores, false);
@@ -155,8 +96,9 @@ else
             });
         }
 
-        $(document).on('click', '.nav-link[data-month]', function () {
-            window.location.href = window.siteRoot + '/agendamento?mesAno=' + this.dataset.month;
-        });
+        // Navega por competência ao trocar o mês na barra de meses.
+        window.mcMesCallback = function (mesAno) {
+            window.location.href = window.siteRoot + '/agendamento?mesAno=' + mesAno;
+        };
     </script>
 }

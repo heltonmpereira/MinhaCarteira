@@ -417,6 +417,193 @@
         color: var(--mc-primary-contrast);
     }
 
+/* ---- Componente: barra de meses (navegação por competência) ---- */
+.mc-monthbar {
+    display: flex;
+    align-items: center;
+    gap: var(--mc-space-2);
+    background-color: var(--mc-surface);
+    border: 1px solid var(--mc-border);
+    border-radius: var(--mc-radius-lg);
+    box-shadow: var(--mc-shadow-sm);
+    padding: var(--mc-space-2);
+    margin: var(--mc-space-4) 0;
+}
+
+/* Variante fixa no topo (respeita o cabeçalho fixo do AdminLTE) */
+.mc-monthbar--sticky {
+    position: sticky;
+    top: calc(3.5rem + 1px);
+    z-index: 1020;
+}
+
+.mc-monthbar__track {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: var(--mc-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--mc-space-2);
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+}
+
+    .mc-monthbar__track > li {
+        flex: 0 0 auto;
+        scroll-snap-align: center;
+    }
+
+.mc-monthbar__pill {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 62px;
+    padding: var(--mc-space-2) var(--mc-space-3);
+    border: 1px solid transparent;
+    border-radius: var(--mc-radius);
+    color: var(--mc-text-muted);
+    text-decoration: none;
+    line-height: 1.1;
+    transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+
+    .mc-monthbar__pill:hover,
+    .mc-monthbar__pill:focus-visible {
+        background-color: var(--mc-surface-2);
+        color: var(--mc-text);
+        text-decoration: none;
+    }
+
+    .mc-monthbar__pill:focus-visible {
+        outline: 2px solid var(--mc-primary);
+        outline-offset: 2px;
+    }
+
+.mc-monthbar__mes {
+    font-size: var(--mc-fs-sm);
+    font-weight: var(--mc-fw-semibold);
+    text-transform: uppercase;
+    letter-spacing: .02em;
+}
+
+.mc-monthbar__ano {
+    font-size: var(--mc-fs-xs);
+    color: var(--mc-text-muted);
+}
+
+/* Mês corrente: marcador discreto no canto */
+.mc-monthbar__pill--today::after {
+    content: "";
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--mc-primary);
+}
+
+/* Mês selecionado */
+.mc-monthbar__pill--active,
+.mc-monthbar__pill--active:hover,
+.mc-monthbar__pill--active:focus-visible {
+    background-color: var(--mc-primary);
+    color: var(--mc-primary-contrast);
+    box-shadow: var(--mc-shadow-sm);
+}
+
+    .mc-monthbar__pill--active .mc-monthbar__ano {
+        color: var(--mc-primary-contrast);
+        opacity: .85;
+    }
+
+    .mc-monthbar__pill--active.mc-monthbar__pill--today::after {
+        background-color: var(--mc-primary-contrast);
+    }
+
+/* Setas de navegação */
+.mc-monthbar__nav {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--mc-border);
+    border-radius: 50%;
+    background-color: var(--mc-surface);
+    color: var(--mc-text-muted);
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease;
+}
+
+    .mc-monthbar__nav:hover,
+    .mc-monthbar__nav:focus-visible {
+        background-color: var(--mc-surface-2);
+        color: var(--mc-text);
+    }
+
+    .mc-monthbar__nav:focus-visible {
+        outline: 2px solid var(--mc-primary);
+        outline-offset: 2px;
+    }
+
+/* Botão "Mês atual" */
+.mc-monthbar__today {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mc-space-2);
+    padding: var(--mc-space-2) var(--mc-space-3);
+    border: 1px solid var(--mc-border);
+    border-radius: var(--mc-radius);
+    background-color: var(--mc-surface);
+    color: var(--mc-text);
+    font-size: var(--mc-fs-sm);
+    font-weight: var(--mc-fw-medium);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease;
+}
+
+    .mc-monthbar__today:hover,
+    .mc-monthbar__today:focus-visible {
+        background-color: var(--mc-primary);
+        border-color: var(--mc-primary);
+        color: var(--mc-primary-contrast);
+    }
+
+    .mc-monthbar__today:focus-visible {
+        outline: 2px solid var(--mc-primary);
+        outline-offset: 2px;
+    }
+
+@media (max-width: 575.98px) {
+    .mc-monthbar__pill {
+        min-width: 54px;
+        padding: var(--mc-space-2);
+    }
+
+    /* Em telas pequenas o botão "Mês atual" vira apenas o ícone */
+    .mc-monthbar__today {
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        justify-content: center;
+    }
+
+        .mc-monthbar__today span {
+            display: none;
+        }
+}
+
 /* ---- Componente: cartão de gráfico ---- */
 .mc-chart {
     background-color: var(--mc-surface);
