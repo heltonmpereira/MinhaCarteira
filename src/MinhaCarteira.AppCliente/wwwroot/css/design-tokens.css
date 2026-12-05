@@ -1914,16 +1914,17 @@
 .mc-bank-cards {
     display: flex;
     gap: var(--mc-space-3);
-    padding: var(--mc-space-1) var(--mc-space-1) var(--mc-space-5);
+    padding: 10px 10px var(--mc-space-5);
     overflow-x: auto;
     scroll-snap-type: x mandatory;
+    scroll-padding-inline: 10px;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
 }
 
 .mc-bank-cards__item {
     flex: 0 0 auto;
-    width: min(78%, 320px);
+    width: 100%;
     scroll-snap-align: start;
 }
 
