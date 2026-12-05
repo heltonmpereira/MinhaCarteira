@@ -152,7 +152,17 @@
 
 > Estratégia pós-design: metas com acompanhamento de progresso, cofrinhos, gamificação leve e notificações.
 
-- [ ] **T15.1** Definir modelo de dados (meta/plano, valor-alvo, prazo, aportes, progresso).
-- [ ] **T15.2** Tela de metas + acompanhamento visual de progresso.
+- [x] **T15.1** Definir modelo de dados (meta/plano, valor-alvo, prazo, aportes, progresso).
+      → Entidades `Sonho` (Nome, Descricao, ValorAlvo, ValorAportado, Prazo) e `AporteSonho` (SonhoId,
+        Valor, Data, Observacao) com mapas próprios (`ToTable`), repositórios, serviços e CRUD completo nas
+        cinco camadas (Modelo → Definição → Serviço → AppServer → Refit → AppCliente), DI registrada e
+        migration `20261205001941_SonhoAporteSonho` (tabelas `Sonho`/`AporteSonho` com FK e índice) aplicada.
+        `ValorAportado` é desnormalizado e sincronizado pelo `AporteSonhoServico` via `SomarPorSonho`.
+- [x] **T15.2** Tela de metas + acompanhamento visual de progresso.
+      → Menu "Sonhos & Planos" (`_MenuLateral`), listagem em cards (`.mc-goal`) com barra de progresso (classe
+        `.wNpct`), percentual, aportado/alvo, prazo e menu "kebab" (Alterar/Clonar/Remover). Tela de detalhes
+        com o cofrinho: formulário de aporte manual (Valor/Data/Observação) e tabela de aportes com remoção,
+        além de `PercentualConcluido`/`ValorRestante` calculados no `SonhoViewModel`. EditorTemplate/DisplayTemplate
+        e formulários com `data-rascunho` (autosave) e `.mc-form-section`. Estilos em `design-tokens.css`.
 - [ ] **T15.3** Gamificação (streaks, conquistas, marcos).
 - [ ] **T15.4** Notificações/lembretes de aporte e conquistas.

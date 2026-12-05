@@ -1346,3 +1346,105 @@
         transform: none;
     }
 }
+
+/* ---- Componente: meta/sonho (cofrinho com progresso) ---- */
+.mc-goal {
+    background-color: var(--mc-surface);
+    border: 1px solid var(--mc-border);
+    border-radius: var(--mc-radius);
+    box-shadow: var(--mc-shadow-sm);
+    padding: var(--mc-space-4) var(--mc-space-5);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--mc-space-3);
+    color: var(--mc-text);
+}
+
+.mc-goal__head {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--mc-space-3);
+}
+
+.mc-goal__icon {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 auto;
+    border-radius: var(--mc-radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: color-mix(in srgb, var(--mc-primary) 15%, transparent);
+    color: var(--mc-primary);
+    font-size: var(--mc-fs-lg);
+}
+
+.mc-goal__title {
+    font-size: var(--mc-fs-lg);
+    font-weight: var(--mc-fw-semibold);
+    color: var(--mc-text);
+    line-height: 1.25;
+}
+
+.mc-goal__title:hover {
+    color: var(--mc-primary);
+}
+
+.mc-goal__desc {
+    margin: 0;
+    font-size: var(--mc-fs-sm);
+    color: var(--mc-text-muted);
+}
+
+.mc-goal__pct {
+    margin-left: auto;
+    font-size: var(--mc-fs-xl);
+    font-weight: var(--mc-fw-semibold);
+    font-variant-numeric: tabular-nums;
+    color: var(--mc-primary);
+    white-space: nowrap;
+}
+
+.mc-goal__pct--done {
+    color: var(--mc-income);
+}
+
+.mc-goal__progress {
+    height: 10px;
+    border-radius: 999px;
+    background-color: var(--mc-surface-2);
+    overflow: hidden;
+}
+
+.mc-goal__bar {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background-color: var(--mc-primary);
+}
+
+.mc-goal__bar--done {
+    background-color: var(--mc-income);
+}
+
+.mc-goal__meta {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--mc-space-2);
+    font-size: var(--mc-fs-sm);
+    color: var(--mc-text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.mc-goal__foot {
+    display: flex;
+    align-items: center;
+    gap: var(--mc-space-2);
+    margin-top: auto;
+}
+
+.mc-goal__prazo {
+    font-size: var(--mc-fs-sm);
+    font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,19 @@
+@model MinhaCarteira.AppCliente.ViewModel.SonhoViewModel
+
+@{
+    ViewData["Title"] = "Sonhos & Planos";
+    ViewData["Icone"] = "<i class='fa fa-bullseye fa-lg d-inline'></i>";
+    @section Scripts {
+        @{
+            await Html.RenderPartialAsync("_ValidationScriptsPartial");
+            <script src="~/js/views/rascunhoFormulario.js" asp-append-version="true" nws-csp-add-nonce="true"></script>
+        }
+    }
+}
+
+<form asp-action="Incluir" method="post" data-rascunho class="col-11 px-sm-3 px-md-0 pt-4 mx-auto">
+    <h1>Cadastrar</h1>
+    <hr />
+
+    @Html.EditorForModel()
+</form>

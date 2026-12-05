@@ -170,6 +170,8 @@ public class MinhaCarteiraContext(DbContextOptions<MinhaCarteiraContext> options
     public DbSet<ConciliacaoBancariaAgendamentoParcela> ConciliacoesBancariasAgendamentoParcelas { get; set; }
     public DbSet<Agendamento> Agendamentos { get; set; }
     public DbSet<AgendamentoParcela> AgendamentoParcelas { get; set; }
+    public DbSet<Sonho> Sonhos { get; set; }
+    public DbSet<AporteSonho> AportesSonho { get; set; }
     public DbSet<Auditoria> Auditorias { get; set; }
     public DbSet<Log> Logs { get; set; }
 }

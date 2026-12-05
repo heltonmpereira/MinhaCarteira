@@ -1,0 +1,127 @@
+@using MinhaCarteira.AppCliente.ViewModel
+@model SonhoViewModel
+
+@{
+    ViewData["Title"] = "Sonho / Plano";
+    ViewData["Icone"] = "<i class='fa fa-bullseye fa-lg d-inline'></i>";
+
+    var aportes = ViewBag.Aportes as IList<AporteSonhoViewModel> ?? new List<AporteSonhoViewModel>();
+    var pct = (int)Math.Round(Model.PercentualConcluido);
+    var pctBarra = Math.Min(100, Math.Max(0, pct));
+    var classBotao = ViewBag.Theme == "dark" ? string.Empty : "-outline";
+
+    @section Scripts {
+        @{
+            await Html.RenderPartialAsync("_ValidationScriptsPartial");
+        }
+    }
+}
+
+<div class="col-11 px-sm-3 px-md-0 pt-4 mx-auto">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <h1 class="mb-0">@Model.Nome</h1>
+        <div class="btn-group">
+            <a class="btn @(classBotao)primary" asp-action="Alterar" asp-route-id="@Model.Id"><i class="fa fa-pen-to-square"></i> Alterar</a>
+            <a class="btn @(classBotao)secondary" asp-action="Index">Voltar</a>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Descricao))
+    {
+        <p class="text-muted">@Model.Descricao</p>
+    }
+
+    <div class="card mt-3">
+        <div class="card-body">
+            <div class="mc-goal__head mb-2">
+                <span class="mc-goal__pct @(Model.Concluido ? "mc-goal__pct--done" : "")">@pct%</span>
+                @if (Model.Prazo.HasValue)
+                {
+                    <span class="ms-3 text-muted"><i class="fa fa-calendar-day"></i> @Model.Prazo.Value.ToString("dd/MM/yyyy")</span>
+                }
+            </div>
+
+            <div class="mc-goal__progress" title="@pct% concluído">
+                @if (pctBarra > 0)
+                {
+                    <span class="mc-goal__bar @(Model.Concluido ? "mc-goal__bar--done" : "") w@(pctBarra)pct"></span>
+                }
+            </div>
+
+            <div class="mc-goal__meta mt-2">
+                <span>Aportado: <strong>@Model.ValorAportado.ToString("c")</strong></span>
+                <span>Alvo: <strong>@Model.ValorAlvo.ToString("c")</strong></span>
+                <span>Falta: <strong>@Model.ValorRestante.ToString("c")</strong></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-3">
+        <div class="card-header">
+            <h2 class="mc-form-section__title mb-0"><i class="fa fa-piggy-bank"></i> Aportes (cofrinho)</h2>
+        </div>
+        <div class="card-body">
+            <form asp-action="Aportar" method="post" class="row g-2 align-items-end mb-3">
+                <input type="hidden" name="SonhoId" value="@Model.Id" />
+
+                <div class="col-6 col-md-3">
+                    <label for="ValorAporte" class="form-label">Valor</label>
+                    <input id="ValorAporte" name="Valor" class="form-control" inputmode="decimal" required />
+                </div>
+
+                <div class="col-6 col-md-3">
+                    <label for="DataAporte" class="form-label">Data</label>
+                    <input id="DataAporte" name="Data" type="date" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <label for="ObservacaoAporte" class="form-label">Observação</label>
+                    <input id="ObservacaoAporte" name="Observacao" class="form-control" maxlength="500" />
+                </div>
+
+                <div class="col-12 col-md-2">
+                    <button type="submit" class="btn @(classBotao)primary w-100"><i class="fa fa-plus"></i> Aportar</button>
+                </div>
+            </form>
+
+            @if (aportes.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped align-middle">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Observação</th>
+                                <th class="text-end">Valor</th>
+                                <th class="text-end">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var aporte in aportes)
+                            {
+                                <tr>
+                                    <td>@aporte.Data.ToString("dd/MM/yyyy")</td>
+                                    <td>@aporte.Observacao</td>
+                                    <td class="text-end mc-num">@aporte.Valor.ToString("c")</td>
+                                    <td class="text-end">
+                                        <form asp-action="RemoverAporte" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@aporte.Id" />
+                                            <input type="hidden" name="sonhoId" value="@Model.Id" />
+                                            <button type="submit" class="btn btn-sm btn-link text-danger" aria-label="Remover aporte" title="Remover aporte">
+                                                <i class="fa fa-trash-can"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted mb-0">Nenhum aporte registrado ainda. Comece a guardar no cofrinho.</p>
+            }
+        </div>
+    </div>
+</div>

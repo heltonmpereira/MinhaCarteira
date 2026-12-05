@@ -1,0 +1,96 @@
+@using MinhaCarteira.AppCliente.Models.Interface;
+@using MinhaCarteira.AppCliente.ViewModel.Base;
+@using MinhaCarteira.AppCliente.ViewModel;
+@model ListaBaseViewModel<SonhoViewModel>
+
+@{
+    ViewData["Title"] = "Sonhos & Planos";
+    ViewData["Icone"] = "<i class='fa fa-bullseye fa-lg d-inline'></i>";
+    ViewData["LinkNovo"] = Url.Action("Incluir");
+
+    var filtro = Model?.FiltroViewModel;
+    await Html.RenderPartialAsync("_PartialFiltro", filtro);
+
+    @section Scripts {
+        <script src="~/lib/dompurify/purify.min.js" asp-append-version="true"></script>
+        <script src="~/js/views/paginacao.js" asp-append-version="true"></script>
+    }
+}
+
+@if ((ViewBag?.RetornoApi == null || ViewBag?.RetornoApi.BemSucedido) && (Model == null || !Model.Itens.Any()))
+{
+    <asp-alerta-vazio class="col-11 mx-auto mt-4 p-4 rounded-3 border shadow-sm" criterio="filtro" titulo="Sonhos & Planos" icone-botao-cadastrar="fa-bullseye" texto-botao-cadastrar="Nova meta" />
+}
+else
+{
+    var classBotao = ViewBag.Theme == "dark" ? string.Empty : "-outline";
+
+    <div class="row col-sm-11 mx-auto p-0 g-3 pt-4">
+        @foreach (var item in Model.Itens)
+        {
+            var pct = (int)Math.Round(item.PercentualConcluido);
+            var pctBarra = Math.Min(100, Math.Max(0, pct));
+
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="mc-goal">
+                    <div class="mc-goal__head">
+                        <span class="mc-goal__icon"><i class="fa fa-bullseye"></i></span>
+                        <span class="flex-grow-1">
+                            <a class="mc-goal__title text-decoration-none" asp-action="Detalhes" asp-route-id="@item.Id">@item.Nome</a>
+                            @if (!string.IsNullOrWhiteSpace(item.Descricao))
+                            {
+                                <p class="mc-goal__desc">@item.Descricao</p>
+                            }
+                        </span>
+                        <span class="mc-goal__pct @(item.Concluido ? "mc-goal__pct--done" : "")">@pct%</span>
+                    </div>
+
+                    <div class="mc-goal__progress" title="@pct% concluído">
+                        @if (pctBarra > 0)
+                        {
+                            <span class="mc-goal__bar @(item.Concluido ? "mc-goal__bar--done" : "") w@(pctBarra)pct"></span>
+                        }
+                    </div>
+
+                    <div class="mc-goal__meta">
+                        <span title="Aportado">@item.ValorAportado.ToString("c")</span>
+                        <span title="Alvo">@item.ValorAlvo.ToString("c")</span>
+                    </div>
+
+                    <div class="mc-goal__foot">
+                        <a class="btn btn-sm @(classBotao)primary" asp-action="Detalhes" asp-route-id="@item.Id">
+                            <i class="fa fa-piggy-bank"></i> Aportar
+                        </a>
+
+                        @if (item.Prazo.HasValue)
+                        {
+                            <span class="mc-goal__prazo text-muted">
+                                <i class="fa fa-calendar-day"></i> @item.Prazo.Value.ToString("dd/MM/yyyy")
+                            </span>
+                        }
+
+                        <div class="dropdown ms-auto">
+                            <button class="btn btn-sm btn-link text-decoration-none" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Ações da meta">
+                                <i class="fa-solid fa-ellipsis-vertical"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li>
+                                    <a class="dropdown-item" asp-action="Alterar" asp-route-id="@item.Id"><i class="fa fa-pen-to-square"></i> Alterar</a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-action="Clonar" asp-route-id="@item.Id"><i class="fa fa-clone"></i> Clonar</a>
+                                </li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li>
+                                    <a class="dropdown-item text-danger" asp-action="Deletar" asp-route-id="@item.Id"><i class="fa fa-trash-can"></i> Remover</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    await Html.RenderPartialAsync("_PartialPaginacao", Model.Itens);
+}
