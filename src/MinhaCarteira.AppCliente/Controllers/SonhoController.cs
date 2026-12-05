@@ -24,6 +24,33 @@ public class SonhoController(
 
     protected override string OrdenacaoPadrao { get; set; } = "Nome";
 
+    public override async Task<IActionResult> Index(int page = 1)
+    {
+        var retorno = await base.Index(page);
+        await CarregarGamificacao();
+        return retorno;
+    }
+
+    public override async Task<IActionResult> IndexPaginado()
+    {
+        var retorno = await base.IndexPaginado();
+        await CarregarGamificacao();
+        return retorno;
+    }
+
+    private async Task CarregarGamificacao()
+    {
+        try
+        {
+            var resposta = await Servico.ObterGamificacao();
+            ViewBag.Gamificacao = resposta?.Dados;
+        }
+        catch
+        {
+            ViewBag.Gamificacao = null;
+        }
+    }
+
     public override async Task<IActionResult> Detalhes(Guid id)
     {
         try

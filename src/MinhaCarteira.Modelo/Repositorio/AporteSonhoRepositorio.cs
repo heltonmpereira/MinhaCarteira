@@ -46,4 +46,16 @@ public class AporteSonhoRepositorio(IDbContext contexto)
             .ToListAsync()
             .ConfigureAwait(false);
     }
+
+    public async Task<IList<AporteSonho>> ObterTodos()
+    {
+        var consulta = AplicarFiltroProprietarioAtual(
+            Tabela.AsNoTracking().Where(w => !w.Deletado));
+
+        return await consulta
+            .OrderByDescending(o => o.Data)
+            .ThenByDescending(o => o.DataCriacao)
+            .ToListAsync()
+            .ConfigureAwait(false);
+    }
 }

@@ -164,5 +164,16 @@
         com o cofrinho: formulário de aporte manual (Valor/Data/Observação) e tabela de aportes com remoção,
         além de `PercentualConcluido`/`ValorRestante` calculados no `SonhoViewModel`. EditorTemplate/DisplayTemplate
         e formulários com `data-rascunho` (autosave) e `.mc-form-section`. Estilos em `design-tokens.css`.
-- [ ] **T15.3** Gamificação (streaks, conquistas, marcos).
-- [ ] **T15.4** Notificações/lembretes de aporte e conquistas.
+- [x] **T15.3** Gamificação (streaks, conquistas, marcos).
+      → Calculada em tempo real (sem novas tabelas) pelo `GamificacaoSonhoHelper` a partir de `Sonho`/`AporteSonho`:
+        streak de meses consecutivos poupando, 7 conquistas (primeiro aporte, cofrinho firme, disciplina, meta
+        concluída, colecionador, aporte significativo, poupador dedicado) com progresso. Modelo `SonhoGamificacao`
+        na Definição, espelho `SonhoGamificacaoViewModel` no AppCliente, `ObterGamificacao()` no `ISonhoServico`
+        (via `ObterTodos()` nos repositórios) e endpoint `[HttpGet("gamificacao")]` no AppServer + `ISonhoRefit`.
+        Painel (`.mc-streak`/`.mc-achievements`/`.mc-achievement`) renderizado no `Views\Sonho\Index.cshtml` e
+        estilos adicionados ao `design-tokens.css`.
+- [x] **T15.4** Notificações/lembretes de aporte e conquistas.
+      → Avisos in-app gerados em tempo real pelo `GamificacaoSonhoHelper.MontarAvisos` (sem metas, meta concluída,
+        streak interrompido, mês sem aporte, prazo vencido/próximo em ≤30d e progresso ≥75%), com tipo
+        `info`/`sucesso`/`alerta`. Renderizados na listagem em `.mc-notices`/`.mc-notice` com `aria-live="polite"`
+        e link "Ver meta" para a tela de detalhes.

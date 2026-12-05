@@ -11,4 +11,5 @@ public interface IAporteSonhoRepositorio : IRepositorio<AporteSonho, Guid>
     Task<decimal> SomarPorSonho(Guid sonhoId);
     Task<IList<Guid>> ObterSonhoIds(Guid[] aporteIds);
     Task<IList<AporteSonho>> ObterPorSonho(Guid sonhoId);
+    Task<IList<AporteSonho>> ObterTodos();
 }
