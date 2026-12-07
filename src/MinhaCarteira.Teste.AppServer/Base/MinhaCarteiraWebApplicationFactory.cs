@@ -36,7 +36,7 @@ public class MinhaCarteiraWebApplicationFactory : WebApplicationFactory<Startup>
         builder.ConfigureAppConfiguration(cfg =>
         {
             cfg.SetBasePath(Path.GetDirectoryName(Assembly.GetEntryAssembly().Location));
-            cfg.AddJsonFile("appSettingsTest.json", false);
+            cfg.AddJsonFile("appsettingsTest.json", false);
 
             // Sobrescreve a connection string com o PostgreSQL do container (maior prioridade).
             cfg.AddInMemoryCollection(new Dictionary<string, string>
