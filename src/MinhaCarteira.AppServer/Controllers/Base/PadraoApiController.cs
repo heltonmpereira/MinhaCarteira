@@ -65,7 +65,7 @@ public abstract class PadraoApiController<TServico> : ControllerBase
     {
         if (!Guid.TryParse(IdUsuarioLogado, out var id))
             return;
-        
+
         Guid? idOrganizacao = Guid.TryParse(IdOrganizacaoUsuarioLogado, out var org)
             ? org
             : null;
@@ -78,9 +78,15 @@ public abstract class PadraoApiController<TServico> : ControllerBase
             proprietarioOpcional.ProprietarioId = id;
 
         if (item is IOrganizacao organizacao)
+        {
+            organizacao.CriadoPorUsuarioId = id;
             organizacao.OrganizacaoId = idOrganizacao;
+        }
         else if (item is IOrganizacaoOpcional organizacaoOpcional && podeSobrescreverOpcional)
+        {
+            organizacaoOpcional.CriadoPorUsuarioId = id;
             organizacaoOpcional.OrganizacaoId = idOrganizacao;
+        }
     }
 
     protected IActionResult ConfrontarUsuarioLogadoEProprietario<TEntidade>(

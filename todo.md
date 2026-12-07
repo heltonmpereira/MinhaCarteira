@@ -4,8 +4,9 @@
 mantendo o **Usuário** como identidade e autoria. Habilita finanças compartilhadas
 (casal/família) e centraliza o isolamento multi-tenant, reduzindo superfície de IDOR.
 
-**Status geral:** Em andamento — Fases 1 e 2 concluídas (modelo aditivo + backfill executado e
-validado em dev). Próximo: Fase 3 (chokepoints de leitura/escrita).
+**Status geral:** Em andamento — Fases 1, 2 e 3 concluídas (modelo aditivo + backfill validado +
+chokepoints de leitura/escrita migrados para Organização). Próximo: Fase 4 (papel escopado à
+organização).
 **Última atualização:** 2026-12-08
 
 ## Legenda
@@ -64,19 +65,19 @@ Replicar o padrão nas demais entidades (lote, migration `20261207183252_Proprie
 ## Fase 3 — Chokepoints (comportamental)
 Ordem recomendada: **escrita primeiro (dual-write), depois leitura** — evita janela em que
 registros novos ficam invisíveis.
-- [ ] **3.1 Escrita (dual-write):** preencher `OrganizacaoId` + `CriadoPorUsuarioId` na criação,
+- [x] **3.1 Escrita (dual-write):** preencher `OrganizacaoId` + `CriadoPorUsuarioId` na criação,
       mantendo `ProprietarioId`
       - `PadraoApiController.AtribuirItemAoUsuarioLogado`
       - Controllers AppCliente (`CategoriaPessoal`, `Categoria`, `InstituicaoFinanceira`)
       - Serviços (`ImportarArquivoServico`, `ConciliacaoBancariaServico`, `ImportacaoExtrato`)
       - `ContaBancariaRepositorio.Reordenar`
-- [ ] **3.2 Leitura base:** `ProprietarioAtual` → ler claim `OrganizacaoId`;
+- [x] **3.2 Leitura base:** `ProprietarioAtual` → ler claim `OrganizacaoId`;
       `BaseRepositorio.AplicarFiltroProprietarioAtual` → refletir `OrganizacaoId`
-- [ ] **3.3 Filtros explícitos:** `ContaBancariaRepositorio`, `AgendamentoParcelaRepositorio`,
+- [x] **3.3 Filtros explícitos:** `ContaBancariaRepositorio`, `AgendamentoParcelaRepositorio`,
       `RelatorioRepositorio` (+ `RelatorioController` passar id de organização)
-- [ ] **3.4 Posse:** `ValidarPosseAttribute` / `PropriedadeValidacaoPosse` / `IdValidacaoPosse` →
+- [x] **3.4 Posse:** `ValidarPosseAttribute` / `PropriedadeValidacaoPosse` / `IdValidacaoPosse` →
       `OrganizacaoId`
-- [ ] **3.5 Trigger:** `ContaBancariaTrigger` (consulta por proprietário) → organização
+- [x] **3.5 Trigger:** `ContaBancariaTrigger` (consulta por proprietário) → organização
 
 ## Fase 4 — Papel escopado à organização
 - [ ] Adicionar `OrganizacaoId` em `Papel` (ou escopar via `UsuarioPapel`)

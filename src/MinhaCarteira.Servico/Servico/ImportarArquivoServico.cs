@@ -77,7 +77,7 @@ public class ImportarArquivoServico(
             ContaBancariaId = itens.FirstOrDefault()!.ContaBancariaId,
             ProprietarioId = itens.FirstOrDefault()!.ProprietarioId,
             OrganizacaoId = itens.FirstOrDefault()!.OrganizacaoId,
-            CriadoPorUsuarioId = itens.FirstOrDefault()!.OrganizacaoId
+            CriadoPorUsuarioId = itens.FirstOrDefault()!.ProprietarioId
         };
         var importDb = await Incluir(import);
         movimentosValidos.ForEach(f => f.ImportarArquivoId = importDb.Dados.Id);
