@@ -28,5 +28,19 @@ public class ContaBancariaMap : BaseMap<ContaBancaria, Guid>
             .WithMany()
             .HasForeignKey(f => f.InstituicaoFinanceiraId)
             .OnDelete(DeleteBehavior.NoAction);
+
+        builder
+            .HasOne(h => h.Organizacao)
+            .WithMany()
+            .HasForeignKey(f => f.OrganizacaoId)
+            .OnDelete(DeleteBehavior.NoAction);
+
+        builder
+            .HasOne(h => h.CriadoPorUsuario)
+            .WithMany()
+            .HasForeignKey(f => f.CriadoPorUsuarioId)
+            .OnDelete(DeleteBehavior.NoAction);
+
+        builder.HasIndex(i => i.OrganizacaoId);
     }
 }

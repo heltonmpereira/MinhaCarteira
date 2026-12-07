@@ -16,7 +16,7 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205001941_SonhoAporteSonho";
+    public override string LastMigrationId => "20261207181340_ContaBancariaMigration";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -491,6 +491,9 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("character varying(50)");
 
+                b.Property<Guid?>("CriadoPorUsuarioId")
+                    .HasColumnType("uuid");
+
                 b.Property<DateTime?>("DataAlteracao")
                     .HasColumnType("timestamp without time zone");
 
@@ -518,6 +521,9 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                     .HasColumnType("integer")
                     .HasDefaultValue(0);
 
+                b.Property<Guid?>("OrganizacaoId")
+                    .HasColumnType("uuid");
+
                 b.Property<Guid>("ProprietarioId")
                     .HasColumnType("uuid");
 
@@ -531,7 +537,11 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
+                b.HasIndex("CriadoPorUsuarioId");
+
                 b.HasIndex("InstituicaoFinanceiraId");
+
+                b.HasIndex("OrganizacaoId");
 
                 b.HasIndex("ProprietarioId");
 
@@ -1679,11 +1689,21 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.ContaBancaria", b =>
             {
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Usuario", "CriadoPorUsuario")
+                    .WithMany()
+                    .HasForeignKey("CriadoPorUsuarioId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
                 b.HasOne("MinhaCarteira.Definicao.Entidade.InstituicaoFinanceira", "InstituicaoFinanceira")
                     .WithMany()
                     .HasForeignKey("InstituicaoFinanceiraId")
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
+
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Organizacao", "Organizacao")
+                    .WithMany()
+                    .HasForeignKey("OrganizacaoId")
+                    .OnDelete(DeleteBehavior.NoAction);
 
                 b.HasOne("MinhaCarteira.Definicao.Entidade.Usuario", "Proprietario")
                     .WithMany()
@@ -1691,7 +1711,11 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
+                b.Navigation("CriadoPorUsuario");
+
                 b.Navigation("InstituicaoFinanceira");
+
+                b.Navigation("Organizacao");
 
                 b.Navigation("Proprietario");
             });
