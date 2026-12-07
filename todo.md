@@ -4,8 +4,8 @@
 mantendo o **Usuário** como identidade e autoria. Habilita finanças compartilhadas
 (casal/família) e centraliza o isolamento multi-tenant, reduzindo superfície de IDOR.
 
-**Status geral:** Em andamento — Fase 1: piloto `ContaBancaria` concluído (modelo + migration aplicada).
-Próximo: replicar nas demais entidades.
+**Status geral:** Em andamento — Fases 1 e 2 concluídas (modelo aditivo + backfill executado e
+validado em dev). Próximo: Fase 3 (chokepoints de leitura/escrita).
 **Última atualização:** 2026-12-08
 
 ## Legenda
@@ -34,25 +34,32 @@ Entidade piloto: **`ContaBancaria`**
 - [x] Aplicar migration (dev)
 - [ ] Validar leitura/escrita básica da entidade
 
-Replicar o padrão nas demais entidades:
-- [ ] Agendamento
-- [ ] AporteSonho
-- [ ] Arquivo (opcional)
-- [ ] CentroClassificacao
-- [ ] ConciliacaoBancaria
-- [ ] Categoria (opcional)
-- [ ] DashboardMonitor
-- [ ] ImportarArquivo
-- [ ] MovimentoBancario
-- [ ] Pessoa
-- [ ] RegraImportacao
-- [ ] Sonho
+Replicar o padrão nas demais entidades (lote, migration `20261207183252_PropriedadeParaOrganizacaoMigration`):
+- [x] Agendamento
+- [x] AporteSonho
+- [x] Arquivo (opcional)
+- [x] CentroClassificacao
+- [x] ConciliacaoBancaria
+- [x] Categoria (opcional)
+- [x] DashboardMonitor
+- [x] ImportarArquivo
+- [x] MovimentoBancario
+- [x] Pessoa
+- [x] RegraImportacao
+- [x] Sonho
 
-## Fase 2 — Backfill
-- [ ] Escrever script SQL de backfill por tabela (derivar de `Usuario.OrganizacaoId`)
-- [ ] Executar em dev e validar contagens
-- [ ] Definir plano de rollback
-- [ ] Documentar ordem de execução (backfill ANTES de mudar a leitura)
+## Fase 2 — Backfill (concluída)
+- [x] Escrever script SQL de backfill por tabela (derivar de `Usuario.OrganizacaoId`)
+- [x] Executar em dev e validar contagens
+- [x] Definir plano de rollback
+- [x] Documentar ordem de execução (backfill ANTES de mudar a leitura)
+
+> Script versionado em `src/Arquivos/backfill_organizacao.sql`. Executado pelo usuário (dev) com
+> sucesso. Resultado (total / sem_org / sem_autor): ContaBancaria 50/0/0, Agendamento 114/0/0,
+> AporteSonho 0/0/0, Arquivo 1/0/0, Categoria 255/2/2, CentroClassificacao 33/0/0,
+> ConciliacaoBancaria 7459/0/0, DashboardMonitor 12/0/0, ImportarArquivo 25/0/0,
+> MovimentoBancario 7500/0/0, Pessoa 103/0/0, RegraImportacao 50/0/0, Sonho 0/0/0.
+> As 2 linhas sem organização em `Categoria` são registros globais legítimos (`ProprietarioId` nulo).
 
 ## Fase 3 — Chokepoints (comportamental)
 - [ ] `ProprietarioAtual` → ler claim `OrganizacaoId` (hoje: `UsuarioId`)
@@ -90,3 +97,12 @@ Replicar o padrão nas demais entidades:
 - **2026-12-08** — Migration aplicada no banco (dev) pelo usuário. Decisões da Fase 0 (itens 2 e 3)
   fechadas. Adotada convenção: substituir `dotnet build` por instruções de teste manual, já que o
   app em execução bloqueia o build.
+- **2026-12-08** — Fase 1 concluída: entidades+map em lote (12) geraram a migration
+  `20261207183252_PropriedadeParaOrganizacaoMigration` (12 tabelas, colunas nullable, índices e FKs
+  para `Organizacao`/`Usuario`, `Down` presente). Total: **13 entidades** com `OrganizacaoId`/
+  `CriadoPorUsuarioId`.
+- **2026-12-08** — Fase 2 (backfill) concluída. Script versionado em
+  `src/Arquivos/backfill_organizacao.sql` (transação única, idempotente, com passos de pré-checagem,
+  validação e rollback). Usuário executou em dev: 26 colunas novas confirmadas e contagens
+  validadas — `sem_org = 0` nas 11 tabelas com proprietário obrigatório; apenas 2 registros globais
+  legítimos em `Categoria`. Backfill ocorre ANTES de mudar a leitura (Fase 3).
