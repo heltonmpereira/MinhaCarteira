@@ -115,3 +115,12 @@ registros novos ficam invisíveis.
   validação e rollback). Usuário executou em dev: 26 colunas novas confirmadas e contagens
   validadas — `sem_org = 0` nas 11 tabelas com proprietário obrigatório; apenas 2 registros globais
   legítimos em `Categoria`. Backfill ocorre ANTES de mudar a leitura (Fase 3).
+- **2026-12-08** — Fase 3 (chokepoints) concluída e validada pelo assistente no commit
+  `8aca9e4`. Escrita faz dual-write (`OrganizacaoId` + `CriadoPorUsuarioId`, mantendo
+  `ProprietarioId`); leitura base passa a usar a claim `OrganizacaoId` (`ProprietarioAtual`,
+  `BaseRepositorio`); filtros explícitos (`ContaBancariaRepositorio`, `AgendamentoParcelaRepositorio`,
+  `RelatorioRepositorio`/`RelatorioController`), posse (`ValidarPosseAttribute` default
+  `OrganizacaoId`) e trigger (`ContaBancariaTrigger`) migrados. Correções aplicadas após revisão:
+  `AtribuirItemAoUsuarioLogado` agora seta `CriadoPorUsuarioId`; `BaseRepositorio.ehOpcional` usa
+  `IOrganizacaoOpcional`; `ImportarArquivoServico` usa `ProprietarioId` como autoria. Re-rodar o
+  backfill (idempotente) após esta fase.
