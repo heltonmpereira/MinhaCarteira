@@ -64,7 +64,7 @@ public class IsolamentoDadosUsuarioTest(TestFixture fixture)
 
         // B não pode REMOVER o registro de A
         var (statusRemocao, _) = await _client
-            .EnviarDeleteComStatusAsync<RespostaServico<int>>($"{Rota}/{idCentroA}", tokenB);
+            .EnviarDeleteComStatusAsync<RespostaServico<int?>>($"{Rota}/{idCentroA}", tokenB);
         Assert.NotEqual(HttpStatusCode.OK, statusRemocao);
 
         // A continua com acesso e o dado permanece intacto

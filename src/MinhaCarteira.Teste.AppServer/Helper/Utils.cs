@@ -206,17 +206,18 @@ public static class Utils
         var papel = papeis.Corpo?.Dados?.FirstOrDefault(p => p.Id == papelId)
             ?? throw new InvalidOperationException($"Papel '{papelId}' não encontrado via API.");
 
-        var usuariosExistentes = papel.Usuarios ?? new List<UsuarioPapel>();
+        var usuariosExistentes = papel.Usuarios ?? [];
         var ids = usuariosExistentes
             .Select(u => u.UsuarioId)
             .Append(usuarioId)
             .Distinct()
             .ToArray();
 
-        var queryIds = string.Join("&", ids.Select(id => $"idsUsuario={id}"));
-        var rota = $"/api/Papel/atualizar-usuarios?id={papelId}&{queryIds}";
+        var queryIds = $"&idsUsuario=[{string.Join(",", ids.Select(id => $"{id}"))}]";
+        //var rota = $"/api/Papel/atualizar-usuarios?id={papelId}&{queryIds}";
+        var rota = $"/api/Papel/atualizar-usuarios?id={papelId}";
 
-        var retorno = await client.EnviarPutComStatusAsync<RespostaServico<Papel>>(rota, new { }, token);
+        var retorno = await client.EnviarPutComStatusAsync<RespostaServico<Papel>>(rota, ids, token);
         if (!retorno.Corpo.BemSucedido)
             throw new InvalidOperationException(
                 $"Falha ao atribuir o papel '{papelId}' ao usuário '{usuarioId}': {retorno.Corpo.Mensagem}");
