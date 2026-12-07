@@ -3,7 +3,7 @@ using MinhaCarteira.Definicao.Interface.Entidade;
 
 namespace MinhaCarteira.Definicao.Entidade;
 
-public class RegraImportacao : IEntidade<Guid>, IProprietario
+public class RegraImportacao : IEntidade<Guid>, IProprietario, IOrganizacao
 {
     public Guid Id { get; set; }
     public string Nome { get; set; }

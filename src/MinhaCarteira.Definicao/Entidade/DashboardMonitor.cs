@@ -5,7 +5,7 @@ using MinhaCarteira.Definicao.Interface.Entidade;
 
 namespace MinhaCarteira.Definicao.Entidade;
 
-public class DashboardMonitor : IEntidade<Guid>, IProprietario
+public class DashboardMonitor : IEntidade<Guid>, IProprietario, IOrganizacao
 {
     public Guid Id { get; set; }
     public string Titulo { get; set; }

@@ -62,13 +62,21 @@ Replicar o padrão nas demais entidades (lote, migration `20261207183252_Proprie
 > As 2 linhas sem organização em `Categoria` são registros globais legítimos (`ProprietarioId` nulo).
 
 ## Fase 3 — Chokepoints (comportamental)
-- [ ] `ProprietarioAtual` → ler claim `OrganizacaoId` (hoje: `UsuarioId`)
-- [ ] `BaseRepositorio.AplicarFiltroProprietarioAtual` → filtrar por `OrganizacaoId`
-- [ ] `AtribuirItemAoUsuarioLogado` → setar `OrganizacaoId` + `CriadoPorUsuarioId`
-- [ ] `ValidarPosseAttribute` / `PropriedadeValidacaoPosse` → apontar para `OrganizacaoId`
-- [ ] Serviços que recebem `proprietarioId` explícito → alimentar com id de organização
-- [ ] `RelatorioRepositorio` (filtros `ProprietarioId == ...`) → organização
-- [ ] `ContaBancariaTrigger` (consulta por proprietário) → organização
+Ordem recomendada: **escrita primeiro (dual-write), depois leitura** — evita janela em que
+registros novos ficam invisíveis.
+- [ ] **3.1 Escrita (dual-write):** preencher `OrganizacaoId` + `CriadoPorUsuarioId` na criação,
+      mantendo `ProprietarioId`
+      - `PadraoApiController.AtribuirItemAoUsuarioLogado`
+      - Controllers AppCliente (`CategoriaPessoal`, `Categoria`, `InstituicaoFinanceira`)
+      - Serviços (`ImportarArquivoServico`, `ConciliacaoBancariaServico`, `ImportacaoExtrato`)
+      - `ContaBancariaRepositorio.Reordenar`
+- [ ] **3.2 Leitura base:** `ProprietarioAtual` → ler claim `OrganizacaoId`;
+      `BaseRepositorio.AplicarFiltroProprietarioAtual` → refletir `OrganizacaoId`
+- [ ] **3.3 Filtros explícitos:** `ContaBancariaRepositorio`, `AgendamentoParcelaRepositorio`,
+      `RelatorioRepositorio` (+ `RelatorioController` passar id de organização)
+- [ ] **3.4 Posse:** `ValidarPosseAttribute` / `PropriedadeValidacaoPosse` / `IdValidacaoPosse` →
+      `OrganizacaoId`
+- [ ] **3.5 Trigger:** `ContaBancariaTrigger` (consulta por proprietário) → organização
 
 ## Fase 4 — Papel escopado à organização
 - [ ] Adicionar `OrganizacaoId` em `Papel` (ou escopar via `UsuarioPapel`)

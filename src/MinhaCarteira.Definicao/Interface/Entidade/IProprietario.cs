@@ -11,3 +11,11 @@ public interface IProprietarioOpcional
 {
     Guid? ProprietarioId { get; set; }
 }
+
+public interface IOrganizacao
+{
+    Guid? OrganizacaoId { get; set; }
+    Guid? CriadoPorUsuarioId { get; set; }
+}
+
+public interface IOrganizacaoOpcional : IOrganizacao { }

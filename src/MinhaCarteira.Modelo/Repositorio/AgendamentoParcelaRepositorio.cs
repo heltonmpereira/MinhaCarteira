@@ -21,7 +21,7 @@ public class AgendamentoParcelaRepositorio(IDbContext contexto)
         if (proprietarioId is null)
             return source;
 
-        return source.Where(p => p.Agendamento.ProprietarioId == proprietarioId.Value);
+        return source.Where(p => p.Agendamento.OrganizacaoId == proprietarioId.Value);
     }
 
     protected override IQueryable<AgendamentoParcela> AdicionarIncludes(IQueryable<AgendamentoParcela> source, params object[] args)

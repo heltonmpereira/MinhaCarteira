@@ -57,9 +57,9 @@ public class ContaBancariaServico(IContaBancariaRepositorio repositorio)
         return retorno;
     }
 
-    public async Task<IRespostaServico<bool>> Reordenar(Guid[] idsOrdenados, Guid proprietarioId)
+    public async Task<IRespostaServico<bool>> Reordenar(Guid[] idsOrdenados, Guid organizacaoId)
     {
-        var itemDb = await Repositorio.Reordenar(idsOrdenados, proprietarioId);
+        var itemDb = await Repositorio.Reordenar(idsOrdenados, organizacaoId);
         var retorno = new RespostaServico<bool>(itemDb)
         {
             BemSucedido = itemDb,

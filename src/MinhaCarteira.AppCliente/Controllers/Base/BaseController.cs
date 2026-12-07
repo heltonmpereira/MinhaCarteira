@@ -28,6 +28,7 @@ public abstract class BaseController<T, TPK, TServico> : PadraoController, ICont
     protected virtual bool ExibirRegistrosDeletados { get; set; } = false;
     protected IHttpContextAccessor _httpContextAcessor;
     protected Guid IdUsuarioLogado { get; }
+    protected Guid IdOrganizacaoUsuarioLogado { get; }
     protected virtual string OrdenacaoPadrao { get; set; }
     protected virtual int ItensPorPaginaPadrao { get; set; } = 100;
 
@@ -49,8 +50,16 @@ public abstract class BaseController<T, TPK, TServico> : PadraoController, ICont
             .FindFirst("UsuarioId")?
             .Value;
 
+        var idOrganizacaoUsuarioLogado = httpContextAccessor.HttpContext?
+            .User
+            .FindFirst("OrganizacaoId")?
+            .Value;
+
         if (!string.IsNullOrWhiteSpace(idUsuarioLogado))
             IdUsuarioLogado = Guid.Parse(idUsuarioLogado);
+
+        if (!string.IsNullOrWhiteSpace(idOrganizacaoUsuarioLogado))
+            IdOrganizacaoUsuarioLogado = Guid.Parse(idOrganizacaoUsuarioLogado);
     }
     protected BaseController(TServico servico, IHttpContextAccessor httpContextAccessor) : this(httpContextAccessor)
     {

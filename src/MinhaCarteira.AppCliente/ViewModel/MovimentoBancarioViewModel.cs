@@ -98,6 +98,8 @@ public class MovimentoBancarioViewModel : BaseViewModel, IEntidade<Guid>
     public ConciliacaoBancariaMovimentoViewModel ConciliacaoBancariaMovimento { get; set; }
 
     public Guid ProprietarioId { get; set; }
+    public Guid? OrganizacaoId { get; set; }
+    public Guid? CriadoPorUsuarioId { get; set; }
 
     public bool Deletado { get; set; }
 

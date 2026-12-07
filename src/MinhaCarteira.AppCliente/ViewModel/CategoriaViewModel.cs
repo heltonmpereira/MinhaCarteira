@@ -19,6 +19,8 @@ public class CategoriaViewModel : BaseViewModel, IEntidade<Guid>
     public bool IgnorarMovimentacoes { get; set; }
 
     public Guid? ProprietarioId { get; set; }
+    public Guid? OrganizacaoId { get; set; }
+    public Guid? CriadoPorUsuarioId { get; set; }
 
     [DisplayName("Categoria pai")]
     public Guid? CategoriaPaiId { get; set; }

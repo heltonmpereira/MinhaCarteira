@@ -42,6 +42,7 @@ public class ImportacaoExtrato(FileUploadModel model)
 
     public async Task<List<MovimentoBancario>> ExtrairRegistros(
         Guid proprietarioId,
+        Guid? organizacaoId,
         IList<RegraImportacao> regras,
         Pessoa pessoaPadrao,
         Categoria categoriaPadrao,
@@ -49,8 +50,8 @@ public class ImportacaoExtrato(FileUploadModel model)
     {
         return Path.GetExtension(model.NomeArquivo)?.ToLower() switch
         {
-            ".ofx" => await ExtrairRegistrosOfx(proprietarioId, regras, pessoaPadrao, categoriaPadrao, centroClassificacaoPadrao),
-            _ => await ExtrairRegistrosCsv(proprietarioId, regras, pessoaPadrao, categoriaPadrao, centroClassificacaoPadrao),
+            ".ofx" => await ExtrairRegistrosOfx(proprietarioId, organizacaoId, regras, pessoaPadrao, categoriaPadrao, centroClassificacaoPadrao),
+            _ => await ExtrairRegistrosCsv(proprietarioId, organizacaoId, regras, pessoaPadrao, categoriaPadrao, centroClassificacaoPadrao),
         };
     }
 
@@ -99,6 +100,7 @@ public class ImportacaoExtrato(FileUploadModel model)
 
     private async Task<List<MovimentoBancario>> ExtrairRegistrosOfx(
         Guid proprietarioId,
+        Guid? organizacaoId,
         IList<RegraImportacao> regras,
         Pessoa pessoaPadrao,
         Categoria categoriaPadrao,
@@ -111,7 +113,9 @@ public class ImportacaoExtrato(FileUploadModel model)
             .Descendants("STMTTRN")
             .Select(s => new MovimentoBancario
             {
+                OrganizacaoId = organizacaoId,
                 ProprietarioId = proprietarioId,
+                CriadoPorUsuarioId = proprietarioId,
                 ContaBancariaId = model.ContaBancariaId,
                 Descricao = s.Element("MEMO")?.Value,
                 TipoMovimento = string.IsNullOrWhiteSpace(s.Element("TRNTYPE")?.Value)
@@ -138,6 +142,7 @@ public class ImportacaoExtrato(FileUploadModel model)
 
     private async Task<List<MovimentoBancario>> ExtrairRegistrosCsv(
         Guid proprietarioId,
+        Guid? organizacaoId,
         IList<RegraImportacao> regras,
         Pessoa pessoaPadrao,
         Categoria categoriaPadrao,
@@ -188,7 +193,9 @@ public class ImportacaoExtrato(FileUploadModel model)
                 var mov = new MovimentoBancario
                 {
                     Competencia = string.Empty,
+                    OrganizacaoId = organizacaoId,
                     ProprietarioId = proprietarioId,
+                    CriadoPorUsuarioId = proprietarioId,
                     ContaBancariaId = model.ContaBancariaId,
                 };
 

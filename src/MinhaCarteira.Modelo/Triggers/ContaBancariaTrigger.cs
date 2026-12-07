@@ -76,7 +76,7 @@ public class ContaBancariaTrigger : IAfterSaveTrigger<ContaBancaria>
     public async Task AfterSave(ITriggerContext<ContaBancaria> context, CancellationToken cancellationToken)
     {
         var contasBancarias = await _dbContext.ContasBancarias
-            .Where(w => w.ProprietarioId == context.Entity.ProprietarioId)
+            .Where(w => w.OrganizacaoId == context.Entity.OrganizacaoId)
             .ToListAsync(cancellationToken);
 
         _dbContext.ChangeTracker.Clear();

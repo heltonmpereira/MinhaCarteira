@@ -22,8 +22,8 @@ public abstract class PadraoApiController<TServico> : ControllerBase
     protected bool UsuarioEhSuperAdmin { get; }
     protected string IdOrganizacaoUsuarioLogado { get; }
     protected virtual bool IgnorarValidacaoPosse { get; }
-    protected virtual string IdValidacaoPosse => IdUsuarioLogado;
-    protected virtual string PropriedadeValidacaoPosse => "ProprietarioId";
+    protected virtual string IdValidacaoPosse => IdOrganizacaoUsuarioLogado;
+    protected virtual string PropriedadeValidacaoPosse => "OrganizacaoId";
     protected virtual TipoFiltroRegistroEnum FiltroRegistros { get; set; } = TipoFiltroRegistroEnum.FiltrarPorUsuarioLogado;
     public IHttpContextAccessor HttpContextAccessor { get; }
 
@@ -65,6 +65,10 @@ public abstract class PadraoApiController<TServico> : ControllerBase
     {
         if (!Guid.TryParse(IdUsuarioLogado, out var id))
             return;
+        
+        Guid? idOrganizacao = Guid.TryParse(IdOrganizacaoUsuarioLogado, out var org)
+            ? org
+            : null;
 
         var podeSobrescreverOpcional = !(UsuarioEhSuperAdmin || User.IsInRole("admin"));
 
@@ -72,6 +76,11 @@ public abstract class PadraoApiController<TServico> : ControllerBase
             proprietario.ProprietarioId = id;
         else if (item is IProprietarioOpcional proprietarioOpcional && podeSobrescreverOpcional)
             proprietarioOpcional.ProprietarioId = id;
+
+        if (item is IOrganizacao organizacao)
+            organizacao.OrganizacaoId = idOrganizacao;
+        else if (item is IOrganizacaoOpcional organizacaoOpcional && podeSobrescreverOpcional)
+            organizacaoOpcional.OrganizacaoId = idOrganizacao;
     }
 
     protected IActionResult ConfrontarUsuarioLogadoEProprietario<TEntidade>(

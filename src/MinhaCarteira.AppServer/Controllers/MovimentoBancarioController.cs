@@ -26,7 +26,7 @@ public class MovimentoBancarioController(IMovimentoBancarioServico servico, IHtt
     [HttpPost]
     [ValidarPosse]
     public async Task<IActionResult> ConciliarMovimento(Guid idMovimento, string idParcelas) =>
-        await Servico.ConciliarMovimento(new Guid(IdUsuarioLogado), idMovimento, idParcelas).ToResult();
+        await Servico.ConciliarMovimento(new Guid(IdUsuarioLogado), new Guid(IdOrganizacaoUsuarioLogado), idMovimento, idParcelas).ToResult();
 
     [Route("remover-transferencia-bancaria")]
     [HttpPost]

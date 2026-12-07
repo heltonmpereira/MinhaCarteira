@@ -3,7 +3,7 @@ using MinhaCarteira.Definicao.Interface.Entidade;
 
 namespace MinhaCarteira.Definicao.Entidade;
 
-public class Pessoa : IEntidade<Guid>, IProprietario
+public class Pessoa : IEntidade<Guid>, IProprietario, IOrganizacao
 {
     public Guid Id { get; set; }
     public string IdAuxiliar { get; set; }

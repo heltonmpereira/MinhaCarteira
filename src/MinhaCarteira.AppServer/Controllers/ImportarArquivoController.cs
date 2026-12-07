@@ -25,6 +25,7 @@ public class ImportarArquivoController(IImportarArquivoServico servico, IHttpCon
             return new FalhaValidacaoUsuarioResult();
 
         model.ProprietarioId = idProprietario;
+        model.OrganizacaoId = Guid.TryParse(IdOrganizacaoUsuarioLogado, out var org) ? org : null;
         return await Servico.ProcessarArquivo(model).ToPagedResult();
     }
 

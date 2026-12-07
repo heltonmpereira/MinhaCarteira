@@ -4,7 +4,7 @@ using MinhaCarteira.Definicao.Interface.Entidade;
 
 namespace MinhaCarteira.Definicao.Entidade;
 
-public class Arquivo : IEntidade<Guid>, IProprietarioOpcional
+public class Arquivo : IEntidade<Guid>, IProprietarioOpcional, IOrganizacaoOpcional
 {
     public Guid Id { get; set; }
     public bool Deletado { get; set; }

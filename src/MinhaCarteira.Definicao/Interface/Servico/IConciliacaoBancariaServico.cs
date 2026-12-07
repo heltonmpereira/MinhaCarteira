@@ -10,5 +10,5 @@ namespace MinhaCarteira.Definicao.Interface.Servico;
 public interface IConciliacaoBancariaServico : IServico<ConciliacaoBancaria, Guid, IConciliacaoBancariaRepositorio>
 {
     Task<IRespostaServico<ConciliacaoBancaria>> ObterPorParcelaId(Guid id, bool adicionarIncludes = true);
-    Task<IRespostaServico<ConciliacaoBancaria>> CadastrarConciliacao(Guid proprietarioId, Guid[] parcelasId, Guid[] movimentosId);
+    Task<IRespostaServico<ConciliacaoBancaria>> CadastrarConciliacao(Guid proprietarioId, Guid? organizacaoId, Guid[] parcelasId, Guid[] movimentosId);
 }

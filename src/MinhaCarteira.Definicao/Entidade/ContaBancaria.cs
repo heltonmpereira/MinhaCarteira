@@ -4,7 +4,7 @@ using MinhaCarteira.Definicao.Interface.Entidade;
 
 namespace MinhaCarteira.Definicao.Entidade;
 
-public class ContaBancaria : IEntidade<Guid>, IProprietario
+public class ContaBancaria : IEntidade<Guid>, IProprietario, IOrganizacao
 {
     public Guid Id { get; set; }
     public int Ordem { get; set; }

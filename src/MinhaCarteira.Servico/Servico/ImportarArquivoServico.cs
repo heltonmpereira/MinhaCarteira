@@ -46,6 +46,7 @@ public class ImportarArquivoServico(
         var importacao = new ImportacaoExtrato(model);
         var registros = await importacao.ExtrairRegistros(
             proprietarioId: model.ProprietarioId,
+            organizacaoId: model.OrganizacaoId,
             regras: regras.Dados,
             pessoaPadrao: null,
             categoriaPadrao: null,
@@ -74,7 +75,9 @@ public class ImportarArquivoServico(
         var import = new ImportarArquivo()
         {
             ContaBancariaId = itens.FirstOrDefault()!.ContaBancariaId,
-            ProprietarioId = itens.FirstOrDefault()!.ProprietarioId
+            ProprietarioId = itens.FirstOrDefault()!.ProprietarioId,
+            OrganizacaoId = itens.FirstOrDefault()!.OrganizacaoId,
+            CriadoPorUsuarioId = itens.FirstOrDefault()!.OrganizacaoId
         };
         var importDb = await Incluir(import);
         movimentosValidos.ForEach(f => f.ImportarArquivoId = importDb.Dados.Id);
@@ -122,6 +125,18 @@ public class ImportarArquivoServico(
                 BemSucedido = false
             };
         }
+
+        //TODO: descomentar quando inserir este parametro na chamada
+        //if (contaDb.Dados.OrganizacaoId != model.OrganizacaoId)
+        //{
+        //    logger.LogWarning(
+        //        "Importação de notificação recusada: conta bancária não pertence ao proprietário informado. ContaBancariaId={ContaBancariaId}",
+        //        model.ContaBancariaId);
+        //    return new RespostaServico<MovimentoBancario>(null, "Conta bancária não pertence à organização informada.")
+        //    {
+        //        BemSucedido = false
+        //    };
+        //}
 
         var tipoNotificacao = NotificacaoBancariaParser.Classificar(model.Texto);
         var valor = NotificacaoBancariaParser.ExtrairValor(model.Texto);

@@ -3,7 +3,7 @@ using MinhaCarteira.Definicao.Interface.Entidade;
 
 namespace MinhaCarteira.Definicao.Entidade;
 
-public class ImportarArquivo : IEntidade<Guid>, IProprietario
+public class ImportarArquivo : IEntidade<Guid>, IProprietario, IOrganizacao
 {
     public Guid Id { get; set; }
     public DateTime DataCriacao { get; set; }

@@ -6,7 +6,7 @@ using MinhaCarteira.Definicao.Modelo;
 
 namespace MinhaCarteira.Definicao.Entidade;
 
-public class Agendamento : IEntidade<Guid>, IProprietario
+public class Agendamento : IEntidade<Guid>, IProprietario, IOrganizacao
 {
     public Guid Id { get; set; }
     public string IdAuxiliar { get; set; }
