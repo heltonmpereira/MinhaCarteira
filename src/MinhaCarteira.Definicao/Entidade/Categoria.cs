@@ -22,6 +22,12 @@ public class Categoria : IEntidade<Guid>, IProprietarioOpcional
     public Guid? ProprietarioId { get; set; }
     public Usuario Proprietario { get; set; }
 
+    public Guid? OrganizacaoId { get; set; }
+    public Organizacao Organizacao { get; set; }
+
+    public Guid? CriadoPorUsuarioId { get; set; }
+    public Usuario CriadoPorUsuario { get; set; }
+
     public Guid? IconeId { get; set; }
     public Icone Icone { get; set; }
 

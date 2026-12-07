@@ -21,5 +21,18 @@ public class DashboardMonitorMap : BaseMap<DashboardMonitor, Guid>
             .HasForeignKey(f => f.AgendamentoId)
             .OnDelete(DeleteBehavior.NoAction);
 
+        builder
+            .HasOne(o => o.Organizacao)
+            .WithMany()
+            .HasForeignKey(f => f.OrganizacaoId)
+            .OnDelete(DeleteBehavior.NoAction);
+
+        builder
+            .HasOne(o => o.CriadoPorUsuario)
+            .WithMany()
+            .HasForeignKey(f => f.CriadoPorUsuarioId)
+            .OnDelete(DeleteBehavior.NoAction);
+
+        builder.HasIndex(i => i.OrganizacaoId);
     }
 }

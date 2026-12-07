@@ -15,6 +15,12 @@ public class Arquivo : IEntidade<Guid>, IProprietarioOpcional
     public string Nome { get; set; }
     public string Extensao { get; set; }
 
+    public Guid? OrganizacaoId { get; set; }
+    public Organizacao Organizacao { get; set; }
+
+    public Guid? CriadoPorUsuarioId { get; set; }
+    public Usuario CriadoPorUsuario { get; set; }
+
     [NotMapped]
     public string Conteudo { get; set; }
 }

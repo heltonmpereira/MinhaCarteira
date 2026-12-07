@@ -19,6 +19,12 @@ public class Pessoa : IEntidade<Guid>, IProprietario
     public Guid ProprietarioId { get; set; }
     public Usuario Proprietario { get; set; }
 
+    public Guid? OrganizacaoId { get; set; }
+    public Organizacao Organizacao { get; set; }
+
+    public Guid? CriadoPorUsuarioId { get; set; }
+    public Usuario CriadoPorUsuario { get; set; }
+
     public Guid? CentroClassificacaoId { get; set; }
     public CentroClassificacao CentroClassificacao { get; set; }
 

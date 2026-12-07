@@ -19,31 +19,19 @@ public class ConciliacaoBancariaMap : BaseMap<ConciliacaoBancaria, Guid>
             .HasForeignKey(f => f.ProprietarioId)
             .OnDelete(DeleteBehavior.NoAction);
 
-        /*
 
         builder
-            .HasMany(m => m.Movimentos)
-            .WithOne(o => o.ConciliacaoBancariaAgendamentoParcela)
-            .HasForeignKey(f => f.ConciliacaoBancariaId)
-            .OnDelete(DeleteBehavior.SetNull);
+            .HasOne(o => o.Organizacao)
+            .WithMany()
+            .HasForeignKey(f => f.OrganizacaoId)
+            .OnDelete(DeleteBehavior.NoAction);
 
         builder
-            .HasMany(m => m.AgendamentoParcelas)
-            .WithOne(o => o.ConciliacaoBancariaAgendamentoParcela)
-            .HasForeignKey(f => f.ConciliacaoBancariaId)
-            .OnDelete(DeleteBehavior.SetNull);
+            .HasOne(o => o.CriadoPorUsuario)
+            .WithMany()
+            .HasForeignKey(f => f.CriadoPorUsuarioId)
+            .OnDelete(DeleteBehavior.NoAction);
 
-        builder
-            .HasMany(m => m.AgendamentoParcelas)
-            .WithOne(o => o.ConciliacaoBancariaAgendamentoParcela)
-            .HasForeignKey(f => f.ConciliacaoBancariaId)
-            .OnDelete(DeleteBehavior.Cascade);
-
-        builder
-            .HasMany(m => m.Movimentos)
-            .WithOne(o => o.ConciliacaoBancariaAgendamentoParcela)
-            .HasForeignKey(f => f.ConciliacaoBancariaId)
-            .OnDelete(DeleteBehavior.Cascade);
-        */
+        builder.HasIndex(i => i.OrganizacaoId);
     }
 }

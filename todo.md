@@ -4,7 +4,8 @@
 mantendo o **Usuário** como identidade e autoria. Habilita finanças compartilhadas
 (casal/família) e centraliza o isolamento multi-tenant, reduzindo superfície de IDOR.
 
-**Status geral:** Em andamento — iniciando Fase 1 (entidade piloto: `ContaBancaria`)
+**Status geral:** Em andamento — Fase 1: piloto `ContaBancaria` concluído (modelo + migration aplicada).
+Próximo: replicar nas demais entidades.
 **Última atualização:** 2026-12-08
 
 ## Legenda
@@ -13,20 +14,24 @@ mantendo o **Usuário** como identidade e autoria. Habilita finanças compartilh
 - `[x]` Concluído
 - `[!]` Bloqueado
 
+> **Convenção de verificação:** não executar `dotnet build` (o app em execução trava as DLLs de
+> `AppServer`/`AppCliente`). Cada tarefa é verificada por **instruções de teste manual** passadas
+> pelo assistente.
+
 ---
 
 ## Fase 0 — Decisões (antes de tocar código)
-- [ ] Definir nomenclatura: criar `OrganizacaoId` (tenant) + `CriadoPorUsuarioId` (autoria)
-- [ ] Confirmar manutenção de `Categoria`/`Arquivo` como opcionais (global = `null`)
-- [ ] Confirmar escopo: `Usuario` permanece identidade/preferências
+- [x] Definir nomenclatura: criar `OrganizacaoId` (tenant) + `CriadoPorUsuarioId` (autoria)
+- [x] Confirmar manutenção de `Categoria`/`Arquivo` como opcionais (global = `null`)
+- [x] Confirmar escopo: `Usuario` permanece identidade/preferências
 
 ## Fase 1 — Modelo de dados (aditivo, não quebra nada)
 Entidade piloto: **`ContaBancaria`**
-- [ ] Adicionar `OrganizacaoId` + navegação `Organizacao` em `ContaBancaria`
-- [ ] Adicionar `CriadoPorUsuarioId` + navegação em `ContaBancaria`
-- [ ] Configurar FK + índice no Map de `ContaBancaria`
-- [ ] Gerar migration
-- [ ] Aplicar migration (dev)
+- [x] Adicionar `OrganizacaoId` + navegação `Organizacao` em `ContaBancaria`
+- [x] Adicionar `CriadoPorUsuarioId` + navegação em `ContaBancaria`
+- [x] Configurar FK + índice no Map de `ContaBancaria`
+- [x] Gerar migration (`20261207181340_ContaBancariaMigration`) — compilação OK
+- [x] Aplicar migration (dev)
 - [ ] Validar leitura/escrita básica da entidade
 
 Replicar o padrão nas demais entidades:
@@ -77,3 +82,11 @@ Replicar o padrão nas demais entidades:
 ## Log de progresso
 - **2026-12-08** — Criação do plano. Definido iniciar pela **Fase 1** com a entidade piloto
   `ContaBancaria` (aditivo e reversível).
+- **2026-12-08** — Piloto `ContaBancaria`: adicionados `OrganizacaoId` e `CriadoPorUsuarioId`
+  (nullable) na entidade, FK/índice no `ContaBancariaMap` e migration
+  `20261207181340_ContaBancariaMigration` gerada. Compilação de `MinhaCarteira.Modelo` OK
+  (build da solução completa bloqueado apenas por arquivo em uso do IIS Express).
+  Pendente: aplicar a migration no banco.
+- **2026-12-08** — Migration aplicada no banco (dev) pelo usuário. Decisões da Fase 0 (itens 2 e 3)
+  fechadas. Adotada convenção: substituir `dotnet build` por instruções de teste manual, já que o
+  app em execução bloqueia o build.

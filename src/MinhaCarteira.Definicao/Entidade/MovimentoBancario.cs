@@ -52,5 +52,11 @@ public class MovimentoBancario : IEntidade<Guid>, IProprietario
 
     public bool Deletado { get; set; }
 
+    public Guid? OrganizacaoId { get; set; }
+    public Organizacao Organizacao { get; set; }
+
+    public Guid? CriadoPorUsuarioId { get; set; }
+    public Usuario CriadoPorUsuario { get; set; }
+
     public Collection<MovimentoBancarioArquivo> MovimentoBancarioArquivos { get; set; }
 }

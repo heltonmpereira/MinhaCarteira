@@ -19,5 +19,19 @@ public class SonhoMap : BaseMap<Sonho, Guid>
         builder.Property(p => p.Descricao).HasMaxLength(500);
         builder.Property(p => p.ValorAlvo).HasPrecision(18, 2);
         builder.Property(p => p.ValorAportado).HasPrecision(18, 2);
+
+        builder
+            .HasOne(o => o.Organizacao)
+            .WithMany()
+            .HasForeignKey(f => f.OrganizacaoId)
+            .OnDelete(DeleteBehavior.NoAction);
+
+        builder
+            .HasOne(o => o.CriadoPorUsuario)
+            .WithMany()
+            .HasForeignKey(f => f.CriadoPorUsuarioId)
+            .OnDelete(DeleteBehavior.NoAction);
+
+        builder.HasIndex(i => i.OrganizacaoId);
     }
 }
