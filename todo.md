@@ -124,3 +124,39 @@ registros novos ficam invisíveis.
   `AtribuirItemAoUsuarioLogado` agora seta `CriadoPorUsuarioId`; `BaseRepositorio.ehOpcional` usa
   `IOrganizacaoOpcional`; `ImportarArquivoServico` usa `ProprietarioId` como autoria. Re-rodar o
   backfill (idempotente) após esta fase.
+
+---
+
+## Handoff — Como retomar em outra estação/conta
+
+**Fonte de verdade:** este `todo.md`. O histórico da conversa **não** acompanha; o plano, as
+convenções e o log de progresso, **sim**.
+
+**1. Levar o código (na estação atual):** a branch `featReorganizacao` ainda não está no remoto.
+```powershell
+git push -u origin featReorganizacao
+```
+
+**2. Na outra estação / outra conta:**
+```powershell
+git clone <url-do-repo>
+cd MinhaCarteira
+git checkout featReorganizacao
+```
+
+**3. O que NÃO vem pelo git (reconfigurar manualmente):**
+- String de conexão / secrets: `appsettings.Development.json`, `user-secrets`, variáveis de ambiente.
+- O banco de dev (migrations aplicadas + backfill) — é local.
+
+**4. Reconstruir o banco na nova estação:**
+```powershell
+# aplica as 2 migrations aditivas (ContaBancariaMigration + PropriedadeParaOrganizacaoMigration)
+dotnet ef database update --project <projeto-Modelo> --startup-project <projeto-AppServer>
+```
+Depois rodar `src/Arquivos/backfill_organizacao.sql` (idempotente, com passos de validação/rollback).
+
+**5. Prompt de bootstrap para a nova conta:**
+> Continuo a migração Usuário → Organização no MinhaCarteira, branch `featReorganizacao`. O plano
+> mestre é o `todo.md` na raiz — leia-o primeiro. Fases 0–3 já estão concluídas e validadas
+> (commit `77dda72`). Convenção: **não rodar `dotnet build`** (o app em execução trava as DLLs);
+> validar por teste manual. Quero fazer a Fase 4 (papel escopado à organização).
