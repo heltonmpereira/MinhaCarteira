@@ -13,7 +13,7 @@
 
 ---
 
-## Histórico — Tenancy por Organização (em andamento)
+## Histórico — Tenancy por Organização (concluído)
 
 > Migração da posse dos dados de **usuário** (`ProprietarioId`) para **organização**
 > (`OrganizacaoId` + `CriadoPorUsuarioId`), via interfaces `IOrganizacao` / `IOrganizacaoOpcional`.
@@ -33,7 +33,7 @@
       controllers; testes de isolamento atualizados (`IsolamentoDadosUsuarioTest`/`IsolamentoDadosOrganizacaoTest`).
 - [x] **Fase 5.4** Migration `RemoverProprietarioIdMigration` gerada (dropa as colunas `ProprietarioId`
       das tabelas de negócio, preservando `Icone`).
-- [ ] **Fase 5.5** Aplicar a migration no banco (`dotnet ef database update`).
+- [x] **Fase 5.5** Aplicar a migration no banco (`dotnet ef database update`).
 
 ---
 
