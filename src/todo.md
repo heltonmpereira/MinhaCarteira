@@ -13,6 +13,30 @@
 
 ---
 
+## Histórico — Tenancy por Organização (em andamento)
+
+> Migração da posse dos dados de **usuário** (`ProprietarioId`) para **organização**
+> (`OrganizacaoId` + `CriadoPorUsuarioId`), via interfaces `IOrganizacao` / `IOrganizacaoOpcional`.
+> Exceção: `Icone` mantém `ProprietarioId` (avatares/apresentação).
+
+- [x] **Fases 1–2** Adição da `Organizacao` nas entidades + migration aditiva
+      (`PropriedadeParaOrganizacaoMigration`) e backfill idempotente (`Arquivos/backfill_organizacao.sql`).
+- [x] **Fase 3** Contexto lê a claim `OrganizacaoId` (`ProprietarioAtual`/`MinhaCarteiraContext`);
+      ajustes na checagem de proprietário.
+- [x] **Fase 4** Papel escopado à organização (`UsuarioPapelOrganizacaoMigration`) e validação de
+      posse por `OrganizacaoId` no `PadraoApiController` (`IdValidacaoPosse`/`PropriedadeValidacaoPosse`).
+- [x] **Fase 5.1** Isolamento por organização no `BaseRepositorio` e nos helpers de filtro
+      (`AdicionarFiltroProprietario[Opcional]` com `nomePropriedade = "OrganizacaoId"`).
+- [x] **Fase 5.2** Remoção do vínculo por usuário nas entidades (`IProprietario`/`IProprietarioOpcional`,
+      `ProprietarioId`/`Proprietario`), mapas e serviços — migração para `CriadoPorUsuarioId`.
+- [x] **Fase 5.3** Limpeza de `ProprietarioId` nos ViewModels, EditorTemplates/DisplayTemplates e
+      controllers; testes de isolamento atualizados (`IsolamentoDadosUsuarioTest`/`IsolamentoDadosOrganizacaoTest`).
+- [x] **Fase 5.4** Migration `RemoverProprietarioIdMigration` gerada (dropa as colunas `ProprietarioId`
+      das tabelas de negócio, preservando `Icone`).
+- [ ] **Fase 5.5** Aplicar a migration no banco (`dotnet ef database update`).
+
+---
+
 ## Estratégia da repaginação
 
 - **Objetivo:** repaginar o app **mobile-first** (celulares, tablets e desktop) com apelo visual e boa usabilidade.

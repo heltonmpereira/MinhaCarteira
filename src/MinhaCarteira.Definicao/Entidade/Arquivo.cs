@@ -4,11 +4,10 @@ using MinhaCarteira.Definicao.Interface.Entidade;
 
 namespace MinhaCarteira.Definicao.Entidade;
 
-public class Arquivo : IEntidade<Guid>, IProprietarioOpcional, IOrganizacaoOpcional
+public class Arquivo : IEntidade<Guid>, IOrganizacaoOpcional
 {
     public Guid Id { get; set; }
     public bool Deletado { get; set; }
-    public Guid? ProprietarioId { get; set; }
     public DateTime DataCadastro { get; set; }
 
     public string SubPasta { get; set; }

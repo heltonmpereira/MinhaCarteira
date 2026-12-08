@@ -9,9 +9,6 @@ public class ConciliacaoBancariaViewModel
     public DateTime DataCadastro { get; set; }
     public bool Deletado { get; set; }
 
-    public Guid ProprietarioId { get; set; }
-    public UsuarioViewModel Proprietario { get; set; }
-
     public ICollection<ConciliacaoBancariaMovimentoViewModel> Movimentos { get; set; }
     public ICollection<ConciliacaoBancariaAgendamentoParcelaViewModel> AgendamentoParcelas { get; set; }
 }

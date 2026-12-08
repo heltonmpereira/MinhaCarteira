@@ -11,7 +11,6 @@ public class ArquivoViewModel : BaseViewModel, IEntidade<Guid>
 {
     public Guid Id { get; set; }
     public bool Deletado { get; set; }
-    public Guid? ProprietarioId { get; set; }
     public Guid? OrganizacaoId { get; set; }
     public Guid? CriadoPorUsuarioId { get; set; }
     public DateTime DataCadastro { get; set; }

@@ -3,7 +3,7 @@ using MinhaCarteira.Definicao.Interface.Entidade;
 
 namespace MinhaCarteira.Definicao.Entidade;
 
-public class Sonho : IEntidade<Guid>, IProprietario, IOrganizacao
+public class Sonho : IEntidade<Guid>, IOrganizacao
 {
     public Guid Id { get; set; }
     public string Nome { get; set; }
@@ -15,8 +15,6 @@ public class Sonho : IEntidade<Guid>, IProprietario, IOrganizacao
 
     public DateTime DataCriacao { get; set; }
     public DateTime? DataAlteracao { get; set; }
-
-    public Guid ProprietarioId { get; set; }
 
     public Guid? OrganizacaoId { get; set; }
     public Organizacao Organizacao { get; set; }

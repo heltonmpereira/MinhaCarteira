@@ -25,8 +25,6 @@ public class PessoaViewModel : BaseViewModel, IEntidade<Guid>
     [DisplayName("Alteração")]
     public DateTime? DataAlteracao { get; set; }
 
-    public Guid ProprietarioId { get; set; }
-
     [DisplayName("Categoria")]
     public Guid? CategoriaId { get; set; }
     public CategoriaViewModel Categoria { get; set; }

@@ -18,7 +18,6 @@ public class CategoriaViewModel : BaseViewModel, IEntidade<Guid>
     [DisplayName("Ignorar movimentos bancários?")]
     public bool IgnorarMovimentacoes { get; set; }
 
-    public Guid? ProprietarioId { get; set; }
     public Guid? OrganizacaoId { get; set; }
     public Guid? CriadoPorUsuarioId { get; set; }
 

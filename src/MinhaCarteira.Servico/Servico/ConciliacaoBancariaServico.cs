@@ -39,7 +39,6 @@ public class ConciliacaoBancariaServico(IConciliacaoBancariaRepositorio reposito
         var conciliacao = new ConciliacaoBancaria(conciliacaoMovimentos, conciliacaoParcelas)
         {
             OrganizacaoId = organizacaoId,
-            ProprietarioId = proprietarioId,
             CriadoPorUsuarioId = proprietarioId
         };
         return await base.Incluir(conciliacao);

@@ -75,9 +75,8 @@ public class ImportarArquivoServico(
         var import = new ImportarArquivo()
         {
             ContaBancariaId = itens.FirstOrDefault()!.ContaBancariaId,
-            ProprietarioId = itens.FirstOrDefault()!.ProprietarioId,
             OrganizacaoId = itens.FirstOrDefault()!.OrganizacaoId,
-            CriadoPorUsuarioId = itens.FirstOrDefault()!.ProprietarioId
+            CriadoPorUsuarioId = itens.FirstOrDefault()!.CriadoPorUsuarioId
         };
         var importDb = await Incluir(import);
         movimentosValidos.ForEach(f => f.ImportarArquivoId = importDb.Dados.Id);
@@ -117,7 +116,7 @@ public class ImportarArquivoServico(
 
         var organizacaoId = contaDb.Dados.OrganizacaoId;
 
-        if (contaDb.Dados.ProprietarioId != model.ProprietarioId)
+        if (contaDb.Dados.CriadoPorUsuarioId != model.ProprietarioId)
         {
             logger.LogWarning(
                 "Importação de notificação recusada: conta bancária não pertence ao proprietário informado. ContaBancariaId={ContaBancariaId}",
@@ -177,7 +176,6 @@ public class ImportarArquivoServico(
         {
             OrganizacaoId = organizacaoId,
             CriadoPorUsuarioId = model.ProprietarioId,
-            ProprietarioId = model.ProprietarioId,
             ContaBancariaId = model.ContaBancariaId,
             Descricao = descricao,
             TipoMovimento = NotificacaoBancariaParser.ExtrairTipo(model.Texto),
@@ -408,8 +406,7 @@ public class ImportarArquivoServico(
             Nome = NomeClassificacaoPadrao,
             Caminho = NomeClassificacaoPadrao,
             OrganizacaoId = organizacaoId,
-            CriadoPorUsuarioId = proprietarioId,
-            ProprietarioId = proprietarioId
+            CriadoPorUsuarioId = proprietarioId
         });
 
         return incluir.Dados;
@@ -426,8 +423,7 @@ public class ImportarArquivoServico(
         {
             Nome = NomeClassificacaoPadrao,
             OrganizacaoId = organizacaoId,
-            CriadoPorUsuarioId = proprietarioId,
-            ProprietarioId = proprietarioId
+            CriadoPorUsuarioId = proprietarioId
         });
 
         return incluir.Dados;
@@ -446,8 +442,7 @@ public class ImportarArquivoServico(
             EhReceita = true,
             EhDespesa = true,
             OrganizacaoId = organizacaoId,
-            CriadoPorUsuarioId = proprietarioId,
-            ProprietarioId = proprietarioId
+            CriadoPorUsuarioId = proprietarioId
         });
 
         return incluir.Dados;

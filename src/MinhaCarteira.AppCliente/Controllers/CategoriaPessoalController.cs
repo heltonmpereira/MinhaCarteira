@@ -19,7 +19,6 @@ public class CategoriaPessoalController(ICategoriaRefit servico, IHttpContextAcc
 
     protected override CategoriaViewModel ExecutarAntesSalvar(CategoriaViewModel item)
     {
-        item.ProprietarioId = IdUsuarioLogado;
         item.CriadoPorUsuarioId = IdUsuarioLogado;
         item.OrganizacaoId = IdOrganizacaoUsuarioLogado;
 
@@ -44,8 +43,7 @@ public class CategoriaPessoalController(ICategoriaRefit servico, IHttpContextAcc
         if (action is not ViewResult result) return action;
 
         var item = result.Model as CategoriaViewModel;
-        var resultado = item?.ProprietarioId == IdUsuarioLogado 
-                     && item?.OrganizacaoId == IdOrganizacaoUsuarioLogado;
+        var resultado = item?.OrganizacaoId == IdOrganizacaoUsuarioLogado;
 
         return resultado
             ? action

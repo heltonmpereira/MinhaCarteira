@@ -52,9 +52,9 @@ public abstract class PadraoApiController<TServico> : ControllerBase
 
         criterio?.RenderizarValor();
 
-        // O filtro por proprietário (IProprietario / IProprietarioOpcional) agora é aplicado
-        // no repositório (BaseRepositorio.AplicarFiltroProprietarioAtual). Aqui permanece
-        // apenas o filtro por organização, que o repositório não cobre.
+        // O isolamento por organização já é aplicado no repositório
+        // (BaseRepositorio.AplicarFiltroProprietarioAtual). Aqui permanece apenas o filtro
+        // explícito por organização logada, que o repositório não cobre.
         if (FiltroRegistros == TipoFiltroRegistroEnum.FiltrarPorOrganizacaoLogada && !UsuarioEhSuperAdmin)
             criterio.AdicionarFiltroProprietario(IdOrganizacaoUsuarioLogado, "OrganizacaoId");
 
@@ -71,11 +71,6 @@ public abstract class PadraoApiController<TServico> : ControllerBase
             : null;
 
         var podeSobrescreverOpcional = !(UsuarioEhSuperAdmin || User.IsInRole("admin"));
-
-        if (item is IProprietario proprietario)
-            proprietario.ProprietarioId = id;
-        else if (item is IProprietarioOpcional proprietarioOpcional && podeSobrescreverOpcional)
-            proprietarioOpcional.ProprietarioId = id;
 
         if (item is IOrganizacao organizacao)
         {

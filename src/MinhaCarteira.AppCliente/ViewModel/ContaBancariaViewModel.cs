@@ -40,8 +40,5 @@ public class ContaBancariaViewModel : BaseViewModel, IEntidade<Guid>
     public InstituicaoFinanceiraViewModel InstituicaoFinanceira { get; set; }
     public string InstituicaoFinanceiraNome => InstituicaoFinanceira?.Nome;
 
-    public Guid ProprietarioId { get; set; }
-    public UsuarioViewModel Proprietario { get; set; }
-
     public bool Deletado { get; set; }
 }

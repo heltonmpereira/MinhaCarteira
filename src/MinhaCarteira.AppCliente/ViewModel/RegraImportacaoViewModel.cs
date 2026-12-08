@@ -48,8 +48,5 @@ public class RegraImportacaoViewModel : BaseViewModel, IEntidade<Guid>
     public PessoaViewModel Pessoa { get; set; }
     public string NomePessoa => Pessoa?.Nome;
 
-    public Guid ProprietarioId { get; set; }
-    public UsuarioViewModel Proprietario { get; set; }
-
     public bool Deletado { get; set; }
 }

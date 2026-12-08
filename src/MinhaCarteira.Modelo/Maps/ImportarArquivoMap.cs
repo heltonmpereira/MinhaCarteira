@@ -18,11 +18,6 @@ public class ImportarArquivoMap : BaseMap<ImportarArquivo, Guid>
             .HasForeignKey(f => f.ContaBancariaId)
             .OnDelete(DeleteBehavior.NoAction);
 
-        builder.HasOne(o => o.Proprietario)
-            .WithMany()
-            .HasForeignKey(f => f.ProprietarioId)
-            .OnDelete(DeleteBehavior.NoAction);
-
         builder
             .HasOne(o => o.Organizacao)
             .WithMany()

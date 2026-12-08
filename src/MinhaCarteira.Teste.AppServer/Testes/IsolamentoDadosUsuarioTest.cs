@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
@@ -13,8 +14,8 @@ namespace MinhaCarteira.Teste.AppServer.Testes;
 
 /// <summary>
 /// Garante que um usuário autenticado não consiga ler, listar, alterar ou remover
-/// registros pertencentes a outro usuário (isolamento por ProprietarioId).
-/// Usa CentroClassificacao, entidade simples que implementa IProprietario.
+/// registros pertencentes a outro usuário (isolamento por OrganizacaoId).
+/// Usa CentroClassificacao, entidade simples escopada à organização.
 /// </summary>
 [Collection("TestesDeIntegracao")]
 public class IsolamentoDadosUsuarioTest(TestFixture fixture)
@@ -43,7 +44,7 @@ public class IsolamentoDadosUsuarioTest(TestFixture fixture)
         Assert.NotNull(corpoCriacao.Dados);
 
         var idCentroA = corpoCriacao.Dados.Id;
-        Assert.Equal(usuarioA.UsuarioId, corpoCriacao.Dados.ProprietarioId); // o dono é o usuário A
+        Assert.Equal<Guid?>(usuarioA.UsuarioId, corpoCriacao.Dados.CriadoPorUsuarioId); // a autoria é do usuário A
 
         // B não pode LER o registro de A
         var (statusLeitura, corpoLeitura) = await _client

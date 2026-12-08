@@ -114,7 +114,6 @@ public class ImportacaoExtrato(FileUploadModel model)
             .Select(s => new MovimentoBancario
             {
                 OrganizacaoId = organizacaoId,
-                ProprietarioId = proprietarioId,
                 CriadoPorUsuarioId = proprietarioId,
                 ContaBancariaId = model.ContaBancariaId,
                 Descricao = s.Element("MEMO")?.Value,
@@ -194,7 +193,6 @@ public class ImportacaoExtrato(FileUploadModel model)
                 {
                     Competencia = string.Empty,
                     OrganizacaoId = organizacaoId,
-                    ProprietarioId = proprietarioId,
                     CriadoPorUsuarioId = proprietarioId,
                     ContaBancariaId = model.ContaBancariaId,
                 };

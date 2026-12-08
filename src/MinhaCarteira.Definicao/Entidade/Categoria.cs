@@ -3,7 +3,7 @@ using MinhaCarteira.Definicao.Interface.Entidade;
 
 namespace MinhaCarteira.Definicao.Entidade;
 
-public class Categoria : IEntidade<Guid>, IProprietarioOpcional, IOrganizacaoOpcional
+public class Categoria : IEntidade<Guid>, IOrganizacaoOpcional
 {
     public Guid Id { get; set; }
     public string IdAuxiliar { get; set; }
@@ -18,9 +18,6 @@ public class Categoria : IEntidade<Guid>, IProprietarioOpcional, IOrganizacaoOpc
 
     public Guid? CategoriaPaiId { get; set; }
     public Categoria CategoriaPai { get; set; }
-
-    public Guid? ProprietarioId { get; set; }
-    public Usuario Proprietario { get; set; }
 
     public Guid? OrganizacaoId { get; set; }
     public Organizacao Organizacao { get; set; }

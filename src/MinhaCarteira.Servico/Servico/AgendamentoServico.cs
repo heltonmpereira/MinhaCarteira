@@ -267,7 +267,7 @@ public class AgendamentoServico(
                     if (resultadoPagamento)
                     {
                         var resultadoConciliacao = await ConciliarParcela(
-                            monitor.Agendamento.ProprietarioId,
+                            monitor.Agendamento.CriadoPorUsuarioId ?? Guid.Empty,
                             monitor.Agendamento.OrganizacaoId,
                             parcela.Id,
                             string.Join(',', monitor.Movimentos.Select(s => s.Id).ToArray()));
