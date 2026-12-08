@@ -5,8 +5,8 @@ mantendo o **Usuário** como identidade e autoria. Habilita finanças compartilh
 (casal/família) e centraliza o isolamento multi-tenant, reduzindo superfície de IDOR.
 
 **Status geral:** Em andamento — Fases 1 a 4 concluídas (modelo aditivo + backfill validado +
-chokepoints migrados para Organização + papel escopado à organização). Próximo: Fase 5
-(consolidação).
+chokepoints migrados para Organização + papel escopado à organização). Fase 5 (consolidação):
+**5.1 com código aplicado** — aguardando validação manual.
 **Última atualização:** 2026-12-08
 
 ## Legenda
@@ -92,9 +92,39 @@ Escopo escolhido: a **atribuição** (usuário↔papel) passa a ser por organiza
       `AcessarComo`)
 
 ## Fase 5 — Consolidação
-- [ ] Tornar `OrganizacaoId` obrigatório
-- [ ] Remover/renomear `ProprietarioId` → `CriadoPorUsuarioId`
-- [ ] Definir índices definitivos em `OrganizacaoId`
+Objetivo: os dados passam a pertencer à **Organização** (`OrganizacaoId` = dono) e o **Usuário** fica como
+identidade/autoria (`CriadoPorUsuarioId`). `ProprietarioId` (id de usuário) sai de cena.
+Decisões de escopo: **migrar `Icone` também**; **purge completo (backend + ViewModels + Views)**.
+
+> **Restrição de ordem (importante):** `ProprietarioId` é coluna `NOT NULL` com FK para `Usuario` nas
+> entidades obrigatórias. Remover a propriedade do modelo **obriga** a remover a coluna na **mesma
+> migration** (senão o INSERT deixa de preenchê-la e viola o `NOT NULL`). Por isso **5.2–5.5 formam um
+> lote único** (não executar o app entre eles); **5.1** é independente e seguro (mantém o dual-write).
+> **Pré-requisito de 5.5:** re-rodar `src/Arquivos/backfill_organizacao.sql` (idempotente) antes, pois
+> registros criados após a Fase 2 (ex.: "Não classificada") podem ter `OrganizacaoId` nulo.
+
+- [~] **5.1 Leitura/filtros → Organização** (mantém escrita de `ProprietarioId`; app segue executável)
+      - `Definicao.Helper.Utils` e `AppCliente.Helper.Utils`: default `nomePropriedade` → `"OrganizacaoId"` (aplicado)
+      - `ImportarArquivoServico`: filtros por `OrganizacaoId`; `Obter*Padrao` gravam
+        `OrganizacaoId` + `CriadoPorUsuarioId`; `ImportarNotificacao` cria `MovimentoBancario` com organização (aplicado)
+      - Diferido para o lote 5.2–5.5: check de posse do `importar-notificacao` (endpoint anônimo)
+        precisa migrar de `ProprietarioId` para organização — o caller ainda não envia `OrganizacaoId`
+- [ ] **5.2 Entidades + interfaces**
+      - Remover `ProprietarioId` + navegação `Usuario Proprietario` das 11 obrigatórias e de `Arquivo`/`Categoria`
+      - Remover `IProprietario` / `IProprietarioOpcional` (`IProprietario.cs`)
+      - `Icone` → `IOrganizacaoOpcional`: `OrganizacaoId`/`Organizacao` + `CriadoPorUsuarioId`/`CriadoPorUsuario`; remove `ProprietarioId`
+- [ ] **5.3 Maps**
+      - Remover `HasOne(o => o.Proprietario)`/FK de `ProprietarioId` (`ConciliacaoBancariaMap`, `ImportarArquivoMap`)
+      - `OrganizacaoId` obrigatório (`.IsRequired()`) nas 11 obrigatórias
+      - `IconeMap`: FK + índice de `OrganizacaoId` (espelhar `ArquivoMap`)
+- [ ] **5.4 UI (AppCliente)**
+      - Remover `ProprietarioId` dos ViewModels e dos controllers (`ExecutarAntesSalvar`, `ValidarProprietarioCategoria`)
+      - Remover `asp-for`/`DisplayFor` de `ProprietarioId` em Views/EditorTemplates/DisplayTemplates
+- [ ] **5.5 Migration**
+      - `DropForeignKey`/`DropIndex`/`DropColumn("ProprietarioId")` nas 12 tabelas
+      - `Icone`: `AddColumn` `OrganizacaoId`/`CriadoPorUsuarioId` + FK + índice
+      - `OrganizacaoId` → `NOT NULL` nas 11 obrigatórias (após re-rodar o backfill)
+- [ ] **5.6 Índices definitivos** em `OrganizacaoId` (garantir cobertura em todas as entidades, incl. `Icone`)
 
 ## Fase 6 — Testes
 - [ ] Atualizar `IsolamentoDadosUsuarioTest` (hoje afirma `ProprietarioId == usuário`)
@@ -141,6 +171,13 @@ Escopo escolhido: a **atribuição** (usuário↔papel) passa a ser por organiza
   papéis pela organização do usuário em `Login` e `AcessarComo`. Correções após revisão: vínculo
   novo passa a gravar `OrganizacaoId` (evitava duplicatas e papel sem efeito no JWT) e filtro
   adicionado ao `AcessarComo`.
+- **2026-12-08** — Fase 5 / **5.1 (leitura/filtros → Organização)** com código aplicado: default de
+  `AdicionarFiltroProprietario`/`...Opcional` → `"OrganizacaoId"` nos `Utils` de `Definicao` e
+  `AppCliente`; `ImportarArquivoServico` passa a filtrar regras/movimento-similar/padrões por
+  organização, grava `OrganizacaoId` + `CriadoPorUsuarioId` nos padrões ("Não classificada") e cria
+  o `MovimentoBancario` da notificação já com organização (derivada da conta). Mantido o check de
+  posse por `ProprietarioId` no `importar-notificacao` (caller anônimo ainda não envia `OrganizacaoId`);
+  migração desse check fica no lote 5.2–5.5. Escrita de `ProprietarioId` preservada (dual-write).
 
 ---
 

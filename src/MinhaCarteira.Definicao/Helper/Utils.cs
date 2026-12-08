@@ -15,7 +15,7 @@ public static class Utils
     public static ICriterio AdicionarFiltroProprietario(
         this ICriterio criterio,
         string idUsuarioLogado,
-        string nomePropriedade = "ProprietarioId")
+        string nomePropriedade = "OrganizacaoId")
     {
         var filtroUsuarioLogado = new FiltroOpcao(
             nomePropriedade,
@@ -33,7 +33,7 @@ public static class Utils
     public static ICriterio AdicionarFiltroProprietarioOpcional(
         this ICriterio criterio,
         string idUsuarioLogado,
-        string nomePropriedade = "ProprietarioId")
+        string nomePropriedade = "OrganizacaoId")
     {
         var filtroUsuarioLogado = new FiltroOpcao(
             nomePropriedade,
