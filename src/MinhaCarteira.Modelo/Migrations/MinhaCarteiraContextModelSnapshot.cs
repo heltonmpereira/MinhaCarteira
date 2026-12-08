@@ -16,7 +16,7 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205001941_SonhoAporteSonho";
+    public override string LastMigrationId => "20261208165935_OrganizacaoObrigatoriaMigration";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -40,6 +40,9 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid");
 
                 b.Property<Guid?>("ContaBancariaId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("CriadoPorUsuarioId")
                     .HasColumnType("uuid");
 
                 b.Property<DateTime?>("DataAlteracao")
@@ -71,10 +74,10 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Observacao")
                     .HasColumnType("text");
 
-                b.Property<Guid?>("PessoaId")
+                b.Property<Guid>("OrganizacaoId")
                     .HasColumnType("uuid");
 
-                b.Property<Guid>("ProprietarioId")
+                b.Property<Guid?>("PessoaId")
                     .HasColumnType("uuid");
 
                 b.Property<int>("QuantidadeParcelas")
@@ -110,9 +113,11 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("ContaBancariaId");
 
-                b.HasIndex("PessoaId");
+                b.HasIndex("CriadoPorUsuarioId");
 
-                b.HasIndex("ProprietarioId");
+                b.HasIndex("OrganizacaoId");
+
+                b.HasIndex("PessoaId");
 
                 b.ToTable("Agendamento");
             });
@@ -195,6 +200,9 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uuid");
 
+                b.Property<Guid?>("CriadoPorUsuarioId")
+                    .HasColumnType("uuid");
+
                 b.Property<DateTime>("Data")
                     .HasColumnType("timestamp without time zone");
 
@@ -211,7 +219,7 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(500)
                     .HasColumnType("character varying(500)");
 
-                b.Property<Guid>("ProprietarioId")
+                b.Property<Guid>("OrganizacaoId")
                     .HasColumnType("uuid");
 
                 b.Property<Guid>("SonhoId")
@@ -223,6 +231,10 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
+                b.HasIndex("CriadoPorUsuarioId");
+
+                b.HasIndex("OrganizacaoId");
+
                 b.HasIndex("SonhoId");
 
                 b.ToTable("AporteSonho");
@@ -232,6 +244,9 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("CriadoPorUsuarioId")
                     .HasColumnType("uuid");
 
                 b.Property<DateTime>("DataCadastro")
@@ -250,7 +265,7 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(250)
                     .HasColumnType("character varying(250)");
 
-                b.Property<Guid?>("ProprietarioId")
+                b.Property<Guid?>("OrganizacaoId")
                     .HasColumnType("uuid");
 
                 b.Property<string>("SubPasta")
@@ -258,6 +273,10 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(250)");
 
                 b.HasKey("Id");
+
+                b.HasIndex("CriadoPorUsuarioId");
+
+                b.HasIndex("OrganizacaoId");
 
                 b.ToTable("Arquivo");
             });
@@ -332,6 +351,9 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("CategoriaPaiId")
                     .HasColumnType("uuid");
 
+                b.Property<Guid?>("CriadoPorUsuarioId")
+                    .HasColumnType("uuid");
+
                 b.Property<DateTime?>("DataAlteracao")
                     .HasColumnType("timestamp without time zone");
 
@@ -355,16 +377,18 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(250)
                     .HasColumnType("character varying(250)");
 
-                b.Property<Guid?>("ProprietarioId")
+                b.Property<Guid?>("OrganizacaoId")
                     .HasColumnType("uuid");
 
                 b.HasKey("Id");
 
                 b.HasIndex("CategoriaPaiId");
 
+                b.HasIndex("CriadoPorUsuarioId");
+
                 b.HasIndex("IconeId");
 
-                b.HasIndex("ProprietarioId");
+                b.HasIndex("OrganizacaoId");
 
                 b.ToTable("Categoria");
             });
@@ -373,6 +397,9 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("CriadoPorUsuarioId")
                     .HasColumnType("uuid");
 
                 b.Property<DateTime?>("DataAlteracao")
@@ -401,10 +428,14 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(250)
                     .HasColumnType("character varying(250)");
 
-                b.Property<Guid>("ProprietarioId")
+                b.Property<Guid>("OrganizacaoId")
                     .HasColumnType("uuid");
 
                 b.HasKey("Id");
+
+                b.HasIndex("CriadoPorUsuarioId");
+
+                b.HasIndex("OrganizacaoId");
 
                 b.ToTable("CentroClassificacao");
             });
@@ -415,6 +446,9 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uuid");
 
+                b.Property<Guid?>("CriadoPorUsuarioId")
+                    .HasColumnType("uuid");
+
                 b.Property<DateTime>("DataCadastro")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("timestamp without time zone")
@@ -423,12 +457,14 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("Deletado")
                     .HasColumnType("boolean");
 
-                b.Property<Guid>("ProprietarioId")
+                b.Property<Guid>("OrganizacaoId")
                     .HasColumnType("uuid");
 
                 b.HasKey("Id");
 
-                b.HasIndex("ProprietarioId");
+                b.HasIndex("CriadoPorUsuarioId");
+
+                b.HasIndex("OrganizacaoId");
 
                 b.ToTable("ConciliacaoBancaria");
             });
@@ -491,6 +527,9 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("character varying(50)");
 
+                b.Property<Guid?>("CriadoPorUsuarioId")
+                    .HasColumnType("uuid");
+
                 b.Property<DateTime?>("DataAlteracao")
                     .HasColumnType("timestamp without time zone");
 
@@ -518,7 +557,7 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                     .HasColumnType("integer")
                     .HasDefaultValue(0);
 
-                b.Property<Guid>("ProprietarioId")
+                b.Property<Guid>("OrganizacaoId")
                     .HasColumnType("uuid");
 
                 b.Property<decimal>("ValorSaldoAtual")
@@ -531,11 +570,63 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
+                b.HasIndex("CriadoPorUsuarioId");
+
                 b.HasIndex("InstituicaoFinanceiraId");
 
-                b.HasIndex("ProprietarioId");
+                b.HasIndex("OrganizacaoId");
 
                 b.ToTable("ContaBancaria");
+            });
+
+        modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.ConviteOrganizacao", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<bool>("Aceito")
+                    .HasColumnType("boolean");
+
+                b.Property<Guid?>("CriadoPorUsuarioId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime?>("DataAceite")
+                    .HasColumnType("timestamp without time zone");
+
+                b.Property<DateTime>("DataAtualizacao")
+                    .HasColumnType("timestamp without time zone");
+
+                b.Property<DateTime>("DataCadastro")
+                    .HasColumnType("timestamp without time zone");
+
+                b.Property<DateTime>("DataExpiracao")
+                    .HasColumnType("timestamp without time zone");
+
+                b.Property<bool>("Deletado")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Email")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("character varying(150)");
+
+                b.Property<Guid>("OrganizacaoId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Token")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("OrganizacaoId");
+
+                b.HasIndex("Token")
+                    .IsUnique();
+
+                b.ToTable("ConviteOrganizacao");
             });
 
         modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.DashboardMonitor", b =>
@@ -552,6 +643,9 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(150)
                     .HasColumnType("character varying(150)");
 
+                b.Property<Guid?>("CriadoPorUsuarioId")
+                    .HasColumnType("uuid");
+
                 b.Property<string>("CriterioBuscaMovimentosJson")
                     .HasColumnType("text");
 
@@ -566,7 +660,7 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("Deletado")
                     .HasColumnType("boolean");
 
-                b.Property<Guid>("ProprietarioId")
+                b.Property<Guid>("OrganizacaoId")
                     .HasColumnType("uuid");
 
                 b.Property<string>("Titulo")
@@ -578,7 +672,9 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("AgendamentoId");
 
-                b.HasIndex("ProprietarioId");
+                b.HasIndex("CriadoPorUsuarioId");
+
+                b.HasIndex("OrganizacaoId");
 
                 b.ToTable("DashboardMonitor");
             });
@@ -708,20 +804,25 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("ContaBancariaId")
                     .HasColumnType("uuid");
 
+                b.Property<Guid?>("CriadoPorUsuarioId")
+                    .HasColumnType("uuid");
+
                 b.Property<DateTime>("DataCriacao")
                     .HasColumnType("timestamp without time zone");
 
                 b.Property<bool>("Deletado")
                     .HasColumnType("boolean");
 
-                b.Property<Guid>("ProprietarioId")
+                b.Property<Guid>("OrganizacaoId")
                     .HasColumnType("uuid");
 
                 b.HasKey("Id");
 
                 b.HasIndex("ContaBancariaId");
 
-                b.HasIndex("ProprietarioId");
+                b.HasIndex("CriadoPorUsuarioId");
+
+                b.HasIndex("OrganizacaoId");
 
                 b.ToTable("ImportarArquivo");
             });
@@ -952,6 +1053,9 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("ContaBancariaId")
                     .HasColumnType("uuid");
 
+                b.Property<Guid?>("CriadoPorUsuarioId")
+                    .HasColumnType("uuid");
+
                 b.Property<DateTime?>("DataAlteracao")
                     .HasColumnType("timestamp without time zone");
 
@@ -978,10 +1082,10 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Observacao")
                     .HasColumnType("text");
 
-                b.Property<Guid>("PessoaId")
+                b.Property<Guid>("OrganizacaoId")
                     .HasColumnType("uuid");
 
-                b.Property<Guid>("ProprietarioId")
+                b.Property<Guid>("PessoaId")
                     .HasColumnType("uuid");
 
                 b.Property<string>("TipoMovimento")
@@ -1009,11 +1113,13 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("ContaBancariaId");
 
+                b.HasIndex("CriadoPorUsuarioId");
+
                 b.HasIndex("ImportarArquivoId");
 
-                b.HasIndex("PessoaId");
+                b.HasIndex("OrganizacaoId");
 
-                b.HasIndex("ProprietarioId");
+                b.HasIndex("PessoaId");
 
                 b.HasIndex("TransferenciaBancariaId");
 
@@ -1073,6 +1179,8 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(150)");
 
                 b.HasKey("Id");
+
+                b.HasIndex("AdministradorId");
 
                 b.ToTable("Organizacao");
 
@@ -1154,6 +1262,9 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("CentroClassificacaoId")
                     .HasColumnType("uuid");
 
+                b.Property<Guid?>("CriadoPorUsuarioId")
+                    .HasColumnType("uuid");
+
                 b.Property<DateTime?>("DataAlteracao")
                     .HasColumnType("timestamp without time zone");
 
@@ -1181,7 +1292,7 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.Property<string>("NomeExtrato")
                     .HasColumnType("text");
 
-                b.Property<Guid>("ProprietarioId")
+                b.Property<Guid>("OrganizacaoId")
                     .HasColumnType("uuid");
 
                 b.HasKey("Id");
@@ -1190,7 +1301,9 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("CentroClassificacaoId");
 
-                b.HasIndex("ProprietarioId");
+                b.HasIndex("CriadoPorUsuarioId");
+
+                b.HasIndex("OrganizacaoId");
 
                 b.ToTable("Pessoa");
             });
@@ -1210,6 +1323,9 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("ContaBancariaId")
                     .HasColumnType("uuid");
 
+                b.Property<Guid?>("CriadoPorUsuarioId")
+                    .HasColumnType("uuid");
+
                 b.Property<DateTime?>("DataAlteracao")
                     .HasColumnType("timestamp without time zone");
 
@@ -1226,13 +1342,13 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Nome")
                     .HasColumnType("text");
 
+                b.Property<Guid>("OrganizacaoId")
+                    .HasColumnType("uuid");
+
                 b.Property<string>("PalavrasChave")
                     .HasColumnType("text");
 
                 b.Property<Guid>("PessoaId")
-                    .HasColumnType("uuid");
-
-                b.Property<Guid>("ProprietarioId")
                     .HasColumnType("uuid");
 
                 b.Property<decimal?>("ValorMaximo")
@@ -1251,9 +1367,11 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("ContaBancariaId");
 
-                b.HasIndex("PessoaId");
+                b.HasIndex("CriadoPorUsuarioId");
 
-                b.HasIndex("ProprietarioId");
+                b.HasIndex("OrganizacaoId");
+
+                b.HasIndex("PessoaId");
 
                 b.ToTable("RegraImportacao");
             });
@@ -1262,6 +1380,9 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("CriadoPorUsuarioId")
                     .HasColumnType("uuid");
 
                 b.Property<DateTime?>("DataAlteracao")
@@ -1281,11 +1402,11 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(200)
                     .HasColumnType("character varying(200)");
 
+                b.Property<Guid>("OrganizacaoId")
+                    .HasColumnType("uuid");
+
                 b.Property<DateTime?>("Prazo")
                     .HasColumnType("timestamp without time zone");
-
-                b.Property<Guid>("ProprietarioId")
-                    .HasColumnType("uuid");
 
                 b.Property<decimal>("ValorAlvo")
                     .HasPrecision(18, 2)
@@ -1296,6 +1417,10 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                     .HasColumnType("numeric(18,2)");
 
                 b.HasKey("Id");
+
+                b.HasIndex("CriadoPorUsuarioId");
+
+                b.HasIndex("OrganizacaoId");
 
                 b.ToTable("Sonho");
             });
@@ -1382,8 +1507,7 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.HasIndex("Email")
                     .IsUnique();
 
-                b.HasIndex("OrganizacaoId")
-                    .IsUnique();
+                b.HasIndex("OrganizacaoId");
 
                 b.HasIndex("Username")
                     .IsUnique();
@@ -1420,6 +1544,9 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("Deletado")
                     .HasColumnType("boolean");
 
+                b.Property<Guid?>("OrganizacaoId")
+                    .HasColumnType("uuid");
+
                 b.Property<Guid>("PapelId")
                     .HasColumnType("uuid");
 
@@ -1427,6 +1554,8 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid");
 
                 b.HasKey("Id");
+
+                b.HasIndex("OrganizacaoId");
 
                 b.HasIndex("PapelId");
 
@@ -1440,6 +1569,7 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                         Id = new Guid("7e0a9203-f672-11ed-9ae1-0fc4e648d876"),
                         DataCadastro = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                         Deletado = false,
+                        OrganizacaoId = new Guid("7e0a9204-f672-11ed-9ae1-0fc4e648d876"),
                         PapelId = new Guid("7e0a9201-f672-11ed-9ae1-0fc4e648d876"),
                         UsuarioId = new Guid("7e0a9200-f672-11ed-9ae1-0fc4e648d876")
                     },
@@ -1448,6 +1578,7 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                         Id = new Guid("7e0a9204-f672-11ed-9ae1-0fc4e648d876"),
                         DataCadastro = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                         Deletado = false,
+                        OrganizacaoId = new Guid("7e0a9204-f672-11ed-9ae1-0fc4e648d876"),
                         PapelId = new Guid("7e0a9202-f672-11ed-9ae1-0fc4e648d876"),
                         UsuarioId = new Guid("7e0a9200-f672-11ed-9ae1-0fc4e648d876")
                     });
@@ -1542,16 +1673,21 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("ContaBancariaId")
                     .OnDelete(DeleteBehavior.NoAction);
 
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Usuario", "CriadoPorUsuario")
+                    .WithMany()
+                    .HasForeignKey("CriadoPorUsuarioId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Organizacao", "Organizacao")
+                    .WithMany()
+                    .HasForeignKey("OrganizacaoId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
                 b.HasOne("MinhaCarteira.Definicao.Entidade.Pessoa", "Pessoa")
                     .WithMany()
                     .HasForeignKey("PessoaId")
                     .OnDelete(DeleteBehavior.NoAction);
-
-                b.HasOne("MinhaCarteira.Definicao.Entidade.Usuario", "Proprietario")
-                    .WithMany()
-                    .HasForeignKey("ProprietarioId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
 
                 b.Navigation("Categoria");
 
@@ -1559,9 +1695,11 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
 
                 b.Navigation("ContaBancaria");
 
-                b.Navigation("Pessoa");
+                b.Navigation("CriadoPorUsuario");
 
-                b.Navigation("Proprietario");
+                b.Navigation("Organizacao");
+
+                b.Navigation("Pessoa");
             });
 
         modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.AgendamentoParcela", b =>
@@ -1598,11 +1736,43 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.AporteSonho", b =>
             {
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Usuario", "CriadoPorUsuario")
+                    .WithMany()
+                    .HasForeignKey("CriadoPorUsuarioId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Organizacao", "Organizacao")
+                    .WithMany()
+                    .HasForeignKey("OrganizacaoId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
                 b.HasOne("MinhaCarteira.Definicao.Entidade.Sonho", null)
                     .WithMany()
                     .HasForeignKey("SonhoId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+
+                b.Navigation("CriadoPorUsuario");
+
+                b.Navigation("Organizacao");
+            });
+
+        modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.Arquivo", b =>
+            {
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Usuario", "CriadoPorUsuario")
+                    .WithMany()
+                    .HasForeignKey("CriadoPorUsuarioId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Organizacao", "Organizacao")
+                    .WithMany()
+                    .HasForeignKey("OrganizacaoId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.Navigation("CriadoPorUsuario");
+
+                b.Navigation("Organizacao");
             });
 
         modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.Auditoria", b =>
@@ -1628,31 +1798,64 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                     .WithMany()
                     .HasForeignKey("CategoriaPaiId");
 
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Usuario", "CriadoPorUsuario")
+                    .WithMany()
+                    .HasForeignKey("CriadoPorUsuarioId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
                 b.HasOne("MinhaCarteira.Definicao.Entidade.Icone", "Icone")
                     .WithMany()
                     .HasForeignKey("IconeId")
                     .OnDelete(DeleteBehavior.SetNull);
 
-                b.HasOne("MinhaCarteira.Definicao.Entidade.Usuario", "Proprietario")
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Organizacao", "Organizacao")
                     .WithMany()
-                    .HasForeignKey("ProprietarioId");
+                    .HasForeignKey("OrganizacaoId")
+                    .OnDelete(DeleteBehavior.NoAction);
 
                 b.Navigation("CategoriaPai");
 
+                b.Navigation("CriadoPorUsuario");
+
                 b.Navigation("Icone");
 
-                b.Navigation("Proprietario");
+                b.Navigation("Organizacao");
+            });
+
+        modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.CentroClassificacao", b =>
+            {
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Usuario", "CriadoPorUsuario")
+                    .WithMany()
+                    .HasForeignKey("CriadoPorUsuarioId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Organizacao", "Organizacao")
+                    .WithMany()
+                    .HasForeignKey("OrganizacaoId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.Navigation("CriadoPorUsuario");
+
+                b.Navigation("Organizacao");
             });
 
         modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.ConciliacaoBancaria", b =>
             {
-                b.HasOne("MinhaCarteira.Definicao.Entidade.Usuario", "Proprietario")
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Usuario", "CriadoPorUsuario")
                     .WithMany()
-                    .HasForeignKey("ProprietarioId")
+                    .HasForeignKey("CriadoPorUsuarioId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Organizacao", "Organizacao")
+                    .WithMany()
+                    .HasForeignKey("OrganizacaoId")
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
 
-                b.Navigation("Proprietario");
+                b.Navigation("CriadoPorUsuario");
+
+                b.Navigation("Organizacao");
             });
 
         modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.ConciliacaoBancariaAgendamentoParcela", b =>
@@ -1679,21 +1882,39 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.ContaBancaria", b =>
             {
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Usuario", "CriadoPorUsuario")
+                    .WithMany()
+                    .HasForeignKey("CriadoPorUsuarioId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
                 b.HasOne("MinhaCarteira.Definicao.Entidade.InstituicaoFinanceira", "InstituicaoFinanceira")
                     .WithMany()
                     .HasForeignKey("InstituicaoFinanceiraId")
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
 
-                b.HasOne("MinhaCarteira.Definicao.Entidade.Usuario", "Proprietario")
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Organizacao", "Organizacao")
                     .WithMany()
-                    .HasForeignKey("ProprietarioId")
-                    .OnDelete(DeleteBehavior.Cascade)
+                    .HasForeignKey("OrganizacaoId")
+                    .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
+
+                b.Navigation("CriadoPorUsuario");
 
                 b.Navigation("InstituicaoFinanceira");
 
-                b.Navigation("Proprietario");
+                b.Navigation("Organizacao");
+            });
+
+        modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.ConviteOrganizacao", b =>
+            {
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Organizacao", "Organizacao")
+                    .WithMany()
+                    .HasForeignKey("OrganizacaoId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.Navigation("Organizacao");
             });
 
         modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.DashboardMonitor", b =>
@@ -1704,15 +1925,22 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
 
-                b.HasOne("MinhaCarteira.Definicao.Entidade.Usuario", "Proprietario")
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Usuario", "CriadoPorUsuario")
                     .WithMany()
-                    .HasForeignKey("ProprietarioId")
-                    .OnDelete(DeleteBehavior.Cascade)
+                    .HasForeignKey("CriadoPorUsuarioId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Organizacao", "Organizacao")
+                    .WithMany()
+                    .HasForeignKey("OrganizacaoId")
+                    .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
 
                 b.Navigation("Agendamento");
 
-                b.Navigation("Proprietario");
+                b.Navigation("CriadoPorUsuario");
+
+                b.Navigation("Organizacao");
             });
 
         modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.ImportarArquivo", b =>
@@ -1723,15 +1951,22 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
 
-                b.HasOne("MinhaCarteira.Definicao.Entidade.Usuario", "Proprietario")
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Usuario", "CriadoPorUsuario")
                     .WithMany()
-                    .HasForeignKey("ProprietarioId")
+                    .HasForeignKey("CriadoPorUsuarioId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Organizacao", "Organizacao")
+                    .WithMany()
+                    .HasForeignKey("OrganizacaoId")
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
 
                 b.Navigation("ContaBancaria");
 
-                b.Navigation("Proprietario");
+                b.Navigation("CriadoPorUsuario");
+
+                b.Navigation("Organizacao");
             });
 
         modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.InstituicaoFinanceira", b =>
@@ -1790,21 +2025,26 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
 
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Usuario", "CriadoPorUsuario")
+                    .WithMany()
+                    .HasForeignKey("CriadoPorUsuarioId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
                 b.HasOne("MinhaCarteira.Definicao.Entidade.ImportarArquivo", "ImportarArquivo")
                     .WithMany()
                     .HasForeignKey("ImportarArquivoId")
                     .OnDelete(DeleteBehavior.Cascade);
 
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Organizacao", "Organizacao")
+                    .WithMany()
+                    .HasForeignKey("OrganizacaoId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
                 b.HasOne("MinhaCarteira.Definicao.Entidade.Pessoa", "Pessoa")
                     .WithMany()
                     .HasForeignKey("PessoaId")
                     .OnDelete(DeleteBehavior.NoAction)
-                    .IsRequired();
-
-                b.HasOne("MinhaCarteira.Definicao.Entidade.Usuario", "Proprietario")
-                    .WithMany()
-                    .HasForeignKey("ProprietarioId")
-                    .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
                 b.HasOne("MinhaCarteira.Definicao.Entidade.TransferenciaBancaria", "TransferenciaBancaria")
@@ -1821,11 +2061,13 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
 
                 b.Navigation("ContaBancaria");
 
+                b.Navigation("CriadoPorUsuario");
+
                 b.Navigation("ImportarArquivo");
 
-                b.Navigation("Pessoa");
+                b.Navigation("Organizacao");
 
-                b.Navigation("Proprietario");
+                b.Navigation("Pessoa");
 
                 b.Navigation("TransferenciaBancaria");
             });
@@ -1845,6 +2087,16 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.Navigation("MovimentoBancario");
             });
 
+        modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.Organizacao", b =>
+            {
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Usuario", "Administrador")
+                    .WithMany()
+                    .HasForeignKey("AdministradorId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.Navigation("Administrador");
+            });
+
         modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.Pessoa", b =>
             {
                 b.HasOne("MinhaCarteira.Definicao.Entidade.Categoria", "Categoria")
@@ -1855,17 +2107,24 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                     .WithMany()
                     .HasForeignKey("CentroClassificacaoId");
 
-                b.HasOne("MinhaCarteira.Definicao.Entidade.Usuario", "Proprietario")
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Usuario", "CriadoPorUsuario")
                     .WithMany()
-                    .HasForeignKey("ProprietarioId")
-                    .OnDelete(DeleteBehavior.Cascade)
+                    .HasForeignKey("CriadoPorUsuarioId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Organizacao", "Organizacao")
+                    .WithMany()
+                    .HasForeignKey("OrganizacaoId")
+                    .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
 
                 b.Navigation("Categoria");
 
                 b.Navigation("CentroClassificacao");
 
-                b.Navigation("Proprietario");
+                b.Navigation("CriadoPorUsuario");
+
+                b.Navigation("Organizacao");
             });
 
         modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.RegraImportacao", b =>
@@ -1887,16 +2146,21 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("ContaBancariaId")
                     .OnDelete(DeleteBehavior.NoAction);
 
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Usuario", "CriadoPorUsuario")
+                    .WithMany()
+                    .HasForeignKey("CriadoPorUsuarioId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Organizacao", "Organizacao")
+                    .WithMany()
+                    .HasForeignKey("OrganizacaoId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
                 b.HasOne("MinhaCarteira.Definicao.Entidade.Pessoa", "Pessoa")
                     .WithMany()
                     .HasForeignKey("PessoaId")
                     .OnDelete(DeleteBehavior.NoAction)
-                    .IsRequired();
-
-                b.HasOne("MinhaCarteira.Definicao.Entidade.Usuario", "Proprietario")
-                    .WithMany()
-                    .HasForeignKey("ProprietarioId")
-                    .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
                 b.Navigation("Categoria");
@@ -1905,9 +2169,29 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
 
                 b.Navigation("ContaBancaria");
 
-                b.Navigation("Pessoa");
+                b.Navigation("CriadoPorUsuario");
 
-                b.Navigation("Proprietario");
+                b.Navigation("Organizacao");
+
+                b.Navigation("Pessoa");
+            });
+
+        modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.Sonho", b =>
+            {
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Usuario", "CriadoPorUsuario")
+                    .WithMany()
+                    .HasForeignKey("CriadoPorUsuarioId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Organizacao", "Organizacao")
+                    .WithMany()
+                    .HasForeignKey("OrganizacaoId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.Navigation("CriadoPorUsuario");
+
+                b.Navigation("Organizacao");
             });
 
         modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.TransferenciaBancaria", b =>
@@ -1932,8 +2216,8 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.Usuario", b =>
             {
                 b.HasOne("MinhaCarteira.Definicao.Entidade.Organizacao", "Organizacao")
-                    .WithOne("Administrador")
-                    .HasForeignKey("MinhaCarteira.Definicao.Entidade.Usuario", "OrganizacaoId")
+                    .WithMany()
+                    .HasForeignKey("OrganizacaoId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
@@ -1942,6 +2226,10 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.UsuarioPapel", b =>
             {
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Organizacao", "Organizacao")
+                    .WithMany()
+                    .HasForeignKey("OrganizacaoId");
+
                 b.HasOne("MinhaCarteira.Definicao.Entidade.Papel", "Papel")
                     .WithMany("Usuarios")
                     .HasForeignKey("PapelId")
@@ -1953,6 +2241,8 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("UsuarioId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+
+                b.Navigation("Organizacao");
 
                 b.Navigation("Papel");
 
@@ -1989,11 +2279,6 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.MovimentoBancario", b =>
             {
                 b.Navigation("MovimentoBancarioArquivos");
-            });
-
-        modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.Organizacao", b =>
-            {
-                b.Navigation("Administrador");
             });
 
         modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.Papel", b =>

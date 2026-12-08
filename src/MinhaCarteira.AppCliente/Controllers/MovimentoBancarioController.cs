@@ -30,7 +30,6 @@ public class MovimentoBancarioController(
 
     protected override MovimentoBancarioViewModel ExecutarAntesSalvar(MovimentoBancarioViewModel item)
     {
-        item.ProprietarioId = IdUsuarioLogado;
         for (int i = 0; i < item.MovimentoBancarioArquivos?.Count; i++)
         {
             if (!(item.MovimentoBancarioArquivos[i].Arquivo.IconeForm?.Length > 0))
@@ -39,7 +38,6 @@ public class MovimentoBancarioController(
             using var ms = new MemoryStream();
             item.MovimentoBancarioArquivos[i].Arquivo.IconeForm.CopyTo(ms);
             var fileBytes = ms.ToArray();
-            item.MovimentoBancarioArquivos[i].Arquivo.ProprietarioId = IdUsuarioLogado;
             item.MovimentoBancarioArquivos[i].Arquivo.Conteudo = Convert.ToBase64String(fileBytes);
             item.MovimentoBancarioArquivos[i].Arquivo.Nome = item.MovimentoBancarioArquivos[i].Arquivo.IconeForm.FileName;
             item.MovimentoBancarioArquivos[i].Arquivo.Extensao = Path.GetExtension(item.MovimentoBancarioArquivos[i].Arquivo.IconeForm.FileName);

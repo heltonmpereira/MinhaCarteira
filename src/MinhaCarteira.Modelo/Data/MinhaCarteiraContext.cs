@@ -154,6 +154,7 @@ public class MinhaCarteiraContext(DbContextOptions<MinhaCarteiraContext> options
     public DbSet<Papel> Papeis { get; set; }
     public DbSet<Usuario> Usuarios { get; set; }
     public DbSet<Organizacao> Organizacoes { get; set; }
+    public DbSet<ConviteOrganizacao> ConvitesOrganizacao { get; set; }
     public DbSet<Categoria> Categorias { get; set; }
     public DbSet<CentroClassificacao> CentrosClassificacao { get; set; }
     public DbSet<Pessoa> Pessoas { get; set; }

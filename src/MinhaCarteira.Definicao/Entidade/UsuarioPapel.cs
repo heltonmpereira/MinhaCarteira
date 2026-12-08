@@ -13,5 +13,8 @@ public class UsuarioPapel : IEntidade<Guid>
     public Papel Papel { get; set; }
     public Usuario Usuario { get; set; }
 
+    public Guid? OrganizacaoId { get; set; }
+    public Organizacao Organizacao { get; set; }
+
     public bool Deletado { get; set; }
 }

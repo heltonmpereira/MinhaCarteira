@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
@@ -87,8 +88,34 @@ public class IsolamentoDadosOrganizacaoTest(TestFixture fixture)
     [Fact]
     public async Task UsuarioSemPapelAdministrativoNaoDeveListarUsuarios()
     {
-        var usuarioSemPapel = await _client.RegistrarUsuarioUnicoAsync("iso_org_sem_papel");
-        var token = await _client.ObterTokenLogin(usuarioSemPapel.Username, usuarioSemPapel.Senha);
+        // O usuário que registra a organização torna-se administrador dela (recebe o papel Admin),
+        // portanto não serve para este cenário.
+        var admin = await _client.RegistrarUsuarioUnicoAsync("iso_org_com_papel");
+        var tokenAdmin = await _client.ObterTokenLogin(admin.Username, admin.Senha);
+        Assert.False(string.IsNullOrWhiteSpace(tokenAdmin));
+
+        // O administrador cadastra um novo usuário na organização, sem papel administrativo.
+        var sufixo = Guid.NewGuid().ToString("N")[..8];
+        var username = $"sem_papel_{sufixo}";
+        const string senha = "Senha@123";
+
+        var novoUsuario = new Usuario
+        {
+            Nome = "Usuario",
+            Sobrenome = "Sem Papel",
+            Email = $"{username}@teste.local",
+            Username = username,
+            PasswordHash = senha
+        };
+
+        var (statusCriacao, corpoCriacao) = await _client
+            .EnviarPostComStatusAsync<RespostaServico<Usuario>>("/api/Usuario", novoUsuario, tokenAdmin);
+        Assert.Equal(HttpStatusCode.OK, statusCriacao);
+        Assert.NotNull(corpoCriacao.Dados);
+
+        // O usuário sem papel administrativo não pode listar usuários.
+        var token = await _client.ObterTokenLogin(username, senha);
+        Assert.False(string.IsNullOrWhiteSpace(token));
 
         var (status, _) = await _client
             .EnviarGetComStatusAsync<RespostaPaginadaServico<Usuario>>("/api/Usuario", token);

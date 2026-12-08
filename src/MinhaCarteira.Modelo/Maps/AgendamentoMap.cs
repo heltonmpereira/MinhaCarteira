@@ -65,5 +65,16 @@ public class AgendamentoMap : BaseMap<Agendamento, Guid>
             .WithMany()
             .HasForeignKey(f => f.ContaBancariaId)
             .OnDelete(DeleteBehavior.NoAction);
+
+        builder.HasOne(o => o.Organizacao)
+            .WithMany()
+            .HasForeignKey(f => f.OrganizacaoId)
+            .IsRequired()
+            .OnDelete(DeleteBehavior.NoAction);
+
+        builder.HasOne(o => o.CriadoPorUsuario)
+            .WithMany()
+            .HasForeignKey(f => f.CriadoPorUsuarioId)
+            .OnDelete(DeleteBehavior.NoAction);
     }
 }

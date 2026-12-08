@@ -16,12 +16,12 @@ public class OrganizacaoMap : BaseMap<Organizacao, Guid>
         builder.Property(p => p.DataAtualizacao).HasColumnType("timestamp without time zone");
 
         builder.Property(p => p.Nome).HasMaxLength(150).IsRequired();
-        //builder.Property(p => p.AdministradorId).HasColumnName("UsuarioId");
 
         builder
             .HasOne(o => o.Administrador)
-            .WithOne(o => o.Organizacao)
-            .HasForeignKey<Usuario>(f => f.OrganizacaoId);
+            .WithMany()
+            .HasForeignKey(o => o.AdministradorId)
+            .OnDelete(DeleteBehavior.NoAction);
 
         builder.HasData(ObterDadosIniciais());
     }
@@ -29,7 +29,7 @@ public class OrganizacaoMap : BaseMap<Organizacao, Guid>
     private static Organizacao[] ObterDadosIniciais()
     {
         var organizacoes = new Organizacao[] {
-            new Organizacao {
+            new() {
                 Id = Guid.Parse("7e0a9204-f672-11ed-9ae1-0fc4e648d876"),
                 Nome = "Sistema Minha Carteira",
                 DataCadastro = new DateTime(2023, 1, 1, 0, 0, 0),

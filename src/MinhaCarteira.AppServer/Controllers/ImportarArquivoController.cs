@@ -21,10 +21,12 @@ public class ImportarArquivoController(IImportarArquivoServico servico, IHttpCon
     [HttpPost("processar-arquivo")]
     public async Task<IActionResult> ProcessarArquivo(FileUploadModel model)
     {
-        if (!Guid.TryParse(IdUsuarioLogado, out var idProprietario))
+        if (!Guid.TryParse(IdUsuarioLogado, out var idProprietario)
+            || !Guid.TryParse(IdOrganizacaoUsuarioLogado, out var organizacaoId))
             return new FalhaValidacaoUsuarioResult();
 
         model.ProprietarioId = idProprietario;
+        model.OrganizacaoId = organizacaoId;
         return await Servico.ProcessarArquivo(model).ToPagedResult();
     }
 

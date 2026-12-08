@@ -34,10 +34,11 @@ public class MovimentoBancarioServico(IMovimentoBancarioRepositorio repositorio,
         return retorno;
     }
 
-    public async Task<IRespostaServico<int>> ConciliarMovimento(Guid proprietarioId, Guid idMovimento, string idParcelas)
+    public async Task<IRespostaServico<int>> ConciliarMovimento(Guid proprietarioId, Guid organizacaoId, Guid idMovimento, string idParcelas)
     {
         var resposta = await conciliacaoBancariaServico.CadastrarConciliacao(
             proprietarioId,
+            organizacaoId,
             idParcelas
                 .Split(",", StringSplitOptions.RemoveEmptyEntries)
                 .Select(s => new Guid(s.Replace("'", "").Replace("\"", "")))

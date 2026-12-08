@@ -28,6 +28,8 @@ public class CategoriaController(ICategoriaRefit servico, IHttpContextAccessor h
         item.Icone.IconeForm.CopyTo(ms);
         var fileBytes = ms.ToArray();
         item.Icone.ProprietarioId = IdUsuarioLogado;
+        item.Icone.CriadoPorUsuarioId = IdUsuarioLogado;
+        item.Icone.OrganizacaoId = IdOrganizacaoUsuarioLogado;
         item.Icone.Nome = item.Icone.IconeForm.FileName;
         item.Icone.Conteudo = Convert.ToBase64String(fileBytes);
         item.Icone.Extensao = Path.GetExtension(item.Icone.IconeForm.FileName);

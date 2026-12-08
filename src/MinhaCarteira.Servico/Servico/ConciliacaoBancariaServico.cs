@@ -27,7 +27,7 @@ public class ConciliacaoBancariaServico(IConciliacaoBancariaRepositorio reposito
         return retorno;
     }
 
-    public async Task<IRespostaServico<ConciliacaoBancaria>> CadastrarConciliacao(Guid proprietarioId, Guid[] parcelasId, Guid[] movimentosId)
+    public async Task<IRespostaServico<ConciliacaoBancaria>> CadastrarConciliacao(Guid proprietarioId, Guid organizacaoId, Guid[] parcelasId, Guid[] movimentosId)
     {
         var conciliacaoMovimentos = movimentosId
             .Select(s => new ConciliacaoBancariaMovimento { MovimentoBancarioId = s })
@@ -38,7 +38,8 @@ public class ConciliacaoBancariaServico(IConciliacaoBancariaRepositorio reposito
 
         var conciliacao = new ConciliacaoBancaria(conciliacaoMovimentos, conciliacaoParcelas)
         {
-            ProprietarioId = proprietarioId
+            OrganizacaoId = organizacaoId,
+            CriadoPorUsuarioId = proprietarioId
         };
         return await base.Incluir(conciliacao);
     }

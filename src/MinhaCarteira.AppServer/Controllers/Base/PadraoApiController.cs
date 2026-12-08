@@ -22,8 +22,8 @@ public abstract class PadraoApiController<TServico> : ControllerBase
     protected bool UsuarioEhSuperAdmin { get; }
     protected string IdOrganizacaoUsuarioLogado { get; }
     protected virtual bool IgnorarValidacaoPosse { get; }
-    protected virtual string IdValidacaoPosse => IdUsuarioLogado;
-    protected virtual string PropriedadeValidacaoPosse => "ProprietarioId";
+    protected virtual string IdValidacaoPosse => IdOrganizacaoUsuarioLogado;
+    protected virtual string PropriedadeValidacaoPosse => "OrganizacaoId";
     protected virtual TipoFiltroRegistroEnum FiltroRegistros { get; set; } = TipoFiltroRegistroEnum.FiltrarPorUsuarioLogado;
     public IHttpContextAccessor HttpContextAccessor { get; }
 
@@ -52,9 +52,9 @@ public abstract class PadraoApiController<TServico> : ControllerBase
 
         criterio?.RenderizarValor();
 
-        // O filtro por proprietário (IProprietario / IProprietarioOpcional) agora é aplicado
-        // no repositório (BaseRepositorio.AplicarFiltroProprietarioAtual). Aqui permanece
-        // apenas o filtro por organização, que o repositório não cobre.
+        // O isolamento por organização já é aplicado no repositório
+        // (BaseRepositorio.AplicarFiltroProprietarioAtual). Aqui permanece apenas o filtro
+        // explícito por organização logada, que o repositório não cobre.
         if (FiltroRegistros == TipoFiltroRegistroEnum.FiltrarPorOrganizacaoLogada && !UsuarioEhSuperAdmin)
             criterio.AdicionarFiltroProprietario(IdOrganizacaoUsuarioLogado, "OrganizacaoId");
 
@@ -66,12 +66,24 @@ public abstract class PadraoApiController<TServico> : ControllerBase
         if (!Guid.TryParse(IdUsuarioLogado, out var id))
             return;
 
+        var temOrganizacao = Guid.TryParse(IdOrganizacaoUsuarioLogado, out var org);
+
         var podeSobrescreverOpcional = !(UsuarioEhSuperAdmin || User.IsInRole("admin"));
 
-        if (item is IProprietario proprietario)
-            proprietario.ProprietarioId = id;
-        else if (item is IProprietarioOpcional proprietarioOpcional && podeSobrescreverOpcional)
-            proprietarioOpcional.ProprietarioId = id;
+        if (item is IOrganizacao organizacao)
+        {
+            organizacao.CriadoPorUsuarioId = id;
+
+            if (temOrganizacao)
+                organizacao.OrganizacaoId = org;
+        }
+        else if (item is IOrganizacaoOpcional organizacaoOpcional && podeSobrescreverOpcional)
+        {
+            organizacaoOpcional.CriadoPorUsuarioId = id;
+            organizacaoOpcional.OrganizacaoId = temOrganizacao
+                ? org
+                : null;
+        }
     }
 
     protected IActionResult ConfrontarUsuarioLogadoEProprietario<TEntidade>(

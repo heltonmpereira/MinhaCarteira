@@ -22,6 +22,10 @@ public class UsuarioController(IUsuarioServico servico, IHttpContextAccessor htt
 
     public override Task<IActionResult> Incluir(Usuario item)
     {
+        // Usuários criados por administradores de organização pertencem à organização do usuário logado.
+        if (!UsuarioEhSuperAdmin && Guid.TryParse(IdOrganizacaoUsuarioLogado, out var organizacaoId))
+            item.OrganizacaoId = organizacaoId;
+
         item.PasswordHash = item.PasswordHash.CriptografarTexto();
         return base.Incluir(item);
     }

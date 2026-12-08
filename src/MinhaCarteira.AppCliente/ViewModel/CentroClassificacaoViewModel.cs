@@ -22,7 +22,5 @@ public class CentroClassificacaoViewModel : BaseViewModel, IEntidade<Guid>
     [DisplayName("Alteração")]
     public DateTime? DataAlteracao { get; set; }
 
-    public Guid ProprietarioId { get; set; }
-
     public bool Deletado { get; set; }
 }

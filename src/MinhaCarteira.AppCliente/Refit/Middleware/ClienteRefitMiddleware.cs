@@ -140,6 +140,12 @@ public static class ClienteRefitMiddleware
             .ConfigureHttpClient(c => c.BaseAddress =
                 new Uri($"{baseUrlApi}/Log"));
 
+        services
+            .AddRefitGeneratedClient<IConviteOrganizacaoRefit>()
+            .AddHttpMessageHandler<AuthorizationMessageHandler>()
+            .ConfigureHttpClient(c => c.BaseAddress =
+                new Uri($"{baseUrlApi}/ConviteOrganizacao"));
+
         return services;
     }
 }

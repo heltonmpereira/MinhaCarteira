@@ -18,6 +18,7 @@ public class UsuarioToken
     }
 
     public Guid Id { get; set; }
+    public Guid OrganizacaoId { get; set; }
     public string Nome { get; set; }
     public string Sobrenome { get; set; }
     public string Email { get; set; }

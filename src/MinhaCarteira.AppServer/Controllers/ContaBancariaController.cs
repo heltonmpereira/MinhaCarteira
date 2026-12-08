@@ -37,7 +37,7 @@ public class ContaBancariaController(IContaBancariaServico servico, IHttpContext
             return BadRequest();
         }
 
-        var resultado = await Servico.Reordenar(idsOrdenados, new Guid(IdUsuarioLogado));
+        var resultado = await Servico.Reordenar(idsOrdenados, new Guid(IdOrganizacaoUsuarioLogado));
         return resultado.BemSucedido ? NoContent() : BadRequest(resultado);
     }
 

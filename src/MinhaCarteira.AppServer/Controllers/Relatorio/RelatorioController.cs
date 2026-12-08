@@ -34,15 +34,20 @@ public class RelatorioController(IHttpContextAccessor httpContextAccessor, Relat
 
     protected RelatorioServico Servico { get; } = servico;
     protected IHttpContextAccessor HttpContextAccessor { get; } = httpContextAccessor;
-    protected string IdUsuarioLogado { get; } = httpContextAccessor.HttpContext?.
-            User
-            .FindFirst("UsuarioId")?
-            .Value;
+    protected string IdUsuarioLogado { get; } = httpContextAccessor.HttpContext?
+        .User
+        .FindFirst("UsuarioId")?
+        .Value;
+    protected string IdOrganizacaoUsuarioLogado { get; } = httpContextAccessor.HttpContext?
+        .User?
+        .FindFirst("OrganizacaoId")?
+        .Value;
+
 
     [HttpGet("fluxo-de-caixa/{ano:int}")]
     public virtual async Task<IActionResult> FluxoCaixa(int ano = 2024)
     {
-        var retorno = await Servico.FluxoCaixa(ano, new System.Guid(IdUsuarioLogado));
+        var retorno = await Servico.FluxoCaixa(ano, new Guid(IdOrganizacaoUsuarioLogado));
 
         return !retorno.BemSucedido ? BadRequest() : Ok(retorno);
     }
@@ -55,8 +60,8 @@ public class RelatorioController(IHttpContextAccessor httpContextAccessor, Relat
             contasBancariasIds = new[] { contaBancariaId.Value };
 
         var retorno = contasBancariasIds != null && contasBancariasIds.Length > 0
-            ? await Servico.Repositorio.GetEvolucaoSaldo(ano, mes, new System.Guid(IdUsuarioLogado), contasBancariasIds).ConfigureAwait(false)
-            : await Servico.Repositorio.GetEvolucaoSaldo(ano, mes, new System.Guid(IdUsuarioLogado), contaBancariaId).ConfigureAwait(false);
+            ? await Servico.Repositorio.GetEvolucaoSaldo(ano, mes, new Guid(IdOrganizacaoUsuarioLogado), contasBancariasIds).ConfigureAwait(false)
+            : await Servico.Repositorio.GetEvolucaoSaldo(ano, mes, new Guid(IdOrganizacaoUsuarioLogado), contaBancariaId).ConfigureAwait(false);
 
         return !retorno.Equals(default) ? Ok(new RespostaServico<EvolucaoSaldo>(retorno)) : BadRequest();
     }
@@ -69,8 +74,8 @@ public class RelatorioController(IHttpContextAccessor httpContextAccessor, Relat
             contasBancariasIds = new[] { contaBancariaId.Value };
 
         var retorno = contasBancariasIds != null && contasBancariasIds.Length > 0
-            ? await Servico.Repositorio.GetEvolucaoGastos(ano, mes, new System.Guid(IdUsuarioLogado), contasBancariasIds).ConfigureAwait(false)
-            : await Servico.Repositorio.GetEvolucaoGastos(ano, mes, new System.Guid(IdUsuarioLogado), contaBancariaId).ConfigureAwait(false);
+            ? await Servico.Repositorio.GetEvolucaoGastos(ano, mes, new Guid(IdOrganizacaoUsuarioLogado), contasBancariasIds).ConfigureAwait(false)
+            : await Servico.Repositorio.GetEvolucaoGastos(ano, mes, new Guid(IdOrganizacaoUsuarioLogado), contaBancariaId).ConfigureAwait(false);
 
         return !retorno.Equals(default) ? Ok(new RespostaServico<EvolucaoGastos>(retorno)) : BadRequest();
     }
@@ -83,8 +88,8 @@ public class RelatorioController(IHttpContextAccessor httpContextAccessor, Relat
             contasBancariasIds = new[] { contaBancariaId.Value };
 
         var retorno = contasBancariasIds != null && contasBancariasIds.Length > 0
-            ? await Servico.Repositorio.GetEvolucaoCreditos(ano, mes, new System.Guid(IdUsuarioLogado), contasBancariasIds).ConfigureAwait(false)
-            : await Servico.Repositorio.GetEvolucaoCreditos(ano, mes, new System.Guid(IdUsuarioLogado), contaBancariaId).ConfigureAwait(false);
+            ? await Servico.Repositorio.GetEvolucaoCreditos(ano, mes, new Guid(IdOrganizacaoUsuarioLogado), contasBancariasIds).ConfigureAwait(false)
+            : await Servico.Repositorio.GetEvolucaoCreditos(ano, mes, new Guid(IdOrganizacaoUsuarioLogado), contaBancariaId).ConfigureAwait(false);
 
         return !retorno.Equals(default) ? Ok(new RespostaServico<EvolucaoCreditos>(retorno)) : BadRequest();
     }
@@ -97,8 +102,8 @@ public class RelatorioController(IHttpContextAccessor httpContextAccessor, Relat
             contasBancariasIds = new[] { contaBancariaId.Value };
 
         var retorno = contasBancariasIds != null && contasBancariasIds.Length > 0
-            ? await Servico.Repositorio.GetEvolucaoSaldoPeriodo(dataInicial, dataFinal, new System.Guid(IdUsuarioLogado), contasBancariasIds).ConfigureAwait(false)
-            : await Servico.Repositorio.GetEvolucaoSaldoPeriodo(dataInicial, dataFinal, new System.Guid(IdUsuarioLogado), contaBancariaId).ConfigureAwait(false);
+            ? await Servico.Repositorio.GetEvolucaoSaldoPeriodo(dataInicial, dataFinal, new Guid(IdOrganizacaoUsuarioLogado), contasBancariasIds).ConfigureAwait(false)
+            : await Servico.Repositorio.GetEvolucaoSaldoPeriodo(dataInicial, dataFinal, new Guid(IdOrganizacaoUsuarioLogado), contaBancariaId).ConfigureAwait(false);
 
         return !retorno.Equals(default) ? Ok(new RespostaServico<EvolucaoSaldoPeriodo>(retorno)) : BadRequest();
     }
@@ -111,8 +116,8 @@ public class RelatorioController(IHttpContextAccessor httpContextAccessor, Relat
             contasBancariasIds = new[] { contaBancariaId.Value };
 
         var retorno = contasBancariasIds != null && contasBancariasIds.Length > 0
-            ? await Servico.Repositorio.GetGastosPorCategoriaPeriodo(dataInicial, dataFinal, new System.Guid(IdUsuarioLogado), contasBancariasIds).ConfigureAwait(false)
-            : await Servico.Repositorio.GetGastosPorCategoriaPeriodo(dataInicial, dataFinal, new System.Guid(IdUsuarioLogado), contaBancariaId).ConfigureAwait(false);
+            ? await Servico.Repositorio.GetGastosPorCategoriaPeriodo(dataInicial, dataFinal, new Guid(IdOrganizacaoUsuarioLogado), contasBancariasIds).ConfigureAwait(false)
+            : await Servico.Repositorio.GetGastosPorCategoriaPeriodo(dataInicial, dataFinal, new Guid(IdOrganizacaoUsuarioLogado), contaBancariaId).ConfigureAwait(false);
 
         return !retorno.Equals(default) ? Ok(new RespostaServico<GastosPorCategoriaPeriodo>(retorno)) : BadRequest();
     }

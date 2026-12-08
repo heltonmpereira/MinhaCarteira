@@ -13,6 +13,69 @@
 
 ---
 
+## Histórico — Tenancy por Organização (concluído)
+
+> Migração da posse dos dados de **usuário** (`ProprietarioId`) para **organização**
+> (`OrganizacaoId` + `CriadoPorUsuarioId`), via interfaces `IOrganizacao` / `IOrganizacaoOpcional`.
+> Exceção: `Icone` mantém `ProprietarioId` (avatares/apresentação).
+
+- [x] **Fases 1–2** Adição da `Organizacao` nas entidades + migration aditiva
+      (`PropriedadeParaOrganizacaoMigration`) e backfill idempotente (`Arquivos/backfill_organizacao.sql`).
+- [x] **Fase 3** Contexto lê a claim `OrganizacaoId` (`ProprietarioAtual`/`MinhaCarteiraContext`);
+      ajustes na checagem de proprietário.
+- [x] **Fase 4** Papel escopado à organização (`UsuarioPapelOrganizacaoMigration`) e validação de
+      posse por `OrganizacaoId` no `PadraoApiController` (`IdValidacaoPosse`/`PropriedadeValidacaoPosse`).
+- [x] **Fase 5.1** Isolamento por organização no `BaseRepositorio` e nos helpers de filtro
+      (`AdicionarFiltroProprietario[Opcional]` com `nomePropriedade = "OrganizacaoId"`).
+- [x] **Fase 5.2** Remoção do vínculo por usuário nas entidades (`IProprietario`/`IProprietarioOpcional`,
+      `ProprietarioId`/`Proprietario`), mapas e serviços — migração para `CriadoPorUsuarioId`.
+- [x] **Fase 5.3** Limpeza de `ProprietarioId` nos ViewModels, EditorTemplates/DisplayTemplates e
+      controllers; testes de isolamento atualizados (`IsolamentoDadosUsuarioTest`/`IsolamentoDadosOrganizacaoTest`).
+- [x] **Fase 5.4** Migration `RemoverProprietarioIdMigration` gerada (dropa as colunas `ProprietarioId`
+      das tabelas de negócio, preservando `Icone`).
+- [x] **Fase 5.5** Aplicar a migration no banco (`dotnet ef database update`).
+
+---
+
+## Histórico — Registro com Organização e Convites (concluído)
+
+> Novo usuário cria a conta, é encaminhado para cadastrar sua organização (da qual é administrador)
+> e pode cadastrar novos usuários ou convidá-los por link manual.
+
+- [x] **Fase A** Relação Organização 1:N usuários (`UsuarioMap`/`OrganizacaoMap`) + migration
+      `OrganizacaoMultiplosUsuariosMigration`.
+- [x] **Fase B** Wizard de registro em 2 passos (conta + organização) com sessão
+      (`Registrar`/`RegistrarOrganizacao`), login automático e claim `OrganizacaoId`.
+- [x] **Fase C** `UsuarioController.Incluir` (API) vincula o usuário à organização do admin logado.
+- [x] **Fase D** Convites de organização: entidade `ConviteOrganizacao`, repositório/serviço, migration
+      `ConviteOrganizacaoMigration`, endpoints públicos (`login/convite/{token}` e `login/aceitar-convite`),
+      CRUD Admin (Refit + controller + views + menu) exibindo o link de convite para envio manual.
+- [x] **Fase E** Build da solução (0 avisos / 0 erros).
+
+---
+
+## Histórico — Organização obrigatória nas entidades de negócio (concluído)
+
+> Torna `OrganizacaoId` não-nulável nas entidades que obrigatoriamente pertencem a uma organização,
+> mantendo opcionais as que legitimamente podem ser globais (`Categoria`, `Arquivo`) e preservando
+> `CriadoPorUsuarioId` como nulável.
+
+- [x] **Fase A** `IOrganizacao` com `Guid OrganizacaoId` (obrigatório) e `Guid? CriadoPorUsuarioId`;
+      `IOrganizacaoOpcional` mantém ambos nuláveis.
+- [x] **Fase B** 12 entidades obrigatórias (`Agendamento`, `ConviteOrganizacao`, `ContaBancaria`,
+      `ConciliacaoBancaria`, `CentroClassificacao`, `AporteSonho`, `MovimentoBancario`, `Sonho`,
+      `RegraImportacao`, `DashboardMonitor`, `Pessoa`, `ImportarArquivo`) com `OrganizacaoId` `Guid`,
+      com `.IsRequired()` nos respectivos mapas.
+- [x] **Fase C** Propagação do tipo `Guid` nos consumidores: `PadraoApiController.AtribuirItemAoUsuarioLogado`,
+      `ConviteOrganizacaoRepositorio`/`ConviteOrganizacaoServico`, `ImportarArquivoServico`/`ImportacaoExtrato`,
+      `ConciliacaoBancariaServico`/`AgendamentoServico`/`MovimentoBancarioServico` e interfaces,
+      `FileUploadModel` + `ImportarArquivoController`.
+- [x] **Fase D** Migration `OrganizacaoObrigatoriaMigration` com backfill de nulos para a organização do
+      admin (`7e0a9204-f672-11ed-9ae1-0fc4e648d876`) antes do NOT NULL nas 12 tabelas.
+- [x] **Fase E** Build da solução (0 erros) e snapshot do modelo consistente.
+
+---
+
 ## Estratégia da repaginação
 
 - **Objetivo:** repaginar o app **mobile-first** (celulares, tablets e desktop) com apelo visual e boa usabilidade.

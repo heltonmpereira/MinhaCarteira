@@ -27,8 +27,8 @@ public class UsuarioMap : BaseMap<Usuario, Guid>
 
         builder
             .HasOne(o => o.Organizacao)
-            .WithOne(o => o.Administrador)
-            .HasForeignKey<Usuario>(o => o.OrganizacaoId);
+            .WithMany()
+            .HasForeignKey(o => o.OrganizacaoId);
 
         builder.HasData(ObterDadosIniciais());
     }
@@ -36,7 +36,7 @@ public class UsuarioMap : BaseMap<Usuario, Guid>
     private static Usuario[] ObterDadosIniciais()
     {
         var usuarios = new Usuario[] {
-            new Usuario{
+            new() {
                 Id = Guid.Parse("7e0a9200-f672-11ed-9ae1-0fc4e648d876"),
                 Nome = "Administrador",
                 Sobrenome = "do Sistema",

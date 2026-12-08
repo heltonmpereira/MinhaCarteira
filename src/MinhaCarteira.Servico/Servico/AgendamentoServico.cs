@@ -216,10 +216,11 @@ public class AgendamentoServico(
             .ObterPorParcelaId((Guid)itemDb.ConciliacaoBancariaAgendamentoParcelaId);
         return await _conciliasBancariaServico.Deletar(conciliacao.Dados.Id);
     }
-    public async Task<IRespostaServico<int>> ConciliarParcela(Guid proprietarioId, Guid idParcela, string idMovimentos)
+    public async Task<IRespostaServico<int>> ConciliarParcela(Guid proprietarioId, Guid organizacaoId, Guid idParcela, string idMovimentos)
     {
         var resposta = await _conciliasBancariaServico.CadastrarConciliacao(
             proprietarioId,
+            organizacaoId,
             [idParcela],
             idMovimentos
                 .Split(",", StringSplitOptions.RemoveEmptyEntries)
@@ -266,7 +267,8 @@ public class AgendamentoServico(
                     if (resultadoPagamento)
                     {
                         var resultadoConciliacao = await ConciliarParcela(
-                            monitor.Agendamento.ProprietarioId,
+                            monitor.Agendamento.CriadoPorUsuarioId ?? Guid.Empty,
+                            monitor.Agendamento.OrganizacaoId,
                             parcela.Id,
                             string.Join(',', monitor.Movimentos.Select(s => s.Id).ToArray()));
 

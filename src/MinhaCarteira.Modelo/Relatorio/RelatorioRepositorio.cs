@@ -18,9 +18,9 @@ public class RelatorioRepositorio(RelatorioContext contexto, MinhaCarteiraContex
     protected RelatorioContext Contexto { get; } = contexto;
     protected MinhaCarteiraContext CarteiraContexto { get; } = carteiraContexto;
 
-    public async Task<Tuple<FluxoCaixa, int>> FluxoCaixa(int ano, Guid proprietarioId)
+    public async Task<Tuple<FluxoCaixa, int>> FluxoCaixa(int ano, Guid OrganizacaoId)
     {
-        var proprietarioIdLiteral = proprietarioId.ToString();
+        var OrganizacaoIdLiteral = OrganizacaoId.ToString();
         var anoLiteral = ano.ToString(System.Globalization.CultureInfo.InvariantCulture);
         
         string cmdConsulta = @$"
@@ -79,7 +79,7 @@ FROM
           LEFT JOIN""Categoria""ctgPai ON ctgPai.""Id""= ctg.""CategoriaPaiId""
         WHERE 
           mov.""Deletado""= FALSE 
-          AND mov.""ProprietarioId""= '{proprietarioIdLiteral}' 
+          AND mov.""OrganizacaoId""= '{OrganizacaoIdLiteral}' 
           AND SUBSTRING(mov.""Competencia"", 1, 4) = '{anoLiteral}' 
           AND ctg.""IgnorarMovimentacoes""= FALSE 
         UNION ALL 
@@ -103,7 +103,7 @@ FROM
           LEFT JOIN""Categoria""ctgPai ON ctgPai.""Id""= ctg.""CategoriaPaiId""
         WHERE 
           mov.""Deletado""= FALSE 
-          AND mov.""ProprietarioId""= '{proprietarioIdLiteral}' 
+          AND mov.""OrganizacaoId""= '{OrganizacaoIdLiteral}' 
           AND SUBSTRING(mov.""Competencia"", 1, 4) = '{anoLiteral}' 
           AND ctg.""IgnorarMovimentacoes""= FALSE 
         GROUP BY 
@@ -198,7 +198,7 @@ FROM
           agend.""Deletado""= FALSE 
           AND parcela.""Deletado""= FALSE 
           AND to_char(parcela.""Data"", 'YYYY') = '{anoLiteral}' 
-          AND agend.""ProprietarioId""= '{proprietarioIdLiteral}' 
+          AND agend.""OrganizacaoId""= '{OrganizacaoIdLiteral}' 
           AND ctg.""IgnorarMovimentacoes""= FALSE 
         UNION 
         SELECT 
@@ -224,7 +224,7 @@ FROM
           agend.""Deletado""= FALSE 
           AND parcela.""Deletado""= FALSE 
           AND to_char(parcela.""Data"", 'YYYY') = '{anoLiteral}' 
-          AND agend.""ProprietarioId""= '{proprietarioIdLiteral}' 
+          AND agend.""OrganizacaoId""= '{OrganizacaoIdLiteral}' 
           AND ctg.""IgnorarMovimentacoes""= FALSE 
         GROUP BY 
           ctgPai.""Nome"", 
@@ -273,10 +273,10 @@ ORDER BY
         return new Tuple<FluxoCaixa, int>(fluxoCaixa, itens.Count);
     }
 
-    public async Task<EvolucaoSaldo> GetEvolucaoSaldo(int ano, int mes, Guid proprietarioId, Guid? contaBancariaId = null)
-        => await GetEvolucaoSaldo(ano, mes, proprietarioId, contaBancariaId.HasValue ? new[] { contaBancariaId.Value } : null);
+    public async Task<EvolucaoSaldo> GetEvolucaoSaldo(int ano, int mes, Guid OrganizacaoId, Guid? contaBancariaId = null)
+        => await GetEvolucaoSaldo(ano, mes, OrganizacaoId, contaBancariaId.HasValue ? new[] { contaBancariaId.Value } : null);
 
-    public async Task<EvolucaoSaldo> GetEvolucaoSaldo(int ano, int mes, Guid proprietarioId, Guid[] contasBancariasIds)
+    public async Task<EvolucaoSaldo> GetEvolucaoSaldo(int ano, int mes, Guid OrganizacaoId, Guid[] contasBancariasIds)
     {
         var result = new EvolucaoSaldo { Ano = ano, Mes = mes };
         var dataMesAtual = new DateTime(ano, mes, 1);
@@ -288,7 +288,7 @@ ORDER BY
             .Include(p => p.Agendamento)
             .Where(p => !p.Deletado &&
                         !p.Agendamento.Deletado &&
-                        p.Agendamento.ProprietarioId == proprietarioId &&
+                        p.Agendamento.OrganizacaoId == OrganizacaoId &&
                         (p.DataPagamento ?? p.Data).Year == ano &&
                         (p.DataPagamento ?? p.Data).Month == mes);
 
@@ -302,7 +302,7 @@ ORDER BY
         // Obtém todos os movimentos bancários para o mês
         var movimentosQuery = CarteiraContexto.MovimentosBancarios
             .Where(m => m.Competencia == competenciaAtual &&
-                        m.ProprietarioId == proprietarioId &&
+                        m.OrganizacaoId == OrganizacaoId &&
                         !m.Deletado &&
                         !(m.Categoria.IgnorarMovimentacoes || m.CentroClassificacao.IgnorarMovimentacoes));
 
@@ -368,10 +368,10 @@ ORDER BY
         return data.Day;
     }
 
-    public async Task<EvolucaoGastos> GetEvolucaoGastos(int ano, int mes, Guid proprietarioId, Guid? contaBancariaId = null)
-        => await GetEvolucaoGastos(ano, mes, proprietarioId, contaBancariaId.HasValue ? new[] { contaBancariaId.Value } : null);
+    public async Task<EvolucaoGastos> GetEvolucaoGastos(int ano, int mes, Guid OrganizacaoId, Guid? contaBancariaId = null)
+        => await GetEvolucaoGastos(ano, mes, OrganizacaoId, contaBancariaId.HasValue ? new[] { contaBancariaId.Value } : null);
 
-    public async Task<EvolucaoGastos> GetEvolucaoGastos(int ano, int mes, Guid proprietarioId, Guid[] contasBancariasIds)
+    public async Task<EvolucaoGastos> GetEvolucaoGastos(int ano, int mes, Guid OrganizacaoId, Guid[] contasBancariasIds)
     {
         var result = new EvolucaoGastos { Ano = ano, Mes = mes };
 
@@ -387,7 +387,7 @@ ORDER BY
         var gastosMesAtualQuery = CarteiraContexto.MovimentosBancarios
             .Include(m => m.Categoria)
             .Include(m => m.CentroClassificacao)
-            .Where(m => m.ProprietarioId == proprietarioId &&
+            .Where(m => m.OrganizacaoId == OrganizacaoId &&
                         m.Competencia == competenciaAtual &&
                         m.TipoMovimento == Definicao.Modelo.TipoMovimento.Debito &&
                         !m.Deletado &&
@@ -405,7 +405,7 @@ ORDER BY
         var gastosMesAnteriorQuery = CarteiraContexto.MovimentosBancarios
             .Include(m => m.Categoria)
             .Include(m => m.CentroClassificacao)
-            .Where(m => m.ProprietarioId == proprietarioId &&
+            .Where(m => m.OrganizacaoId == OrganizacaoId &&
                         m.Competencia == competenciaAnterior &&
                         m.TipoMovimento == Definicao.Modelo.TipoMovimento.Debito &&
                         !m.Deletado &&
@@ -468,10 +468,10 @@ ORDER BY
         return result;
     }
 
-    public async Task<EvolucaoCreditos> GetEvolucaoCreditos(int ano, int mes, Guid proprietarioId, Guid? contaBancariaId = null)
-        => await GetEvolucaoCreditos(ano, mes, proprietarioId, contaBancariaId.HasValue ? new[] { contaBancariaId.Value } : null);
+    public async Task<EvolucaoCreditos> GetEvolucaoCreditos(int ano, int mes, Guid OrganizacaoId, Guid? contaBancariaId = null)
+        => await GetEvolucaoCreditos(ano, mes, OrganizacaoId, contaBancariaId.HasValue ? new[] { contaBancariaId.Value } : null);
 
-    public async Task<EvolucaoCreditos> GetEvolucaoCreditos(int ano, int mes, Guid proprietarioId, Guid[] contasBancariasIds)
+    public async Task<EvolucaoCreditos> GetEvolucaoCreditos(int ano, int mes, Guid OrganizacaoId, Guid[] contasBancariasIds)
     {
         var result = new EvolucaoCreditos { Ano = ano, Mes = mes };
 
@@ -486,7 +486,7 @@ ORDER BY
         var creditosMesAtualQuery = CarteiraContexto.MovimentosBancarios
             .Include(m => m.Categoria)
             .Include(m => m.CentroClassificacao)
-            .Where(m => m.ProprietarioId == proprietarioId &&
+            .Where(m => m.OrganizacaoId == OrganizacaoId &&
                         m.Competencia == competenciaAtual &&
                         m.TipoMovimento == Definicao.Modelo.TipoMovimento.Credito &&
                         !m.Deletado &&
@@ -503,7 +503,7 @@ ORDER BY
         var creditosMesAnteriorQuery = CarteiraContexto.MovimentosBancarios
             .Include(m => m.Categoria)
             .Include(m => m.CentroClassificacao)
-            .Where(m => m.ProprietarioId == proprietarioId &&
+            .Where(m => m.OrganizacaoId == OrganizacaoId &&
                         m.Competencia == competenciaAnterior &&
                         m.TipoMovimento == Definicao.Modelo.TipoMovimento.Credito &&
                         !m.Deletado &&
@@ -563,10 +563,10 @@ ORDER BY
         return result;
     }
 
-    public async Task<EvolucaoSaldoPeriodo> GetEvolucaoSaldoPeriodo(DateTime dataInicial, DateTime dataFinal, Guid proprietarioId, Guid? contaBancariaId = null)
-        => await GetEvolucaoSaldoPeriodo(dataInicial, dataFinal, proprietarioId, contaBancariaId.HasValue ? new[] { contaBancariaId.Value } : null);
+    public async Task<EvolucaoSaldoPeriodo> GetEvolucaoSaldoPeriodo(DateTime dataInicial, DateTime dataFinal, Guid OrganizacaoId, Guid? contaBancariaId = null)
+        => await GetEvolucaoSaldoPeriodo(dataInicial, dataFinal, OrganizacaoId, contaBancariaId.HasValue ? new[] { contaBancariaId.Value } : null);
 
-    public async Task<EvolucaoSaldoPeriodo> GetEvolucaoSaldoPeriodo(DateTime dataInicial, DateTime dataFinal, Guid proprietarioId, Guid[] contasBancariasIds)
+    public async Task<EvolucaoSaldoPeriodo> GetEvolucaoSaldoPeriodo(DateTime dataInicial, DateTime dataFinal, Guid OrganizacaoId, Guid[] contasBancariasIds)
     {
         var result = new EvolucaoSaldoPeriodo
         {
@@ -577,7 +577,7 @@ ORDER BY
         // Obtém as contas bancárias ativas, com todos os movimentos
         var contasQuery = CarteiraContexto.ContasBancarias
             .Include(c => c.Movimentos)
-            .Where(c => c.ProprietarioId == proprietarioId);
+            .Where(c => c.OrganizacaoId == OrganizacaoId);
 
         if (contasBancariasIds != null && contasBancariasIds.Length > 0)
         {
@@ -594,7 +594,7 @@ ORDER BY
                         !p.Agendamento.Deletado &&
                         (p.DataPagamento ?? p.Data).Date >= dataInicial.Date &&
                         (p.DataPagamento ?? p.Data).Date <= dataFinal.Date &&
-                        p.Agendamento.ProprietarioId == proprietarioId &&
+                        p.Agendamento.OrganizacaoId == OrganizacaoId &&
                         (p.ContaBancariaId == null || contaIds.Contains(p.ContaBancariaId.Value)))
             .ToListAsync();
 
@@ -664,7 +664,7 @@ ORDER BY
                             //p.Data.Date < primeiroDia &&
                             p.Data.Date < primeiroDia.Date &&
                             p.Data.Date > hoje.Date &&
-                            p.Agendamento.ProprietarioId == proprietarioId &&
+                            p.Agendamento.OrganizacaoId == OrganizacaoId &&
                             (p.ContaBancariaId == null || contaIds.Contains(p.ContaBancariaId.Value)))
                 .OrderBy(o => o.Data)
                 .ToListAsync();
@@ -747,10 +747,10 @@ ORDER BY
         return result;
     }
 
-    public async Task<GastosPorCategoriaPeriodo> GetGastosPorCategoriaPeriodo(DateTime dataInicial, DateTime dataFinal, Guid proprietarioId, Guid? contaBancariaId = null)
-        => await GetGastosPorCategoriaPeriodo(dataInicial, dataFinal, proprietarioId, contaBancariaId.HasValue ? new[] { contaBancariaId.Value } : null);
+    public async Task<GastosPorCategoriaPeriodo> GetGastosPorCategoriaPeriodo(DateTime dataInicial, DateTime dataFinal, Guid OrganizacaoId, Guid? contaBancariaId = null)
+        => await GetGastosPorCategoriaPeriodo(dataInicial, dataFinal, OrganizacaoId, contaBancariaId.HasValue ? new[] { contaBancariaId.Value } : null);
 
-    public async Task<GastosPorCategoriaPeriodo> GetGastosPorCategoriaPeriodo(DateTime dataInicial, DateTime dataFinal, Guid proprietarioId, Guid[] contasBancariasIds)
+    public async Task<GastosPorCategoriaPeriodo> GetGastosPorCategoriaPeriodo(DateTime dataInicial, DateTime dataFinal, Guid OrganizacaoId, Guid[] contasBancariasIds)
     {
         var result = new GastosPorCategoriaPeriodo
         {
@@ -761,7 +761,7 @@ ORDER BY
         var gastosQuery = CarteiraContexto.MovimentosBancarios
             .Include(m => m.Categoria)
             .ThenInclude(c => c.CategoriaPai)
-            .Where(m => m.ProprietarioId == proprietarioId &&
+            .Where(m => m.OrganizacaoId == OrganizacaoId &&
                         m.DataMovimento.Date >= dataInicial.Date &&
                         m.DataMovimento.Date <= dataFinal.Date &&
                         m.TipoMovimento == Definicao.Modelo.TipoMovimento.Debito &&

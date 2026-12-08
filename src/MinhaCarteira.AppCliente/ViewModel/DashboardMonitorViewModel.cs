@@ -25,7 +25,6 @@ public class DashboardMonitorViewModel : BaseViewModel, IEntidade<Guid>
 
     public ICollection<MovimentoBancarioViewModel> Movimentos { get; set; }
 
-    public Guid ProprietarioId { get; set; }
     public CriterioViewModel Criterio { get; set; }
 
     public bool Deletado { get; set; }

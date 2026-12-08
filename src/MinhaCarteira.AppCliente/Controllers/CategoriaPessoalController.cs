@@ -19,7 +19,8 @@ public class CategoriaPessoalController(ICategoriaRefit servico, IHttpContextAcc
 
     protected override CategoriaViewModel ExecutarAntesSalvar(CategoriaViewModel item)
     {
-        item.ProprietarioId = IdUsuarioLogado;
+        item.CriadoPorUsuarioId = IdUsuarioLogado;
+        item.OrganizacaoId = IdOrganizacaoUsuarioLogado;
 
         if (!(item.Icone.IconeForm?.Length > 0))
             return item;
@@ -28,6 +29,8 @@ public class CategoriaPessoalController(ICategoriaRefit servico, IHttpContextAcc
         item.Icone.IconeForm.CopyTo(ms);
         var fileBytes = ms.ToArray();
         item.Icone.ProprietarioId = IdUsuarioLogado;
+        item.Icone.CriadoPorUsuarioId = IdUsuarioLogado;
+        item.Icone.OrganizacaoId = IdOrganizacaoUsuarioLogado;
         item.Icone.Nome = item.Icone.IconeForm.FileName;
         item.Icone.Conteudo = Convert.ToBase64String(fileBytes);
         item.Icone.Extensao = Path.GetExtension(item.Icone.IconeForm.FileName);
@@ -40,7 +43,9 @@ public class CategoriaPessoalController(ICategoriaRefit servico, IHttpContextAcc
         if (action is not ViewResult result) return action;
 
         var item = result.Model as CategoriaViewModel;
-        return item?.ProprietarioId == IdUsuarioLogado
+        var resultado = item?.OrganizacaoId == IdOrganizacaoUsuarioLogado;
+
+        return resultado
             ? action
             : View(new CategoriaViewModel());
     }

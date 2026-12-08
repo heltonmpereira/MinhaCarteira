@@ -39,13 +39,14 @@ public class ImportarArquivoServico(
         }
 
         var criterio = new FiltroBase { AdicionarIncludes = true, ItensPorPagina = 1 };
-        criterio.AdicionarFiltroProprietario(model.ProprietarioId.ToString());
+        criterio.AdicionarFiltroProprietario(model.OrganizacaoId.ToString());
 
         var regras = await regraImportacaoServico.Navegar(criterio);
 
         var importacao = new ImportacaoExtrato(model);
         var registros = await importacao.ExtrairRegistros(
             proprietarioId: model.ProprietarioId,
+            organizacaoId: model.OrganizacaoId,
             regras: regras.Dados,
             pessoaPadrao: null,
             categoriaPadrao: null,
@@ -74,7 +75,8 @@ public class ImportarArquivoServico(
         var import = new ImportarArquivo()
         {
             ContaBancariaId = itens.FirstOrDefault()!.ContaBancariaId,
-            ProprietarioId = itens.FirstOrDefault()!.ProprietarioId
+            OrganizacaoId = itens.FirstOrDefault()!.OrganizacaoId,
+            CriadoPorUsuarioId = itens.FirstOrDefault()!.CriadoPorUsuarioId
         };
         var importDb = await Incluir(import);
         movimentosValidos.ForEach(f => f.ImportarArquivoId = importDb.Dados.Id);
@@ -112,7 +114,9 @@ public class ImportarArquivoServico(
             };
         }
 
-        if (contaDb.Dados.ProprietarioId != model.ProprietarioId)
+        var organizacaoId = contaDb.Dados.OrganizacaoId;
+
+        if (contaDb.Dados.CriadoPorUsuarioId != model.ProprietarioId)
         {
             logger.LogWarning(
                 "Importação de notificação recusada: conta bancária não pertence ao proprietário informado. ContaBancariaId={ContaBancariaId}",
@@ -153,12 +157,13 @@ public class ImportarArquivoServico(
         }
 
         var criterio = new FiltroBase { AdicionarIncludes = true, ItensPorPagina = 1 };
-        criterio.AdicionarFiltroProprietario(model.ProprietarioId.ToString());
+        criterio.AdicionarFiltroProprietario(organizacaoId.ToString());
         var regras = await regraImportacaoServico.Navegar(criterio);
 
         var movimento = new MovimentoBancario
         {
-            ProprietarioId = model.ProprietarioId,
+            OrganizacaoId = organizacaoId,
+            CriadoPorUsuarioId = model.ProprietarioId,
             ContaBancariaId = model.ContaBancariaId,
             Descricao = descricao,
             TipoMovimento = NotificacaoBancariaParser.ExtrairTipo(model.Texto),
@@ -177,9 +182,9 @@ public class ImportarArquivoServico(
         await AplicarClassificacaoPorMovimentoSimilar(movimento);
 
         // 3) Padrões apenas para o que permanecer sem classificação.
-        var categoriaPadrao = await ObterCategoriaPadrao(model.ProprietarioId);
-        var pessoaPadrao = await ObterPessoaPadrao(model.ProprietarioId);
-        var centroClassificacaoPadrao = await ObterCentroClassificacaoPadrao(model.ProprietarioId);
+        var categoriaPadrao = await ObterCategoriaPadrao(organizacaoId, model.ProprietarioId);
+        var pessoaPadrao = await ObterPessoaPadrao(organizacaoId, model.ProprietarioId);
+        var centroClassificacaoPadrao = await ObterCentroClassificacaoPadrao(organizacaoId, model.ProprietarioId);
 
         movimento = RegraImportacaoProcessador
             .Processar([movimento], Array.Empty<RegraImportacao>(), pessoaPadrao, categoriaPadrao, centroClassificacaoPadrao)
@@ -221,7 +226,7 @@ public class ImportarArquivoServico(
             movimento.CentroClassificacaoId != Guid.Empty)
             return;
 
-        var similar = await ObterMovimentoSimilar(movimento.ProprietarioId, movimento.Descricao);
+        var similar = await ObterMovimentoSimilar(movimento.OrganizacaoId, movimento.Descricao);
         if (similar == null)
             return;
 
@@ -260,7 +265,7 @@ public class ImportarArquivoServico(
     /// Localiza o movimento bancário do proprietário com descrição igual ou mais próxima (>= 80%)
     /// da descrição informada.
     /// </summary>
-    private async Task<MovimentoBancario> ObterMovimentoSimilar(Guid proprietarioId, string descricao)
+    private async Task<MovimentoBancario> ObterMovimentoSimilar(Guid organizacaoId, string descricao)
     {
         var termoBusca = ObterTermoBusca(descricao);
         if (string.IsNullOrWhiteSpace(termoBusca))
@@ -273,7 +278,7 @@ public class ImportarArquivoServico(
             Operador = TipoOperadorBusca.Contem,
             Valor = termoBusca
         });
-        criterio.AdicionarFiltroProprietario(proprietarioId.ToString());
+        criterio.AdicionarFiltroProprietario(organizacaoId.ToString());
 
         var resposta = await movimentoBancarioServico.Navegar(criterio);
         var candidatos = resposta.Dados;
@@ -363,7 +368,7 @@ public class ImportarArquivoServico(
         return anterior[b.Length];
     }
 
-    private static ICriterio CriarCriterioClassificacaoPadrao(Guid proprietarioId)
+    private static ICriterio CriarCriterioClassificacaoPadrao(Guid organizacaoId)
     {
         var criterio = new FiltroBase { ItensPorPagina = 1 };
         criterio.AdicionarFiltro("Nome", new FiltroOpcao
@@ -372,14 +377,14 @@ public class ImportarArquivoServico(
             Operador = TipoOperadorBusca.Igual,
             Valor = NomeClassificacaoPadrao
         });
-        criterio.AdicionarFiltroProprietario(proprietarioId.ToString());
+        criterio.AdicionarFiltroProprietario(organizacaoId.ToString());
 
         return criterio;
     }
 
-    private async Task<Categoria> ObterCategoriaPadrao(Guid proprietarioId)
+    private async Task<Categoria> ObterCategoriaPadrao(Guid organizacaoId, Guid proprietarioId)
     {
-        var resposta = await categoriaServico.Navegar(CriarCriterioClassificacaoPadrao(proprietarioId));
+        var resposta = await categoriaServico.Navegar(CriarCriterioClassificacaoPadrao(organizacaoId));
         var categoria = resposta.Dados?.FirstOrDefault();
         if (categoria != null)
             return categoria;
@@ -388,15 +393,16 @@ public class ImportarArquivoServico(
         {
             Nome = NomeClassificacaoPadrao,
             Caminho = NomeClassificacaoPadrao,
-            ProprietarioId = proprietarioId
+            OrganizacaoId = organizacaoId,
+            CriadoPorUsuarioId = proprietarioId
         });
 
         return incluir.Dados;
     }
 
-    private async Task<Pessoa> ObterPessoaPadrao(Guid proprietarioId)
+    private async Task<Pessoa> ObterPessoaPadrao(Guid organizacaoId, Guid proprietarioId)
     {
-        var resposta = await pessoaServico.Navegar(CriarCriterioClassificacaoPadrao(proprietarioId));
+        var resposta = await pessoaServico.Navegar(CriarCriterioClassificacaoPadrao(organizacaoId));
         var pessoa = resposta.Dados?.FirstOrDefault();
         if (pessoa != null)
             return pessoa;
@@ -404,15 +410,16 @@ public class ImportarArquivoServico(
         var incluir = await pessoaServico.Incluir(new Pessoa
         {
             Nome = NomeClassificacaoPadrao,
-            ProprietarioId = proprietarioId
+            OrganizacaoId = organizacaoId,
+            CriadoPorUsuarioId = proprietarioId
         });
 
         return incluir.Dados;
     }
 
-    private async Task<CentroClassificacao> ObterCentroClassificacaoPadrao(Guid proprietarioId)
+    private async Task<CentroClassificacao> ObterCentroClassificacaoPadrao(Guid organizacaoId, Guid proprietarioId)
     {
-        var resposta = await centroClassificacaoServico.Navegar(CriarCriterioClassificacaoPadrao(proprietarioId));
+        var resposta = await centroClassificacaoServico.Navegar(CriarCriterioClassificacaoPadrao(organizacaoId));
         var centro = resposta.Dados?.FirstOrDefault();
         if (centro != null)
             return centro;
@@ -422,7 +429,8 @@ public class ImportarArquivoServico(
             Nome = NomeClassificacaoPadrao,
             EhReceita = true,
             EhDespesa = true,
-            ProprietarioId = proprietarioId
+            OrganizacaoId = organizacaoId,
+            CriadoPorUsuarioId = proprietarioId
         });
 
         return incluir.Dados;

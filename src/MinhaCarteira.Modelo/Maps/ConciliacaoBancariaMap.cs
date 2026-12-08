@@ -14,36 +14,18 @@ public class ConciliacaoBancariaMap : BaseMap<ConciliacaoBancaria, Guid>
         builder.Property(p => p.DataCadastro).HasDefaultValueSql("now()").HasColumnType("timestamp without time zone");
 
         builder
-            .HasOne(o => o.Proprietario)
+            .HasOne(o => o.Organizacao)
             .WithMany()
-            .HasForeignKey(f => f.ProprietarioId)
+            .HasForeignKey(f => f.OrganizacaoId)
+            .IsRequired()
             .OnDelete(DeleteBehavior.NoAction);
 
-        /*
-
         builder
-            .HasMany(m => m.Movimentos)
-            .WithOne(o => o.ConciliacaoBancariaAgendamentoParcela)
-            .HasForeignKey(f => f.ConciliacaoBancariaId)
-            .OnDelete(DeleteBehavior.SetNull);
+            .HasOne(o => o.CriadoPorUsuario)
+            .WithMany()
+            .HasForeignKey(f => f.CriadoPorUsuarioId)
+            .OnDelete(DeleteBehavior.NoAction);
 
-        builder
-            .HasMany(m => m.AgendamentoParcelas)
-            .WithOne(o => o.ConciliacaoBancariaAgendamentoParcela)
-            .HasForeignKey(f => f.ConciliacaoBancariaId)
-            .OnDelete(DeleteBehavior.SetNull);
-
-        builder
-            .HasMany(m => m.AgendamentoParcelas)
-            .WithOne(o => o.ConciliacaoBancariaAgendamentoParcela)
-            .HasForeignKey(f => f.ConciliacaoBancariaId)
-            .OnDelete(DeleteBehavior.Cascade);
-
-        builder
-            .HasMany(m => m.Movimentos)
-            .WithOne(o => o.ConciliacaoBancariaAgendamentoParcela)
-            .HasForeignKey(f => f.ConciliacaoBancariaId)
-            .OnDelete(DeleteBehavior.Cascade);
-        */
+        builder.HasIndex(i => i.OrganizacaoId);
     }
 }

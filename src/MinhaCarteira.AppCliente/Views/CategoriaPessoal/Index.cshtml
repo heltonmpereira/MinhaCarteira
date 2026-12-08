@@ -8,7 +8,7 @@
     ViewData["Icone"] = "<i class='fa fa-layer-group fa-lg d-inline'></i>";
     ViewData["LinkNovo"] = Url.Action("Incluir");
 
-    var usuarioLogado = User.Claims.FirstOrDefault(w => w.Type == "UsuarioId")?.Value;
+    var organizacaoLogada = User.Claims.FirstOrDefault(w => w.Type == "OrganizacaoId")?.Value;
     var filtro = Model?.FiltroViewModel;
     await Html.RenderPartialAsync("_PartialFiltro", filtro);
 
@@ -48,10 +48,6 @@ else
             <tbody class="table-group-divider">
                 @foreach (var item in Model.Itens)
                 {
-                    var classButtonRemover = item.ProprietarioId.ToString() == usuarioLogado
-                    ? string.Empty
-                    : "disabled";
-
                     <tr class="align-middle">
                         <td>
                             @if (!string.IsNullOrWhiteSpace(item.Icone?.Conteudo))
@@ -79,7 +75,7 @@ else
                         </td>
 
                         <td class="p-2 align-content-center w150px">
-                            @if (item.ProprietarioId.ToString() == usuarioLogado)
+                            @if (item.OrganizacaoId.ToString() == organizacaoLogada)
                             {
                                 <div class="btn-group" role="group" aria-label="Botões de ação">
                                     <a title="Alterar" class="btn btn@(classBotao)-primary btn-acao p-0 pt-1 pb-1" asp-action="Alterar" asp-route-id="@item.Id">

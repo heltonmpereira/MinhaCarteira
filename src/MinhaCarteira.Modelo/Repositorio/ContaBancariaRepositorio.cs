@@ -21,7 +21,7 @@ public class ContaBancariaRepositorio(IDbContext contexto)
     {
         var itemA = await ObterPorId(id);
         var itemB = Contexto.ContasBancarias
-            .Where(w => w.ProprietarioId == itemA.ProprietarioId)
+            .Where(w => w.OrganizacaoId == itemA.OrganizacaoId)
             .FirstOrDefault(w => (direcao == 1
                 ? w.Ordem == itemA.Ordem - 1
                 : w.Ordem == itemA.Ordem + 1));
@@ -41,13 +41,13 @@ public class ContaBancariaRepositorio(IDbContext contexto)
         return await Task.FromResult(true);
     }
 
-    public async Task<bool> Reordenar(Guid[] idsOrdenados, Guid proprietarioId)
+    public async Task<bool> Reordenar(Guid[] idsOrdenados, Guid organizacaoId)
     {
         if (idsOrdenados == null || idsOrdenados.Length == 0)
             return false;
 
         var contas = await Contexto.ContasBancarias
-            .Where(w => w.ProprietarioId == proprietarioId)
+            .Where(w => w.OrganizacaoId == organizacaoId)
             .ToListAsync();
 
         if (!contas.Any())
@@ -82,7 +82,7 @@ public class ContaBancariaRepositorio(IDbContext contexto)
         var atualizaDb = false;
         var contas = await Contexto.ContasBancarias
             .Include(i => i.Movimentos)
-            .Where(w => w.ProprietarioId == Contexto.ProprietarioAtualId)
+            .Where(w => w.OrganizacaoId == Contexto.ProprietarioAtualId)
             .Select(s => new
             {
                 ContaId = s.Id,

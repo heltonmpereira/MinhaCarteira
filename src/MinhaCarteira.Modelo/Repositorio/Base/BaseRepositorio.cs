@@ -35,11 +35,11 @@ public abstract class BaseRepositorio<T, TPK> : IRepositorio<T, TPK>
             return source;
 
         var tipo = typeof(T);
-        var ehOpcional = typeof(IProprietarioOpcional).IsAssignableFrom(tipo);
-        if (!ehOpcional && !typeof(IProprietario).IsAssignableFrom(tipo))
+        var ehOpcional = typeof(IOrganizacaoOpcional).IsAssignableFrom(tipo);
+        if (!ehOpcional && !typeof(IOrganizacao).IsAssignableFrom(tipo))
             return source;
 
-        var prop = tipo.GetProperty(nameof(IProprietario.ProprietarioId));
+        var prop = tipo.GetProperty(nameof(IOrganizacao.OrganizacaoId));
         if (prop is null)
             return source;
 

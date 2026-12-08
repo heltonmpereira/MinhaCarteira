@@ -176,6 +176,14 @@ public class Startup
 
         services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
 
+        services.AddDistributedMemoryCache();
+        services.AddSession(options =>
+        {
+            options.IdleTimeout = TimeSpan.FromMinutes(20);
+            options.Cookie.HttpOnly = true;
+            options.Cookie.IsEssential = true;
+        });
+
         var options = new PwaOptions()
         {
             CacheId = "2.0.0",
@@ -232,6 +240,7 @@ public class Startup
         app.UseRouting();
         app.UseAuthentication();
         app.UseAuthorization();
+        app.UseSession();
 
         //Registered after static files, to set headers for dynamic content.
         app.UseNoCacheHttpHeaders();

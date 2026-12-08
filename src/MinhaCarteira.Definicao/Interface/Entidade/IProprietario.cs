@@ -2,12 +2,14 @@
 
 namespace MinhaCarteira.Definicao.Interface.Entidade;
 
-public interface IProprietario
+public interface IOrganizacao
 {
-    Guid ProprietarioId { get; set; }
+    Guid OrganizacaoId { get; set; }
+    Guid? CriadoPorUsuarioId { get; set; }
 }
 
-public interface IProprietarioOpcional
+public interface IOrganizacaoOpcional
 {
-    Guid? ProprietarioId { get; set; }
+    Guid? OrganizacaoId { get; set; }
+    Guid? CriadoPorUsuarioId { get; set; }
 }

@@ -1,5 +1,4 @@
 ﻿using System;
-using System.CodeDom;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
@@ -12,7 +11,7 @@ namespace MinhaCarteira.AppServer.Helper;
 
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = false, Inherited = true)]
 public sealed class ValidarPosseAttribute(
-    string caminhoPropriedade = "ProprietarioId",
+    string caminhoPropriedade = "OrganizacaoId",
     string nomeMetodo = "ObterPorId",
     bool adicionarIncludes = false,
     Type tipo = default)

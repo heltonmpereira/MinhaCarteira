@@ -31,6 +31,9 @@ public static class ServidorMiddleware
         services.AddScoped<IPapelRepositorio, PapelRepositorio>();
         services.AddScoped<IPapelServico, PapelServico>();
 
+        services.AddScoped<IConviteOrganizacaoRepositorio, ConviteOrganizacaoRepositorio>();
+        services.AddScoped<IConviteOrganizacaoServico, ConviteOrganizacaoServico>();
+
         services.AddScoped<IUsuarioRepositorio, UsuarioRepositorio>();
         services.AddScoped<IUsuarioServico, UsuarioServico>();
 

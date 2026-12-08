@@ -85,7 +85,5 @@ public class AgendamentoViewModel : BaseViewModel, IEntidade<Guid>
         set => _nomeContaBancaria = value;
     }
 
-    public Guid ProprietarioId { get; set; }
-
     public bool Deletado { get; set; }
 }

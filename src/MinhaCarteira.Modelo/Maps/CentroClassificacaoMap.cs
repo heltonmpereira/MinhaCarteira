@@ -16,5 +16,20 @@ public class CentroClassificacaoMap : BaseMap<CentroClassificacao, Guid>
 
         builder.Property(p => p.IdAuxiliar).HasMaxLength(250);
         builder.Property(p => p.Nome).HasMaxLength(250);
+
+        builder
+            .HasOne(o => o.Organizacao)
+            .WithMany()
+            .HasForeignKey(f => f.OrganizacaoId)
+            .IsRequired()
+            .OnDelete(DeleteBehavior.NoAction);
+
+        builder
+            .HasOne(o => o.CriadoPorUsuario)
+            .WithMany()
+            .HasForeignKey(f => f.CriadoPorUsuarioId)
+            .OnDelete(DeleteBehavior.NoAction);
+
+        builder.HasIndex(i => i.OrganizacaoId);
     }
 }

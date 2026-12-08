@@ -6,7 +6,7 @@ using MinhaCarteira.Definicao.Modelo;
 
 namespace MinhaCarteira.Definicao.Entidade;
 
-public class Agendamento : IEntidade<Guid>, IProprietario
+public class Agendamento : IEntidade<Guid>, IOrganizacao
 {
     public Guid Id { get; set; }
     public string IdAuxiliar { get; set; }
@@ -38,8 +38,11 @@ public class Agendamento : IEntidade<Guid>, IProprietario
     public Guid? ContaBancariaId { get; set; }
     public ContaBancaria ContaBancaria { get; set; }
 
-    public Guid ProprietarioId { get; set; }
-    public Usuario Proprietario { get; set; }
+    public Guid OrganizacaoId { get; set; }
+    public Organizacao Organizacao { get; set; }
+
+    public Guid? CriadoPorUsuarioId { get; set; }
+    public Usuario CriadoPorUsuario { get; set; }
 
     public Collection<AgendamentoParcela> Parcelas { get; set; } = [];
 

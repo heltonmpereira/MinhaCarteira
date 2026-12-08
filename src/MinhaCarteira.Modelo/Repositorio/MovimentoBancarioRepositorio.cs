@@ -93,14 +93,6 @@ public class MovimentoBancarioRepositorio(IDbContext contexto, IConfiguration _c
             item.TransferenciaBancaria = null;
         }
 
-        if (item.Proprietario != null && item.Proprietario?.Id != Guid.Empty)
-        {
-            Contexto.Entry(item.Proprietario).State =
-                EntityState.Unchanged;
-
-            item.Proprietario = null;
-        }
-
         for (int i = 0; i < item.MovimentoBancarioArquivos?.Count; i++)
         {
             if (item.MovimentoBancarioArquivos[i] != null && item.MovimentoBancarioArquivos[i].Id == Guid.Empty)

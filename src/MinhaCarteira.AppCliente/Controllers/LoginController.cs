@@ -18,6 +18,7 @@ using MinhaCarteira.AppCliente.Models.Usuario;
 using MinhaCarteira.AppCliente.Refit;
 using MinhaCarteira.AppCliente.ViewModel;
 using MinhaCarteira.AppCliente.ViewModel.Login;
+using Newtonsoft.Json;
 using Refit;
 
 namespace MinhaCarteira.AppCliente.Controllers;
@@ -106,6 +107,7 @@ public class LoginController(ILoginRefit servico) : PadraoController, IControlle
         var claimsIdentity = new ClaimsIdentity(
         [
             new("UsuarioId", user.Id.ToString()),
+            new("OrganizacaoId", user.OrganizacaoId.ToString()),
             new(ClaimTypes.Name, user.Nome),
             new(ClaimTypes.Surname, user.Sobrenome),
             new(ClaimTypes.NameIdentifier, user.Username),
@@ -186,18 +188,170 @@ public class LoginController(ILoginRefit servico) : PadraoController, IControlle
         return RedirecionarPaginaInicialArea("Admin", "Usuario");
     }
 
+    private const string ChaveSessaoRegistroConta = "RegistroContaUsuario";
+
     [AllowAnonymous]
     public IActionResult Registrar()
     {
-        return View();
+        return View(new RegistrarUsuarioViewModel());
     }
+
     [AllowAnonymous]
     [HttpPost]
-    public async Task<IActionResult> Registrar(RegistrarOrganizacaoViewModel model)
+    public IActionResult Registrar(RegistrarUsuarioViewModel model)
     {
-        if (!ModelState.IsValid) return View(model);
+        if (!ModelState.IsValid)
+            return View(model);
 
-        return await this.ChamarServicoProsseguirIndex<UsuarioViewModel, Guid, ILoginRefit>(model, servico => servico.Registrar(model));
+        HttpContext.Session.SetString(ChaveSessaoRegistroConta, model.ToJson());
+
+        return RedirectToAction(nameof(RegistrarOrganizacao));
+    }
+
+    [AllowAnonymous]
+    public IActionResult RegistrarOrganizacao()
+    {
+        if (string.IsNullOrWhiteSpace(HttpContext.Session.GetString(ChaveSessaoRegistroConta)))
+            return RedirectToAction(nameof(Registrar));
+
+        return View(new RegistrarOrganizacaoViewModel());
+    }
+
+    [AllowAnonymous]
+    [HttpPost]
+    public async Task<IActionResult> RegistrarOrganizacao(RegistrarOrganizacaoViewModel model)
+    {
+        var contaJson = HttpContext.Session.GetString(ChaveSessaoRegistroConta);
+        if (string.IsNullOrWhiteSpace(contaJson))
+            return RedirectToAction(nameof(Registrar));
+
+        if (!ModelState.IsValid)
+            return View(model);
+
+        var conta = JsonConvert.DeserializeObject<RegistrarUsuarioViewModel>(contaJson);
+        model.Administrador = conta;
+
+        try
+        {
+            var resposta = await Servico.Registrar(model);
+            if (resposta is not { BemSucedido: true, Dados: not null })
+            {
+                TempData["FalhaResult"] = resposta.ToJson();
+                return RedirectToAction(nameof(RegistrarOrganizacao));
+            }
+
+            HttpContext.Session.Remove(ChaveSessaoRegistroConta);
+
+            var login = await Servico.Logar(new LoginViewModel
+            {
+                Username = conta.Username,
+                Password = conta.Password
+            });
+
+            if (login is not { BemSucedido: true, Dados: not null })
+            {
+                TempData["FalhaResult"] = login.ToJson();
+                return RedirectToAction(nameof(Index));
+            }
+
+            await ArmazenarLoginEmCookie(login.Dados);
+
+            return RedirectToAction("Index", "Home");
+        }
+        catch (ApiException ex)
+        {
+            var retornoApi = await ex
+                .GetContentAsAsync<RespostaServico<ApiException>>()
+                .ConfigureAwait(false);
+            TempData["FalhaResult"] = retornoApi.ToJson();
+
+            return RedirectToAction(nameof(RegistrarOrganizacao));
+        }
+        catch (Exception e)
+        {
+            ModelState.AddModelError(string.Empty, e.Message);
+            return View(model);
+        }
+    }
+
+    [AllowAnonymous]
+    public async Task<IActionResult> AceitarConvite(string token)
+    {
+        var model = new AceitarConviteViewModel { Token = token };
+
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            model.Valido = false;
+            model.Mensagem = "Convite inválido.";
+            return View(model);
+        }
+
+        var resposta = await Servico.ObterConvite(token);
+
+        if (resposta is not { BemSucedido: true, Dados: not null })
+        {
+            model.Valido = false;
+            model.Mensagem = resposta?.MensagemErro
+                ?? resposta?.Mensagem
+                ?? "Convite inválido ou expirado.";
+            return View(model);
+        }
+
+        model.Email = resposta.Dados.Email;
+        model.NomeOrganizacao = resposta.Dados.NomeOrganizacao;
+        model.Valido = resposta.Dados.Valido;
+        model.Mensagem = resposta.Dados.Mensagem;
+
+        return View(model);
+    }
+
+    [AllowAnonymous]
+    [HttpPost]
+    public async Task<IActionResult> AceitarConvite(AceitarConviteViewModel model)
+    {
+        if (!ModelState.IsValid)
+            return View(model);
+
+        try
+        {
+            var resposta = await Servico.AceitarConvite(model);
+
+            if (resposta is not { BemSucedido: true })
+            {
+                ModelState.AddModelError(string.Empty, resposta?.MensagemErro
+                    ?? resposta?.Mensagem
+                    ?? "Não foi possível aceitar o convite.");
+                return View(model);
+            }
+
+            var login = await Servico.Logar(new LoginViewModel
+            {
+                Username = model.Username,
+                Password = model.Password
+            });
+
+            if (login is { BemSucedido: true, Dados: not null })
+            {
+                await ArmazenarLoginEmCookie(login.Dados);
+                return RedirectToAction("Index", "Home");
+            }
+
+            TempData["FalhaResult"] = login.ToJson();
+            return RedirectToAction(nameof(Index));
+        }
+        catch (ApiException ex)
+        {
+            var retornoApi = await ex
+                .GetContentAsAsync<RespostaServico<ApiException>>()
+                .ConfigureAwait(false);
+            ModelState.AddModelError(string.Empty, retornoApi?.Mensagem ?? ex.Message);
+        }
+        catch (Exception e)
+        {
+            ModelState.AddModelError(string.Empty, e.Message);
+        }
+
+        return View(model);
     }
 
     public async Task<IActionResult> Sair()

@@ -14,5 +14,20 @@ public class PessoaMap : BaseMap<Pessoa, Guid>
 
         builder.Property(p => p.DataCriacao).HasColumnType("timestamp without time zone");
         builder.Property(p => p.DataAlteracao).HasColumnType("timestamp without time zone");
+
+        builder
+            .HasOne(o => o.Organizacao)
+            .WithMany()
+            .HasForeignKey(f => f.OrganizacaoId)
+            .IsRequired()
+            .OnDelete(DeleteBehavior.NoAction);
+
+        builder
+            .HasOne(o => o.CriadoPorUsuario)
+            .WithMany()
+            .HasForeignKey(f => f.CriadoPorUsuarioId)
+            .OnDelete(DeleteBehavior.NoAction);
+
+        builder.HasIndex(i => i.OrganizacaoId);
     }
 }

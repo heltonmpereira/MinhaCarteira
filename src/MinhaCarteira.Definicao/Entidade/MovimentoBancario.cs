@@ -5,7 +5,7 @@ using MinhaCarteira.Definicao.Modelo;
 
 namespace MinhaCarteira.Definicao.Entidade;
 
-public class MovimentoBancario : IEntidade<Guid>, IProprietario
+public class MovimentoBancario : IEntidade<Guid>, IOrganizacao
 {
     public Guid Id { get; set; }
     public string IdAuxiliar { get; set; }
@@ -35,9 +35,6 @@ public class MovimentoBancario : IEntidade<Guid>, IProprietario
     public Guid ContaBancariaId { get; set; }
     public ContaBancaria ContaBancaria { get; set; }
 
-    public Guid ProprietarioId { get; set; }
-    public Usuario Proprietario { get; set; }
-
     public Guid? AgendamentoParcelaId { get; set; }
     public AgendamentoParcela AgendamentoParcela { get; set; }
 
@@ -51,6 +48,12 @@ public class MovimentoBancario : IEntidade<Guid>, IProprietario
     public ConciliacaoBancariaMovimento ConciliacaoBancariaMovimento { get; set; }
 
     public bool Deletado { get; set; }
+
+    public Guid OrganizacaoId { get; set; }
+    public Organizacao Organizacao { get; set; }
+
+    public Guid? CriadoPorUsuarioId { get; set; }
+    public Usuario CriadoPorUsuario { get; set; }
 
     public Collection<MovimentoBancarioArquivo> MovimentoBancarioArquivos { get; set; }
 }
