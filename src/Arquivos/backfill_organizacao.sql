@@ -77,6 +77,14 @@ UPDATE "Pessoa"              t SET "OrganizacaoId" = u."OrganizacaoId", "CriadoP
 UPDATE "RegraImportacao"     t SET "OrganizacaoId" = u."OrganizacaoId", "CriadoPorUsuarioId" = t."ProprietarioId" FROM "Usuario" u WHERE u."Id" = t."ProprietarioId";
 UPDATE "Sonho"               t SET "OrganizacaoId" = u."OrganizacaoId", "CriadoPorUsuarioId" = t."ProprietarioId" FROM "Usuario" u WHERE u."Id" = t."ProprietarioId";
 
+
+
+UPDATE "UsuarioPapel" up
+SET "OrganizacaoId" = u."OrganizacaoId"
+FROM "Usuario" u
+WHERE up."UsuarioId" = u."Id"
+  AND up."OrganizacaoId" IS NULL;
+
 COMMIT;
 
 -- ----------------------------------------------------------------------------

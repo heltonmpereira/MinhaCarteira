@@ -4,9 +4,9 @@
 mantendo o **Usuário** como identidade e autoria. Habilita finanças compartilhadas
 (casal/família) e centraliza o isolamento multi-tenant, reduzindo superfície de IDOR.
 
-**Status geral:** Em andamento — Fases 1, 2 e 3 concluídas (modelo aditivo + backfill validado +
-chokepoints de leitura/escrita migrados para Organização). Próximo: Fase 4 (papel escopado à
-organização).
+**Status geral:** Em andamento — Fases 1 a 4 concluídas (modelo aditivo + backfill validado +
+chokepoints migrados para Organização + papel escopado à organização). Próximo: Fase 5
+(consolidação).
 **Última atualização:** 2026-12-08
 
 ## Legenda
@@ -33,7 +33,7 @@ Entidade piloto: **`ContaBancaria`**
 - [x] Configurar FK + índice no Map de `ContaBancaria`
 - [x] Gerar migration (`20261207181340_ContaBancariaMigration`) — compilação OK
 - [x] Aplicar migration (dev)
-- [ ] Validar leitura/escrita básica da entidade
+- [x] Validar leitura/escrita básica da entidade
 
 Replicar o padrão nas demais entidades (lote, migration `20261207183252_PropriedadeParaOrganizacaoMigration`):
 - [x] Agendamento
@@ -80,8 +80,16 @@ registros novos ficam invisíveis.
 - [x] **3.5 Trigger:** `ContaBancariaTrigger` (consulta por proprietário) → organização
 
 ## Fase 4 — Papel escopado à organização
-- [ ] Adicionar `OrganizacaoId` em `Papel` (ou escopar via `UsuarioPapel`)
-- [ ] Ajustar carga de roles/claims no token
+Escopo escolhido: a **atribuição** (usuário↔papel) passa a ser por organização via
+`OrganizacaoId` em `UsuarioPapel`; `Papel` **permanece** catálogo global (Admin/SuperAdmin).
+- [x] **4.1 Entidade:** `UsuarioPapel.OrganizacaoId` (nullable) + navegação `Organizacao`
+- [x] **4.2 Map:** FK + índice em `UsuarioPapelMap` + ajuste do seed
+- [x] **4.3 Migration:** aditiva (coluna nullable + FK + índice + update do seed)
+- [x] **4.4 Backfill:** `UsuarioPapel.OrganizacaoId = Usuario.OrganizacaoId`
+- [x] **4.5 Escrita:** `PapelRepositorio.AtualizarUsuarios` grava `OrganizacaoId` e **escopa** a
+      remoção/conferência pela organização corrente
+- [x] **4.6 Leitura/claims:** `LoginServico` filtra papéis pela organização do usuário (`Login` e
+      `AcessarComo`)
 
 ## Fase 5 — Consolidação
 - [ ] Tornar `OrganizacaoId` obrigatório
@@ -124,6 +132,15 @@ registros novos ficam invisíveis.
   `AtribuirItemAoUsuarioLogado` agora seta `CriadoPorUsuarioId`; `BaseRepositorio.ehOpcional` usa
   `IOrganizacaoOpcional`; `ImportarArquivoServico` usa `ProprietarioId` como autoria. Re-rodar o
   backfill (idempotente) após esta fase.
+- **2026-12-08** — Fase 4 (papel escopado à organização) concluída e validada. Escopo escolhido:
+  `OrganizacaoId` em `UsuarioPapel` (catálogo `Papel` segue global); `UsuarioPapel.OrganizacaoId`
+  (nullable) + navegação, FK/índice no `UsuarioPapelMap` e seed ajustado, migration
+  `20261208123937_UsuarioPapelOrganizacaoMigration`; script de backfill estendido com
+  `UPDATE "UsuarioPapel"` (dentro da transação); `PapelRepositorio.AtualizarUsuarios` grava
+  `OrganizacaoId` e **escopa** remoção/conferência pela organização corrente; `LoginServico` filtra
+  papéis pela organização do usuário em `Login` e `AcessarComo`. Correções após revisão: vínculo
+  novo passa a gravar `OrganizacaoId` (evitava duplicatas e papel sem efeito no JWT) e filtro
+  adicionado ao `AcessarComo`.
 
 ---
 
@@ -150,13 +167,14 @@ git checkout featReorganizacao
 
 **4. Reconstruir o banco na nova estação:**
 ```powershell
-# aplica as 2 migrations aditivas (ContaBancariaMigration + PropriedadeParaOrganizacaoMigration)
+# aplica as 3 migrations aditivas (ContaBancariaMigration + PropriedadeParaOrganizacaoMigration + UsuarioPapelOrganizacaoMigration)
 dotnet ef database update --project <projeto-Modelo> --startup-project <projeto-AppServer>
 ```
 Depois rodar `src/Arquivos/backfill_organizacao.sql` (idempotente, com passos de validação/rollback).
 
 **5. Prompt de bootstrap para a nova conta:**
 > Continuo a migração Usuário → Organização no MinhaCarteira, branch `featReorganizacao`. O plano
-> mestre é o `todo.md` na raiz — leia-o primeiro. Fases 0–3 já estão concluídas e validadas
-> (commit `77dda72`). Convenção: **não rodar `dotnet build`** (o app em execução trava as DLLs);
-> validar por teste manual. Quero fazer a Fase 4 (papel escopado à organização).
+> mestre é o `todo.md` na raiz — leia-o primeiro. Fases 0–3 validadas no commit `8aca9e4`; Fase 4
+> (papel escopado à organização) concluída e validada (a comitar). Convenção: **não rodar
+> `dotnet build`** (o app em execução trava as DLLs); validar por teste manual. Próximo: Fase 5
+> (consolidação).

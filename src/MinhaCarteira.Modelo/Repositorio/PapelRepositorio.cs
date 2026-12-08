@@ -15,20 +15,26 @@ public class PapelRepositorio(IDbContext contexto) : BaseRepositorio<Papel, Guid
     public async Task<Papel> AtualizarUsuarios(Guid id, Guid[] idsUsuario)
     {
         var itemDb = await ObterPorId(id);
+        var organizacaoId = Contexto.ProprietarioAtualId;
+
+        var usuariosDaOrganizacao = itemDb.Usuarios
+            .Where(w => w.OrganizacaoId == organizacaoId)
+            .ToList();
 
         var itensRemovidos = new List<UsuarioPapel>();
         var itensAdicionados = new List<UsuarioPapel>();
 
-        foreach (var userPapel in itemDb.Usuarios)
+        foreach (var userPapel in usuariosDaOrganizacao)
             if (!idsUsuario.Contains(userPapel.UsuarioId))
                 itensRemovidos.Add(userPapel);
 
         foreach (var idUsuario in idsUsuario.Distinct())
-            if (!itemDb.Usuarios.Any(a => a.UsuarioId == idUsuario))
+            if (!usuariosDaOrganizacao.Any(a => a.UsuarioId == idUsuario))
                 itensAdicionados.Add(new UsuarioPapel()
                 {
                     PapelId = id,
-                    UsuarioId = idUsuario
+                    UsuarioId = idUsuario,
+                    OrganizacaoId = organizacaoId
                 });
 
         var tabPapeis = Contexto.Set<UsuarioPapel>();

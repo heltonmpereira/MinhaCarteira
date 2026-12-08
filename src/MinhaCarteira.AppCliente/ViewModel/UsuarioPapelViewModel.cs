@@ -14,5 +14,7 @@ public class UsuarioPapelViewModel : BaseViewModel, IEntidade<Guid>
     public PapelViewModel Papel { get; set; }
     public UsuarioViewModel Usuario { get; set; }
 
+    public Guid? OrganizacaoId { get; set; }
+
     public bool Deletado { get; set; }
 }

@@ -16,7 +16,7 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261207183252_PropriedadeParaOrganizacaoMigration";
+    public override string LastMigrationId => "20261208123937_UsuarioPapelOrganizacaoMigration";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1550,6 +1550,9 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("Deletado")
                     .HasColumnType("boolean");
 
+                b.Property<Guid?>("OrganizacaoId")
+                    .HasColumnType("uuid");
+
                 b.Property<Guid>("PapelId")
                     .HasColumnType("uuid");
 
@@ -1557,6 +1560,8 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid");
 
                 b.HasKey("Id");
+
+                b.HasIndex("OrganizacaoId");
 
                 b.HasIndex("PapelId");
 
@@ -1570,6 +1575,7 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                         Id = new Guid("7e0a9203-f672-11ed-9ae1-0fc4e648d876"),
                         DataCadastro = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                         Deletado = false,
+                        OrganizacaoId = new Guid("7e0a9204-f672-11ed-9ae1-0fc4e648d876"),
                         PapelId = new Guid("7e0a9201-f672-11ed-9ae1-0fc4e648d876"),
                         UsuarioId = new Guid("7e0a9200-f672-11ed-9ae1-0fc4e648d876")
                     },
@@ -1578,6 +1584,7 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                         Id = new Guid("7e0a9204-f672-11ed-9ae1-0fc4e648d876"),
                         DataCadastro = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                         Deletado = false,
+                        OrganizacaoId = new Guid("7e0a9204-f672-11ed-9ae1-0fc4e648d876"),
                         PapelId = new Guid("7e0a9202-f672-11ed-9ae1-0fc4e648d876"),
                         UsuarioId = new Guid("7e0a9200-f672-11ed-9ae1-0fc4e648d876")
                     });
@@ -2263,6 +2270,10 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.UsuarioPapel", b =>
             {
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Organizacao", "Organizacao")
+                    .WithMany()
+                    .HasForeignKey("OrganizacaoId");
+
                 b.HasOne("MinhaCarteira.Definicao.Entidade.Papel", "Papel")
                     .WithMany("Usuarios")
                     .HasForeignKey("PapelId")
@@ -2274,6 +2285,8 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("UsuarioId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+
+                b.Navigation("Organizacao");
 
                 b.Navigation("Papel");
 

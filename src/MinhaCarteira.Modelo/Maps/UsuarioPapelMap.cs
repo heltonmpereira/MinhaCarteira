@@ -17,12 +17,17 @@ public class UsuarioPapelMap : BaseMap<UsuarioPapel, Guid>
         builder
             .HasOne(o => o.Usuario)
             .WithMany(m => m.Papeis);
-        //.OnDelete(DeleteBehavior.ClientNoAction);
 
         builder
             .HasOne(o => o.Papel)
             .WithMany(m => m.Usuarios);
-        //.OnDelete(DeleteBehavior.ClientNoAction);
+
+        builder
+            .HasOne(o => o.Organizacao)
+            .WithMany()
+            .HasForeignKey(o => o.OrganizacaoId);
+
+        builder.HasIndex(o => o.OrganizacaoId);
 
         builder.HasData(ObterDadosIniciais());
     }
@@ -30,17 +35,18 @@ public class UsuarioPapelMap : BaseMap<UsuarioPapel, Guid>
     private static UsuarioPapel[] ObterDadosIniciais()
     {
         var usuarioPapeis = new UsuarioPapel[] {
-        new UsuarioPapel{
+        new() {
             Id = Guid.Parse("7e0a9203-f672-11ed-9ae1-0fc4e648d876"),
             UsuarioId = Guid.Parse("7e0a9200-f672-11ed-9ae1-0fc4e648d876"),
-            PapelId = Guid.Parse("7e0a9201-f672-11ed-9ae1-0fc4e648d876")
+            PapelId = Guid.Parse("7e0a9201-f672-11ed-9ae1-0fc4e648d876"),
+            OrganizacaoId = Guid.Parse("7e0a9204-f672-11ed-9ae1-0fc4e648d876")
         },
-        new UsuarioPapel{
+        new() {
             Id = Guid.Parse("7e0a9204-f672-11ed-9ae1-0fc4e648d876"),
             UsuarioId = Guid.Parse("7e0a9200-f672-11ed-9ae1-0fc4e648d876"),
-            PapelId = Guid.Parse("7e0a9202-f672-11ed-9ae1-0fc4e648d876")
+            PapelId = Guid.Parse("7e0a9202-f672-11ed-9ae1-0fc4e648d876"),
+            OrganizacaoId = Guid.Parse("7e0a9204-f672-11ed-9ae1-0fc4e648d876")
         }
-
     };
 
         return usuarioPapeis;

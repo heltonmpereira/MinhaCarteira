@@ -111,7 +111,9 @@ public class LoginServico(
 
         var token = new UsuarioToken(usuario)
         {
-            Roles = [.. usuario.Papeis.Select(s => s.Papel.Nome)],
+            Roles = [.. usuario.Papeis
+                .Where(w => w.OrganizacaoId == usuario.OrganizacaoId)
+                .Select(s => s.Papel.Nome)],
         };
         token.Roles.Add("usuariologado");
         token.DataExpericaoToken = DateTime.UtcNow.AddMonths(1);
@@ -160,7 +162,9 @@ public class LoginServico(
 
         var token = new UsuarioToken(usuario)
         {
-            Roles = [.. usuario.Papeis.Select(s => s.Papel.Nome)],
+            Roles = [.. usuario.Papeis
+                .Where(w => w.OrganizacaoId == usuario.OrganizacaoId)
+                .Select(s => s.Papel.Nome)],
         };
         token.Roles.Add("usuariologado");
         token.DataExpericaoToken = DateTime.UtcNow.AddMonths(1);
