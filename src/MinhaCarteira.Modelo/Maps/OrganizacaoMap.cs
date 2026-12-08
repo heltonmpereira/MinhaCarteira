@@ -16,12 +16,12 @@ public class OrganizacaoMap : BaseMap<Organizacao, Guid>
         builder.Property(p => p.DataAtualizacao).HasColumnType("timestamp without time zone");
 
         builder.Property(p => p.Nome).HasMaxLength(150).IsRequired();
-        //builder.Property(p => p.AdministradorId).HasColumnName("UsuarioId");
 
         builder
             .HasOne(o => o.Administrador)
-            .WithOne(o => o.Organizacao)
-            .HasForeignKey<Usuario>(f => f.OrganizacaoId);
+            .WithMany()
+            .HasForeignKey(o => o.AdministradorId)
+            .OnDelete(DeleteBehavior.NoAction);
 
         builder.HasData(ObterDadosIniciais());
     }

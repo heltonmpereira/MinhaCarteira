@@ -43,29 +43,40 @@ public class UsuarioRepositorio(IDbContext contexto) : BaseRepositorio<Usuario, 
 
     public async Task<Organizacao> Registrar(Organizacao organizacao)
     {
-        try
+        var user = organizacao.Administrador;
+        organizacao.Administrador = null;
+        await Contexto.Organizacoes.AddAsync(organizacao).ConfigureAwait(false);
+
+        await Contexto.SaveChangesAsync().ConfigureAwait(false);
+
+        user.Organizacao = organizacao;
+        await Contexto.Usuarios.AddAsync(user).ConfigureAwait(false);
+        await Contexto.SaveChangesAsync().ConfigureAwait(false);
+
+        // O usuário registrado é o administrador da organização.
+        organizacao.AdministradorId = user.Id;
+        organizacao.Administrador = user;
+
+        // Concede o papel de Admin ao administrador da organização recém-criada.
+        var papelAdmin = await Contexto.Papeis
+            .FirstOrDefaultAsync(p => p.Nome == "Admin")
+            .ConfigureAwait(false);
+
+        if (papelAdmin != null)
         {
-            var user = organizacao.Administrador;
-            organizacao.Administrador = null;
-            await Contexto.Organizacoes.AddAsync(organizacao).ConfigureAwait(false);
-
-            await Contexto.SaveChangesAsync().ConfigureAwait(false);
-
-            user.Organizacao = organizacao;
-            await Contexto.Usuarios.AddAsync(user).ConfigureAwait(false);
-            await Contexto.SaveChangesAsync().ConfigureAwait(false);
-
-            organizacao.Administrador = user;
-
-            Contexto.ChangeTracker.Clear();
-            return organizacao;
-
+            await Contexto.Set<UsuarioPapel>().AddAsync(new UsuarioPapel
+            {
+                Id = Guid.NewGuid(),
+                UsuarioId = user.Id,
+                PapelId = papelAdmin.Id,
+                OrganizacaoId = organizacao.Id
+            }).ConfigureAwait(false);
         }
-        catch (Exception)
-        {
 
-            throw;
-        }
+        await Contexto.SaveChangesAsync().ConfigureAwait(false);
+
+        Contexto.ChangeTracker.Clear();
+        return organizacao;
     }
 
     public async Task<UsuarioRedefinirSenha> RedefinirSenha(Usuario model)

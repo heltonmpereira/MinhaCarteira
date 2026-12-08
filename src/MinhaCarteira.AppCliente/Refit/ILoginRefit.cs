@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 using MinhaCarteira.AppCliente.Models;
+using MinhaCarteira.AppCliente.Models.Convite;
 using MinhaCarteira.AppCliente.Models.Usuario;
 using MinhaCarteira.AppCliente.ViewModel;
 using MinhaCarteira.AppCliente.ViewModel.Login;
@@ -36,4 +37,10 @@ public interface ILoginRefit
 
     [Get("/acessar-como/{id}")]
     Task<RespostaServico<UsuarioToken>> AcessarComoComToken(Guid id, [Header("Authorization")] string authorization);
+
+    [Get("/convite/{token}")]
+    Task<RespostaServico<ConviteOrganizacaoPublico>> ObterConvite(string token);
+
+    [Post("/aceitar-convite")]
+    Task<RespostaServico<bool>> AceitarConvite(AceitarConviteViewModel model);
 }

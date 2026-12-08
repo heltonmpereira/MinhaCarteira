@@ -1,0 +1,49 @@
+﻿@model MinhaCarteira.AppCliente.ViewModel.ConviteOrganizacaoViewModel
+
+<div asp-validation-summary="ModelOnly" class="@ViewBag.ColorTextError"></div>
+
+<input type="hidden" asp-for="Id" />
+<input type="hidden" asp-for="Token" />
+<input type="hidden" asp-for="Aceito" />
+<input type="hidden" asp-for="Deletado" />
+
+<div class="row">
+    <div class="form-group col-sm-6">
+        <label asp-for="Id" class="control-label"></label>
+        <input disabled asp-for="Id" class="form-control" />
+        <span asp-validation-for="Id" class="@ViewBag.ColorTextError"></span>
+    </div>
+
+    <div class="form-group col-sm-3">
+        <label asp-for="DataCadastro" class="control-label"></label>
+        <input disabled asp-for="DataCadastro" class="form-control" />
+        <span asp-validation-for="DataCadastro" class="@ViewBag.ColorTextError"></span>
+    </div>
+
+    <div class="form-group col-sm-3">
+        <label asp-for="DataAtualizacao" class="control-label"></label>
+        <input disabled asp-for="DataAtualizacao" class="form-control" />
+        <span asp-validation-for="DataAtualizacao" class="@ViewBag.ColorTextError"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="form-group col-sm-6">
+        <label asp-for="Email" class="control-label"></label>
+        <input asp-for="Email" class="form-control" autofocus />
+        <span asp-validation-for="Email" class="@ViewBag.ColorTextError"></span>
+    </div>
+
+    <div class="form-group col-sm-6">
+        <label asp-for="DataExpiracao" class="control-label"></label>
+        <input asp-for="DataExpiracao" class="form-control" />
+        <span asp-validation-for="DataExpiracao" class="@ViewBag.ColorTextError"></span>
+    </div>
+</div>
+
+<div class="form-group">
+    <hr />
+    <input asp-accessando-como type="submit" value="Gerar convite" class="btn @(ViewBag.ClasseBotao)primary" />
+
+    <a class="btn @(ViewBag.ClasseBotao)secondary" asp-action="Index">Cancelar</a>
+</div>

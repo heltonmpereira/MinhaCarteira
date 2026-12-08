@@ -16,7 +16,7 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261208135640_RemoverProprietarioIdMigration";
+    public override string LastMigrationId => "20261208151914_ConviteOrganizacaoMigration";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -579,6 +579,56 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.ToTable("ContaBancaria");
             });
 
+        modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.ConviteOrganizacao", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<bool>("Aceito")
+                    .HasColumnType("boolean");
+
+                b.Property<Guid?>("CriadoPorUsuarioId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime?>("DataAceite")
+                    .HasColumnType("timestamp without time zone");
+
+                b.Property<DateTime>("DataAtualizacao")
+                    .HasColumnType("timestamp without time zone");
+
+                b.Property<DateTime>("DataCadastro")
+                    .HasColumnType("timestamp without time zone");
+
+                b.Property<DateTime>("DataExpiracao")
+                    .HasColumnType("timestamp without time zone");
+
+                b.Property<bool>("Deletado")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Email")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("character varying(150)");
+
+                b.Property<Guid?>("OrganizacaoId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Token")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("OrganizacaoId");
+
+                b.HasIndex("Token")
+                    .IsUnique();
+
+                b.ToTable("ConviteOrganizacao");
+            });
+
         modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.DashboardMonitor", b =>
             {
                 b.Property<Guid>("Id")
@@ -1130,6 +1180,8 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
+                b.HasIndex("AdministradorId");
+
                 b.ToTable("Organizacao");
 
                 b.HasData(
@@ -1455,8 +1507,7 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.HasIndex("Email")
                     .IsUnique();
 
-                b.HasIndex("OrganizacaoId")
-                    .IsUnique();
+                b.HasIndex("OrganizacaoId");
 
                 b.HasIndex("Username")
                     .IsUnique();
@@ -1850,6 +1901,15 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.Navigation("Organizacao");
             });
 
+        modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.ConviteOrganizacao", b =>
+            {
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Organizacao", "Organizacao")
+                    .WithMany()
+                    .HasForeignKey("OrganizacaoId");
+
+                b.Navigation("Organizacao");
+            });
+
         modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.DashboardMonitor", b =>
             {
                 b.HasOne("MinhaCarteira.Definicao.Entidade.Agendamento", "Agendamento")
@@ -2017,6 +2077,16 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.Navigation("MovimentoBancario");
             });
 
+        modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.Organizacao", b =>
+            {
+                b.HasOne("MinhaCarteira.Definicao.Entidade.Usuario", "Administrador")
+                    .WithMany()
+                    .HasForeignKey("AdministradorId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.Navigation("Administrador");
+            });
+
         modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.Pessoa", b =>
             {
                 b.HasOne("MinhaCarteira.Definicao.Entidade.Categoria", "Categoria")
@@ -2133,8 +2203,8 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.Usuario", b =>
             {
                 b.HasOne("MinhaCarteira.Definicao.Entidade.Organizacao", "Organizacao")
-                    .WithOne("Administrador")
-                    .HasForeignKey("MinhaCarteira.Definicao.Entidade.Usuario", "OrganizacaoId")
+                    .WithMany()
+                    .HasForeignKey("OrganizacaoId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
@@ -2196,11 +2266,6 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.MovimentoBancario", b =>
             {
                 b.Navigation("MovimentoBancarioArquivos");
-            });
-
-        modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.Organizacao", b =>
-            {
-                b.Navigation("Administrador");
             });
 
         modelBuilder.Entity("MinhaCarteira.Definicao.Entidade.Papel", b =>

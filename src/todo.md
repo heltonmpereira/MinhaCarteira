@@ -37,6 +37,23 @@
 
 ---
 
+## Histórico — Registro com Organização e Convites (concluído)
+
+> Novo usuário cria a conta, é encaminhado para cadastrar sua organização (da qual é administrador)
+> e pode cadastrar novos usuários ou convidá-los por link manual.
+
+- [x] **Fase A** Relação Organização 1:N usuários (`UsuarioMap`/`OrganizacaoMap`) + migration
+      `OrganizacaoMultiplosUsuariosMigration`.
+- [x] **Fase B** Wizard de registro em 2 passos (conta + organização) com sessão
+      (`Registrar`/`RegistrarOrganizacao`), login automático e claim `OrganizacaoId`.
+- [x] **Fase C** `UsuarioController.Incluir` (API) vincula o usuário à organização do admin logado.
+- [x] **Fase D** Convites de organização: entidade `ConviteOrganizacao`, repositório/serviço, migration
+      `ConviteOrganizacaoMigration`, endpoints públicos (`login/convite/{token}` e `login/aceitar-convite`),
+      CRUD Admin (Refit + controller + views + menu) exibindo o link de convite para envio manual.
+- [x] **Fase E** Build da solução (0 avisos / 0 erros).
+
+---
+
 ## Estratégia da repaginação
 
 - **Objetivo:** repaginar o app **mobile-first** (celulares, tablets e desktop) com apelo visual e boa usabilidade.

@@ -27,8 +27,8 @@ public class UsuarioMap : BaseMap<Usuario, Guid>
 
         builder
             .HasOne(o => o.Organizacao)
-            .WithOne(o => o.Administrador)
-            .HasForeignKey<Usuario>(o => o.OrganizacaoId);
+            .WithMany()
+            .HasForeignKey(o => o.OrganizacaoId);
 
         builder.HasData(ObterDadosIniciais());
     }

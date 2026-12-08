@@ -9,6 +9,7 @@ using MinhaCarteira.AppServer.Helper;
 using MinhaCarteira.Definicao.Entidade;
 using MinhaCarteira.Definicao.Interface.Servico;
 using MinhaCarteira.Definicao.Modelo;
+using MinhaCarteira.Definicao.Modelo.Convite;
 using MinhaCarteira.Definicao.Modelo.Usuario;
 using MinhaCarteira.Servico.Helper;
 
@@ -16,11 +17,16 @@ namespace MinhaCarteira.AppServer.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class LoginController(ILoginServico servico, IHttpContextAccessor httpContextAccessor)
+public class LoginController(
+    ILoginServico servico,
+    IConviteOrganizacaoServico conviteServico,
+    IHttpContextAccessor httpContextAccessor)
     : PadraoApiController<ILoginServico>(servico, httpContextAccessor)
 {
     protected override string PropriedadeValidacaoPosse => "OrganizacaoId";
     protected override string IdValidacaoPosse => IdOrganizacaoUsuarioLogado;
+
+    private readonly IConviteOrganizacaoServico _conviteServico = conviteServico;
 
     [AllowAnonymous]
     [HttpPost()]
@@ -47,6 +53,16 @@ public class LoginController(ILoginServico servico, IHttpContextAccessor httpCon
 
         return retorno;
     }
+
+    [AllowAnonymous]
+    [HttpGet("convite/{token}")]
+    public async Task<IActionResult> ObterConvite(string token) =>
+        await _conviteServico.ObterConvitePublico(token).ToResult();
+
+    [AllowAnonymous]
+    [HttpPost("aceitar-convite")]
+    public async Task<IActionResult> AceitarConvite(ConviteOrganizacaoAceite model) =>
+        await _conviteServico.AceitarConvite(model).ToResult();
 
     [AllowAnonymous]
     [HttpPost("redefinirSenha")]

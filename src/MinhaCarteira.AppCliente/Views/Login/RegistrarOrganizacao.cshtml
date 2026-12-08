@@ -1,0 +1,58 @@
+﻿@using Newtonsoft.Json;
+@using MinhaCarteira.AppCliente.ViewModel.Login;
+@model RegistrarOrganizacaoViewModel
+
+@{
+    ViewData["Title"] = "Cadastrar organização";
+    @section Scripts {
+        @{
+            await Html.RenderPartialAsync("_ValidationScriptsPartial");
+        }
+    }
+
+    var tempData = TempData["FalhaResult"];
+    var mensagemErro = string.Empty;
+    if (tempData != null)
+    {
+        var retornoApi = JsonConvert.DeserializeObject<RespostaServico<object>>(tempData.ToString());
+        mensagemErro = retornoApi.MensagemErro ?? retornoApi.Mensagem;
+    }
+}
+
+<div class="login-box login-box-lg container pt-5 mb-5">
+    <div class="login-logo">
+        <a class="h1" asp-action="Index" asp-controller="Home">
+            <img class="brand-image ms-0" width="120" src="~/img/logoSistema.png" alt="Icone do sistema">
+            <br />
+            <span class="d-inline-block">
+                <span class="fw-lighter text-board">minha</span><span class="fw-bolder text-orange">carteira</span>
+            </span>
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body login-card-body">
+            <h3 class="text-center">Cadastrar organização</h3>
+            <p class="login-box-msg p-0 mb-3">Passo 2 de 2: dê um nome para a sua organização. Você será o administrador dela e poderá convidar novos usuários.</p>
+
+            <form asp-action="RegistrarOrganizacao" autocomplete="off">
+                <div asp-validation-summary="ModelOnly" class="@ViewBag.ColorTextError"></div>
+
+                <div class="form-group">
+                    <label asp-for="Nome" class="control-label"></label>
+                    <input asp-for="Nome" class="form-control" autofocus />
+                    <span asp-validation-for="Nome" class="@ViewBag.ColorTextError"></span>
+                </div>
+
+                <div class="mt-3 text-warning validation-summary-errors">
+                    <span>@Html.Raw(mensagemErro)</span>
+                </div>
+
+                <div class="form-group float-end">
+                    <a class="btn btn-default" asp-action="Registrar">Voltar</a>
+                    <input type="submit" value="Concluir" class="btn btn-primary" />
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
