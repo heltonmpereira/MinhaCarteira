@@ -22,6 +22,7 @@ public class ImportarArquivoMap : BaseMap<ImportarArquivo, Guid>
             .HasOne(o => o.Organizacao)
             .WithMany()
             .HasForeignKey(f => f.OrganizacaoId)
+            .IsRequired()
             .OnDelete(DeleteBehavior.NoAction);
 
         builder

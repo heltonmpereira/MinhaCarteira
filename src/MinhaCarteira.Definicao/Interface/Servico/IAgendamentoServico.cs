@@ -16,7 +16,7 @@ public interface IAgendamentoServico : IServico<Agendamento, Guid, IAgendamentoR
     Task<IRespostaServico<int>> DeletarParcela(Guid idParcela);
     Task<IRespostaServico<AgendamentoParcela>> PagarParcela(AgendamentoParcela parcela);
     Task<IRespostaServico<int>> RestaurarCondicaoParcela(Guid idParcela);
-    Task<IRespostaServico<int>> ConciliarParcela(Guid proprietarioId, Guid? organizacaoId, Guid idParcela, string idMovimentos);
+    Task<IRespostaServico<int>> ConciliarParcela(Guid proprietarioId, Guid organizacaoId, Guid idParcela, string idMovimentos);
     Task<IRespostaServico<bool>> ConciliarParcelasAPartirDashboardMonitor(string mesANo);
     Task<IRespostaServico<Agendamento>> EstenderParcelasPor5Anos(Guid idAgendamento);
 }

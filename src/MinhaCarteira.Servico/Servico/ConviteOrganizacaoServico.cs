@@ -64,7 +64,7 @@ public class ConviteOrganizacaoServico(IConviteOrganizacaoRepositorio repositori
     public async Task<IRespostaServico<bool>> AceitarConvite(ConviteOrganizacaoAceite model)
     {
         var convite = await Repositorio.ObterPorToken(model.Token).ConfigureAwait(false);
-        if (convite is null || convite.Aceito || convite.DataExpiracao < DateTime.Now || convite.OrganizacaoId is null)
+        if (convite is null || convite.Aceito || convite.DataExpiracao < DateTime.Now)
             return Falha("Convite inválido ou expirado.");
 
         if (await Repositorio.ExisteUsuario(convite.Email, model.Username).ConfigureAwait(false))

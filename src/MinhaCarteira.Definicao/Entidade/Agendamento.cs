@@ -38,7 +38,7 @@ public class Agendamento : IEntidade<Guid>, IOrganizacao
     public Guid? ContaBancariaId { get; set; }
     public ContaBancaria ContaBancaria { get; set; }
 
-    public Guid? OrganizacaoId { get; set; }
+    public Guid OrganizacaoId { get; set; }
     public Organizacao Organizacao { get; set; }
 
     public Guid? CriadoPorUsuarioId { get; set; }

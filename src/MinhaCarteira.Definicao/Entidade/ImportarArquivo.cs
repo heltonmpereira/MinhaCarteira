@@ -11,7 +11,7 @@ public class ImportarArquivo : IEntidade<Guid>, IOrganizacao
     public ContaBancaria ContaBancaria { get; set; }
     public bool Deletado { get; set; }
 
-    public Guid? OrganizacaoId { get; set; }
+    public Guid OrganizacaoId { get; set; }
     public Organizacao Organizacao { get; set; }
 
     public Guid? CriadoPorUsuarioId { get; set; }

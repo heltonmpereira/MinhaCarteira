@@ -21,7 +21,7 @@ public class DashboardMonitor : IEntidade<Guid>, IOrganizacao
     [NotMapped]
     public ICollection<MovimentoBancario> Movimentos { get; set; }
 
-    public Guid? OrganizacaoId { get; set; }
+    public Guid OrganizacaoId { get; set; }
     public Organizacao Organizacao { get; set; }
 
     public Guid? CriadoPorUsuarioId { get; set; }

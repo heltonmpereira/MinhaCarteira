@@ -42,7 +42,7 @@ public class ImportacaoExtrato(FileUploadModel model)
 
     public async Task<List<MovimentoBancario>> ExtrairRegistros(
         Guid proprietarioId,
-        Guid? organizacaoId,
+        Guid organizacaoId,
         IList<RegraImportacao> regras,
         Pessoa pessoaPadrao,
         Categoria categoriaPadrao,
@@ -100,7 +100,7 @@ public class ImportacaoExtrato(FileUploadModel model)
 
     private async Task<List<MovimentoBancario>> ExtrairRegistrosOfx(
         Guid proprietarioId,
-        Guid? organizacaoId,
+        Guid organizacaoId,
         IList<RegraImportacao> regras,
         Pessoa pessoaPadrao,
         Categoria categoriaPadrao,
@@ -141,7 +141,7 @@ public class ImportacaoExtrato(FileUploadModel model)
 
     private async Task<List<MovimentoBancario>> ExtrairRegistrosCsv(
         Guid proprietarioId,
-        Guid? organizacaoId,
+        Guid organizacaoId,
         IList<RegraImportacao> regras,
         Pessoa pessoaPadrao,
         Categoria categoriaPadrao,

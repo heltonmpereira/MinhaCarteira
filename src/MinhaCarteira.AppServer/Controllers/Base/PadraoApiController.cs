@@ -66,21 +66,23 @@ public abstract class PadraoApiController<TServico> : ControllerBase
         if (!Guid.TryParse(IdUsuarioLogado, out var id))
             return;
 
-        Guid? idOrganizacao = Guid.TryParse(IdOrganizacaoUsuarioLogado, out var org)
-            ? org
-            : null;
+        var temOrganizacao = Guid.TryParse(IdOrganizacaoUsuarioLogado, out var org);
 
         var podeSobrescreverOpcional = !(UsuarioEhSuperAdmin || User.IsInRole("admin"));
 
         if (item is IOrganizacao organizacao)
         {
             organizacao.CriadoPorUsuarioId = id;
-            organizacao.OrganizacaoId = idOrganizacao;
+
+            if (temOrganizacao)
+                organizacao.OrganizacaoId = org;
         }
         else if (item is IOrganizacaoOpcional organizacaoOpcional && podeSobrescreverOpcional)
         {
             organizacaoOpcional.CriadoPorUsuarioId = id;
-            organizacaoOpcional.OrganizacaoId = idOrganizacao;
+            organizacaoOpcional.OrganizacaoId = temOrganizacao
+                ? org
+                : null;
         }
     }
 

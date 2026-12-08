@@ -16,7 +16,7 @@ public class ConviteOrganizacao : IEntidade<Guid>, IOrganizacao
     public bool Aceito { get; set; }
     public DateTime? DataAceite { get; set; }
 
-    public Guid? OrganizacaoId { get; set; }
+    public Guid OrganizacaoId { get; set; }
     public Organizacao Organizacao { get; set; }
 
     public Guid? CriadoPorUsuarioId { get; set; }

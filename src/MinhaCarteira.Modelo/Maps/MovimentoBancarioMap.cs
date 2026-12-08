@@ -60,6 +60,7 @@ public class MovimentoBancarioMap : BaseMap<MovimentoBancario, Guid>
         builder.HasOne(o => o.Organizacao)
             .WithMany()
             .HasForeignKey(f => f.OrganizacaoId)
+            .IsRequired()
             .OnDelete(DeleteBehavior.NoAction);
 
         builder.HasOne(o => o.CriadoPorUsuario)

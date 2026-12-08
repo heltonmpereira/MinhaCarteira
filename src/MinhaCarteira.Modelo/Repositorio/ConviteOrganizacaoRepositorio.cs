@@ -36,7 +36,7 @@ public class ConviteOrganizacaoRepositorio(IDbContext contexto)
 
     public async Task<Usuario> AceitarConvite(ConviteOrganizacao convite, Usuario usuario)
     {
-        usuario.OrganizacaoId = convite.OrganizacaoId.Value;
+        usuario.OrganizacaoId = convite.OrganizacaoId;
         await Contexto.Set<Usuario>().AddAsync(usuario).ConfigureAwait(false);
         await Contexto.SaveChangesAsync().ConfigureAwait(false);
 

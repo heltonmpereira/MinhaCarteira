@@ -49,7 +49,7 @@ public class MovimentoBancario : IEntidade<Guid>, IOrganizacao
 
     public bool Deletado { get; set; }
 
-    public Guid? OrganizacaoId { get; set; }
+    public Guid OrganizacaoId { get; set; }
     public Organizacao Organizacao { get; set; }
 
     public Guid? CriadoPorUsuarioId { get; set; }

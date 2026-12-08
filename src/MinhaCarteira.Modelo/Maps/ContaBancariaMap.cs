@@ -33,6 +33,7 @@ public class ContaBancariaMap : BaseMap<ContaBancaria, Guid>
             .HasOne(h => h.Organizacao)
             .WithMany()
             .HasForeignKey(f => f.OrganizacaoId)
+            .IsRequired()
             .OnDelete(DeleteBehavior.NoAction);
 
         builder

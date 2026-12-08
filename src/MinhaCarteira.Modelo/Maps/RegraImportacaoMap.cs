@@ -47,6 +47,7 @@ public class RegraImportacaoMap : BaseMap<RegraImportacao, Guid>
             .HasOne(o => o.Organizacao)
             .WithMany()
             .HasForeignKey(f => f.OrganizacaoId)
+            .IsRequired()
             .OnDelete(DeleteBehavior.NoAction);
 
         builder

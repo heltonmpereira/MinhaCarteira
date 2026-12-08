@@ -23,7 +23,7 @@ public class ContaBancaria : IEntidade<Guid>, IOrganizacao
     public Guid InstituicaoFinanceiraId { get; set; }
     public InstituicaoFinanceira InstituicaoFinanceira { get; set; }
 
-    public Guid? OrganizacaoId { get; set; }
+    public Guid OrganizacaoId { get; set; }
     public Organizacao Organizacao { get; set; }
 
     public Guid? CriadoPorUsuarioId { get; set; }

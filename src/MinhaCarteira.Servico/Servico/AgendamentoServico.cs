@@ -216,7 +216,7 @@ public class AgendamentoServico(
             .ObterPorParcelaId((Guid)itemDb.ConciliacaoBancariaAgendamentoParcelaId);
         return await _conciliasBancariaServico.Deletar(conciliacao.Dados.Id);
     }
-    public async Task<IRespostaServico<int>> ConciliarParcela(Guid proprietarioId, Guid? organizacaoId, Guid idParcela, string idMovimentos)
+    public async Task<IRespostaServico<int>> ConciliarParcela(Guid proprietarioId, Guid organizacaoId, Guid idParcela, string idMovimentos)
     {
         var resposta = await _conciliasBancariaServico.CadastrarConciliacao(
             proprietarioId,

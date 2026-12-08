@@ -26,6 +26,8 @@ public class ConviteOrganizacaoMap : BaseMap<ConviteOrganizacao, Guid>
         builder
             .HasOne(o => o.Organizacao)
             .WithMany()
-            .HasForeignKey(o => o.OrganizacaoId);
+            .HasForeignKey(o => o.OrganizacaoId)
+            .IsRequired()
+            .OnDelete(DeleteBehavior.NoAction);
     }
 }

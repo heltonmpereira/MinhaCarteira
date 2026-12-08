@@ -27,7 +27,7 @@ public class RegraImportacao : IEntidade<Guid>, IOrganizacao
     public Guid PessoaId { get; set; }
     public Pessoa Pessoa { get; set; }
 
-    public Guid? OrganizacaoId { get; set; }
+    public Guid OrganizacaoId { get; set; }
     public Organizacao Organizacao { get; set; }
 
     public Guid? CriadoPorUsuarioId { get; set; }

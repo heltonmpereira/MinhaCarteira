@@ -16,7 +16,7 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261208151914_ConviteOrganizacaoMigration";
+    public override string LastMigrationId => "20261208165935_OrganizacaoObrigatoriaMigration";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -74,7 +74,7 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Observacao")
                     .HasColumnType("text");
 
-                b.Property<Guid?>("OrganizacaoId")
+                b.Property<Guid>("OrganizacaoId")
                     .HasColumnType("uuid");
 
                 b.Property<Guid?>("PessoaId")
@@ -219,7 +219,7 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(500)
                     .HasColumnType("character varying(500)");
 
-                b.Property<Guid?>("OrganizacaoId")
+                b.Property<Guid>("OrganizacaoId")
                     .HasColumnType("uuid");
 
                 b.Property<Guid>("SonhoId")
@@ -428,7 +428,7 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(250)
                     .HasColumnType("character varying(250)");
 
-                b.Property<Guid?>("OrganizacaoId")
+                b.Property<Guid>("OrganizacaoId")
                     .HasColumnType("uuid");
 
                 b.HasKey("Id");
@@ -457,7 +457,7 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("Deletado")
                     .HasColumnType("boolean");
 
-                b.Property<Guid?>("OrganizacaoId")
+                b.Property<Guid>("OrganizacaoId")
                     .HasColumnType("uuid");
 
                 b.HasKey("Id");
@@ -557,7 +557,7 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                     .HasColumnType("integer")
                     .HasDefaultValue(0);
 
-                b.Property<Guid?>("OrganizacaoId")
+                b.Property<Guid>("OrganizacaoId")
                     .HasColumnType("uuid");
 
                 b.Property<decimal>("ValorSaldoAtual")
@@ -611,7 +611,7 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(150)
                     .HasColumnType("character varying(150)");
 
-                b.Property<Guid?>("OrganizacaoId")
+                b.Property<Guid>("OrganizacaoId")
                     .HasColumnType("uuid");
 
                 b.Property<string>("Token")
@@ -660,7 +660,7 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("Deletado")
                     .HasColumnType("boolean");
 
-                b.Property<Guid?>("OrganizacaoId")
+                b.Property<Guid>("OrganizacaoId")
                     .HasColumnType("uuid");
 
                 b.Property<string>("Titulo")
@@ -813,7 +813,7 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("Deletado")
                     .HasColumnType("boolean");
 
-                b.Property<Guid?>("OrganizacaoId")
+                b.Property<Guid>("OrganizacaoId")
                     .HasColumnType("uuid");
 
                 b.HasKey("Id");
@@ -1082,7 +1082,7 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Observacao")
                     .HasColumnType("text");
 
-                b.Property<Guid?>("OrganizacaoId")
+                b.Property<Guid>("OrganizacaoId")
                     .HasColumnType("uuid");
 
                 b.Property<Guid>("PessoaId")
@@ -1292,7 +1292,7 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.Property<string>("NomeExtrato")
                     .HasColumnType("text");
 
-                b.Property<Guid?>("OrganizacaoId")
+                b.Property<Guid>("OrganizacaoId")
                     .HasColumnType("uuid");
 
                 b.HasKey("Id");
@@ -1342,7 +1342,7 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Nome")
                     .HasColumnType("text");
 
-                b.Property<Guid?>("OrganizacaoId")
+                b.Property<Guid>("OrganizacaoId")
                     .HasColumnType("uuid");
 
                 b.Property<string>("PalavrasChave")
@@ -1402,7 +1402,7 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(200)
                     .HasColumnType("character varying(200)");
 
-                b.Property<Guid?>("OrganizacaoId")
+                b.Property<Guid>("OrganizacaoId")
                     .HasColumnType("uuid");
 
                 b.Property<DateTime?>("Prazo")
@@ -1681,7 +1681,8 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.HasOne("MinhaCarteira.Definicao.Entidade.Organizacao", "Organizacao")
                     .WithMany()
                     .HasForeignKey("OrganizacaoId")
-                    .OnDelete(DeleteBehavior.NoAction);
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
 
                 b.HasOne("MinhaCarteira.Definicao.Entidade.Pessoa", "Pessoa")
                     .WithMany()
@@ -1743,7 +1744,8 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.HasOne("MinhaCarteira.Definicao.Entidade.Organizacao", "Organizacao")
                     .WithMany()
                     .HasForeignKey("OrganizacaoId")
-                    .OnDelete(DeleteBehavior.NoAction);
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
 
                 b.HasOne("MinhaCarteira.Definicao.Entidade.Sonho", null)
                     .WithMany()
@@ -1830,7 +1832,8 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.HasOne("MinhaCarteira.Definicao.Entidade.Organizacao", "Organizacao")
                     .WithMany()
                     .HasForeignKey("OrganizacaoId")
-                    .OnDelete(DeleteBehavior.NoAction);
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
 
                 b.Navigation("CriadoPorUsuario");
 
@@ -1847,7 +1850,8 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.HasOne("MinhaCarteira.Definicao.Entidade.Organizacao", "Organizacao")
                     .WithMany()
                     .HasForeignKey("OrganizacaoId")
-                    .OnDelete(DeleteBehavior.NoAction);
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
 
                 b.Navigation("CriadoPorUsuario");
 
@@ -1892,7 +1896,8 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.HasOne("MinhaCarteira.Definicao.Entidade.Organizacao", "Organizacao")
                     .WithMany()
                     .HasForeignKey("OrganizacaoId")
-                    .OnDelete(DeleteBehavior.NoAction);
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
 
                 b.Navigation("CriadoPorUsuario");
 
@@ -1905,7 +1910,9 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
             {
                 b.HasOne("MinhaCarteira.Definicao.Entidade.Organizacao", "Organizacao")
                     .WithMany()
-                    .HasForeignKey("OrganizacaoId");
+                    .HasForeignKey("OrganizacaoId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
 
                 b.Navigation("Organizacao");
             });
@@ -1926,7 +1933,8 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.HasOne("MinhaCarteira.Definicao.Entidade.Organizacao", "Organizacao")
                     .WithMany()
                     .HasForeignKey("OrganizacaoId")
-                    .OnDelete(DeleteBehavior.NoAction);
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
 
                 b.Navigation("Agendamento");
 
@@ -1951,7 +1959,8 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.HasOne("MinhaCarteira.Definicao.Entidade.Organizacao", "Organizacao")
                     .WithMany()
                     .HasForeignKey("OrganizacaoId")
-                    .OnDelete(DeleteBehavior.NoAction);
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
 
                 b.Navigation("ContaBancaria");
 
@@ -2029,7 +2038,8 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.HasOne("MinhaCarteira.Definicao.Entidade.Organizacao", "Organizacao")
                     .WithMany()
                     .HasForeignKey("OrganizacaoId")
-                    .OnDelete(DeleteBehavior.NoAction);
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
 
                 b.HasOne("MinhaCarteira.Definicao.Entidade.Pessoa", "Pessoa")
                     .WithMany()
@@ -2105,7 +2115,8 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.HasOne("MinhaCarteira.Definicao.Entidade.Organizacao", "Organizacao")
                     .WithMany()
                     .HasForeignKey("OrganizacaoId")
-                    .OnDelete(DeleteBehavior.NoAction);
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
 
                 b.Navigation("Categoria");
 
@@ -2143,7 +2154,8 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.HasOne("MinhaCarteira.Definicao.Entidade.Organizacao", "Organizacao")
                     .WithMany()
                     .HasForeignKey("OrganizacaoId")
-                    .OnDelete(DeleteBehavior.NoAction);
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
 
                 b.HasOne("MinhaCarteira.Definicao.Entidade.Pessoa", "Pessoa")
                     .WithMany()
@@ -2174,7 +2186,8 @@ partial class MinhaCarteiraContextModelSnapshot : ModelSnapshot
                 b.HasOne("MinhaCarteira.Definicao.Entidade.Organizacao", "Organizacao")
                     .WithMany()
                     .HasForeignKey("OrganizacaoId")
-                    .OnDelete(DeleteBehavior.NoAction);
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
 
                 b.Navigation("CriadoPorUsuario");
 

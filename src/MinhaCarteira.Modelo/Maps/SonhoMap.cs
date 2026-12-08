@@ -24,6 +24,7 @@ public class SonhoMap : BaseMap<Sonho, Guid>
             .HasOne(o => o.Organizacao)
             .WithMany()
             .HasForeignKey(f => f.OrganizacaoId)
+            .IsRequired()
             .OnDelete(DeleteBehavior.NoAction);
 
         builder
