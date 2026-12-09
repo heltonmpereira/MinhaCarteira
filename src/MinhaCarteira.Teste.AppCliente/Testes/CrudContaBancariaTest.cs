@@ -4,6 +4,7 @@ using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using MinhaCarteira.Teste.AppCliente.Base;
 using MinhaCarteira.Teste.AppCliente.Helper;
@@ -100,7 +101,8 @@ public class CrudContaBancariaTest(TestFixtureAppCliente fixture)
             Encoding.UTF8,
             "application/json");
 
-        var reordenar = await web.HttpClient.PostAsync("/ContaBancaria/Reordenar", corpo);
+        var cancelattionToken = new CancellationToken();
+        var reordenar = await web.HttpClient.PostAsync("/ContaBancaria/Reordenar", corpo, cancelattionToken);
         Assert.Equal(HttpStatusCode.OK, reordenar.StatusCode);
 
         // ---------- Deletar + Reativar ----------

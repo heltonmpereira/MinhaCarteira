@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Net;
+using System.Threading;
 using System.Threading.Tasks;
 using MinhaCarteira.Teste.AppCliente.Base;
 using MinhaCarteira.Teste.AppCliente.Helper;
@@ -54,9 +55,10 @@ public class CrudAgendamentoTest(TestFixtureAppCliente fixture)
         Assert.Contains(descricao, item.Label);
 
         // ---------- Detalhes ----------
+        var cancelattionToken = new CancellationToken();
         var detalhes = await web.GetAsync($"/Agendamento/Detalhes/{item.Val}");
         Assert.Equal(HttpStatusCode.OK, detalhes.StatusCode);
-        Assert.Contains(descricao, await detalhes.Content.ReadAsStringAsync());
+        Assert.Contains(descricao, await detalhes.Content.ReadAsStringAsync(cancelattionToken));
 
         // ---------- Alterar ----------
         // O agendamento não possui tela própria de edição (a manutenção ocorre nas parcelas);

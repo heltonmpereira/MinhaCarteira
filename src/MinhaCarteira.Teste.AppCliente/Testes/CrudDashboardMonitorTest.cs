@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Net;
+using System.Threading;
 using System.Threading.Tasks;
 using MinhaCarteira.Teste.AppCliente.Base;
 using MinhaCarteira.Teste.AppCliente.Helper;
@@ -43,9 +44,10 @@ public class CrudDashboardMonitorTest(TestFixtureAppCliente fixture)
         var item = await web.ObterIdUnicoNaListagemAsync("/DashboardMonitor/Index");
 
         // ---------- Detalhes ----------
+        var cancelattionToken = new CancellationToken();
         var detalhes = await web.GetAsync($"/DashboardMonitor/Detalhes/{item}");
         Assert.Equal(HttpStatusCode.OK, detalhes.StatusCode);
-        Assert.Contains(titulo, await detalhes.Content.ReadAsStringAsync());
+        Assert.Contains(titulo, await detalhes.Content.ReadAsStringAsync(cancelattionToken));
 
         // ---------- Alterar ----------
         var alterar = await web.AlterarAsync("DashboardMonitor", item, new Dictionary<string, string>

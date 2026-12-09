@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Net;
+using System.Threading;
 using System.Threading.Tasks;
 using MinhaCarteira.Teste.AppCliente.Base;
 using MinhaCarteira.Teste.AppCliente.Helper;
@@ -60,9 +61,10 @@ public class CrudMovimentoBancarioTest(TestFixtureAppCliente fixture)
         var movId = Assert.Single(ids);
 
         // ---------- Detalhes ----------
+        var cancelattionToken = new CancellationToken();
         var detalhes = await web.GetAsync($"/MovimentoBancario/Detalhes/{movId}");
         Assert.Equal(HttpStatusCode.OK, detalhes.StatusCode);
-        Assert.Contains(descricao, await detalhes.Content.ReadAsStringAsync());
+        Assert.Contains(descricao, await detalhes.Content.ReadAsStringAsync(cancelattionToken));
 
         // ---------- Alterar ----------
         var camposAlterar = new Dictionary<string, string>(camposBase) { ["Descricao"] = descricaoAlterada };
@@ -70,7 +72,7 @@ public class CrudMovimentoBancarioTest(TestFixtureAppCliente fixture)
         Assert.Equal(HttpStatusCode.Redirect, alterar.StatusCode);
 
         var detalhesAlterado = await web.GetAsync($"/MovimentoBancario/Detalhes/{movId}");
-        Assert.Contains(descricaoAlterada, await detalhesAlterado.Content.ReadAsStringAsync());
+        Assert.Contains(descricaoAlterada, await detalhesAlterado.Content.ReadAsStringAsync(cancelattionToken));
 
         // ---------- Deletar ----------
         var deletar = await web.PostFormAsync(

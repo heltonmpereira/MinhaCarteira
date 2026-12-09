@@ -11,13 +11,13 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="EntityFrameworkCore.Triggered" Version="3.2.2" />
-		<PackageReference Include="Microsoft.AspNetCore.Identity" Version="2.3.14" />
-		<PackageReference Include="Microsoft.AspNetCore.WebUtilities" Version="11.0.0" />
-		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="11.0.0" />
-		<PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="11.0.0" />
+		<PackageReference Include="EntityFrameworkCore.Triggered" Version="4.0.0" />
+		<PackageReference Include="Microsoft.AspNetCore.Identity" Version="2.3.15" />
+		<PackageReference Include="Microsoft.AspNetCore.WebUtilities" Version="11.0.1" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="11.0.1" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="11.0.1" />
 		<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
-		<PackageReference Include="System.Security.Cryptography.Xml" Version="11.0.0" />
+		<PackageReference Include="System.Security.Cryptography.Xml" Version="11.0.1" />
 	</ItemGroup>
 
 	<ItemGroup>

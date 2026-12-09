@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Net;
+using System.Threading;
 using System.Threading.Tasks;
 using MinhaCarteira.Teste.AppCliente.Base;
 using MinhaCarteira.Teste.AppCliente.Helper;
@@ -37,9 +38,10 @@ public class CrudCategoriaPessoalTest(TestFixtureAppCliente fixture)
         Assert.Contains(nome, item.Label);
 
         // ---------- Detalhes ----------
+        var cancelattionToken = new CancellationToken();
         var detalhes = await web.GetAsync($"/CategoriaPessoal/Detalhes/{item.Val}");
         Assert.Equal(HttpStatusCode.OK, detalhes.StatusCode);
-        Assert.Contains(nome, await detalhes.Content.ReadAsStringAsync());
+        Assert.Contains(nome, await detalhes.Content.ReadAsStringAsync(cancelattionToken));
 
         // ---------- Alterar ----------
         var alterar = await web.AlterarAsync("CategoriaPessoal", item.Val, new Dictionary<string, string>

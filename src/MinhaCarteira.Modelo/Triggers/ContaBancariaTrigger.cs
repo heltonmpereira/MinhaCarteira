@@ -1,6 +1,5 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 using EntityFrameworkCore.Triggered;
 using Microsoft.EntityFrameworkCore;
@@ -19,9 +18,7 @@ public class ContaBancariaTrigger : IAfterSaveTrigger<ContaBancaria>
         _dbContext.ChangeTracker.QueryTrackingBehavior = QueryTrackingBehavior.NoTracking;
     }
 
-    private Task<List<ContaBancaria>> RemoverPulosOrdemContasAsync(
-        IList<ContaBancaria> contas,
-        CancellationToken cancellationToken)
+    private Task<List<ContaBancaria>> RemoverPulosOrdemContasAsync(IList<ContaBancaria> contas)
     {
         var contasOrdenadas = contas
             .Where(w => w.Ordem != 0)
@@ -36,9 +33,6 @@ public class ContaBancariaTrigger : IAfterSaveTrigger<ContaBancaria>
         var indice = 0;
         foreach (var item in contasOrdenadas)
         {
-            if (cancellationToken.IsCancellationRequested)
-                return Task.FromResult(new List<ContaBancaria>());
-
             indice++;
             if (item.Ordem == indice)
                 continue;
@@ -53,9 +47,7 @@ public class ContaBancariaTrigger : IAfterSaveTrigger<ContaBancaria>
 
         return Task.FromResult(retorno);
     }
-    private Task<List<ContaBancaria>> OrdenarContasSemOrdemAsync(
-        IList<ContaBancaria> contas,
-        CancellationToken cancellationToken)
+    private Task<List<ContaBancaria>> OrdenarContasSemOrdemAsync(IList<ContaBancaria> contas)
     {
         var contasSemOrdem = contas
             .Where(w => w.Ordem == 0)
@@ -67,29 +59,24 @@ public class ContaBancariaTrigger : IAfterSaveTrigger<ContaBancaria>
 
         var ultimo = contas.Max(m => m.Ordem);
         foreach (var conta in contasSemOrdem)
-            if (!cancellationToken.IsCancellationRequested)
-                conta.Ordem = ++ultimo;
+            conta.Ordem = ++ultimo;
 
         return Task.FromResult(contasSemOrdem);
     }
 
-    public async Task AfterSave(ITriggerContext<ContaBancaria> context, CancellationToken cancellationToken)
+    void IAfterSaveTrigger<ContaBancaria>.AfterSave(ITriggerContext<ContaBancaria> context)
     {
-        var contasBancarias = await _dbContext.ContasBancarias
+        var contasBancarias = Task.Run(() => _dbContext.ContasBancarias
             .Where(w => w.OrganizacaoId == context.Entity.OrganizacaoId)
-            .ToListAsync(cancellationToken);
+            .ToListAsync()).GetAwaiter().GetResult();
 
         _dbContext.ChangeTracker.Clear();
 
         if (context.ChangeType == ChangeType.Deleted)
             contasBancarias.Remove(context.Entity);
 
-        var contasOrdenadas = await RemoverPulosOrdemContasAsync(
-            contasBancarias,
-            cancellationToken);
-        var contasSemOrdem = await OrdenarContasSemOrdemAsync(
-            contasBancarias,
-            cancellationToken);
+        var contasOrdenadas = Task.Run(() => RemoverPulosOrdemContasAsync(contasBancarias)).GetAwaiter().GetResult();
+        var contasSemOrdem = Task.Run(() => OrdenarContasSemOrdemAsync(contasBancarias)).GetAwaiter().GetResult();
 
         if (context.Entity.Ordem == 0)
             context.Entity.Ordem =
@@ -122,6 +109,6 @@ public class ContaBancariaTrigger : IAfterSaveTrigger<ContaBancaria>
                 .Property(p => p.Ordem)
                 .IsModified = true;
 
-        await _dbContext.SaveChangesAsync();
+        Task.Run(() => _dbContext.SaveChangesAsync()).GetAwaiter().GetResult();
     }
 }
