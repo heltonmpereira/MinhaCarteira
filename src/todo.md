@@ -76,6 +76,26 @@
 
 ---
 
+## Histórico — Testes E2E pelo AppCliente (concluído)
+
+> Testes de integração que exercitam o fluxo real **AppCliente (MVC) → Refit → AppServer (API)**,
+> com `WebApplicationFactory` para o AppCliente e um `TestServer` do AppServer sobre PostgreSQL em
+> container (`Testcontainers`). Cobre o núcleo do site (fora Admin e importação de arquivo).
+
+- [x] **Infra** `ServidorApiFactory`/`AppClienteFactory`/`TestFixtureAppCliente` e redirecionamento dos
+      clientes Refit do AppCliente para o `TestServer` da API; helpers `ClienteWeb` (GET/POST com
+      antiforgery, POST JSON, `ObterTodos`, extração de ids) e `FabricaEntidadesTeste`.
+- [x] **Autenticação** `FluxoRegistroLoginTest` (registro em 2 passos + login).
+- [x] **CRUD por entidade** (`CrudPessoaTest`, `CrudCentroClassificacaoTest`, `CrudCategoriaPessoalTest`,
+      `CrudContaBancariaTest`, `CrudDashboardMonitorTest`, `CrudMovimentoBancarioTest`,
+      `CrudAgendamentoTest`, `CrudSonhoTest`).
+- [x] **Ações específicas** Conta Bancária (prioridade, saldos, reordenar, deletar/reativar), Movimento
+      Bancário (transferir/conciliar/remover transferência), Agendamento (pagar/restaurar/conciliar/alterar/
+      estender/deletar parcela) e Sonho (aportar/remover aporte).
+- [x] **Suíte verde** 14 testes aprovados (0 falhas).
+
+---
+
 ## Estratégia da repaginação
 
 - **Objetivo:** repaginar o app **mobile-first** (celulares, tablets e desktop) com apelo visual e boa usabilidade.
