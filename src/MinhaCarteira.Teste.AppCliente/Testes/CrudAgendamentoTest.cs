@@ -13,7 +13,7 @@ namespace MinhaCarteira.Teste.AppCliente.Testes;
 /// CRUD do Agendamento e operações sobre suas parcelas (pagar, restaurar condição, alterar,
 /// conciliar e estender), exercitados pelo fluxo real do AppCliente.
 /// </summary>
-[Collection("TestesE2EAppCliente")]
+[Collection("E2E.CrudAgendamento")]
 public class CrudAgendamentoTest(TestFixtureAppCliente fixture)
 {
     private static Dictionary<string, string> CamposIncluir(string descricao, Guid categoria, Guid centro, Guid conta)

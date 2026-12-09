@@ -12,7 +12,7 @@ namespace MinhaCarteira.Teste.AppCliente.Testes;
 /// CRUD do Monitor de Dashboard pelo AppCliente. O monitor depende de um Agendamento real
 /// (chave estrangeira), criado previamente pela própria fábrica de entidades de teste.
 /// </summary>
-[Collection("TestesE2EAppCliente")]
+[Collection("E2E.CrudDashboardMonitor")]
 public class CrudDashboardMonitorTest(TestFixtureAppCliente fixture)
 {
     [Fact]

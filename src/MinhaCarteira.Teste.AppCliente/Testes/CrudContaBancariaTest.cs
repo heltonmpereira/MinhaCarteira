@@ -16,7 +16,7 @@ namespace MinhaCarteira.Teste.AppCliente.Testes;
 /// CRUD da Conta Bancária e suas ações específicas (prioridade, reordenação, atualização de saldos
 /// e reativação) exercitados pelo AppCliente.
 /// </summary>
-[Collection("TestesE2EAppCliente")]
+[Collection("E2E.CrudContaBancaria")]
 public class CrudContaBancariaTest(TestFixtureAppCliente fixture)
 {
     private static readonly Guid Itau = FabricaEntidadesTeste.InstituicaoFinanceiraItau;

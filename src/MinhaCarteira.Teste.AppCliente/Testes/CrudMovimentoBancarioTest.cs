@@ -16,7 +16,7 @@ namespace MinhaCarteira.Teste.AppCliente.Testes;
 /// exercitados pelo fluxo real do AppCliente. Observação: o extrato é sempre consultado por
 /// conta (<c>/MovimentoBancario/Index/{contaId}</c>), pois é assim que a tela funciona.
 /// </summary>
-[Collection("TestesE2EAppCliente")]
+[Collection("E2E.CrudMovimentoBancario")]
 public class CrudMovimentoBancarioTest(TestFixtureAppCliente fixture)
 {
     [Fact]

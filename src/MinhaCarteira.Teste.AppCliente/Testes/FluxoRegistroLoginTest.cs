@@ -7,7 +7,7 @@ using Xunit;
 
 namespace MinhaCarteira.Teste.AppCliente.Testes;
 
-[Collection("TestesE2EAppCliente")]
+[Collection("E2E.FluxoRegistroLogin")]
 public class FluxoRegistroLoginTest(TestFixtureAppCliente fixture)
 {
     [Fact]

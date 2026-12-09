@@ -12,7 +12,7 @@ namespace MinhaCarteira.Teste.AppCliente.Testes;
 /// CRUD completo da Categoria executa o fluxo real pelo AppCliente; o rótulo exibido nas
 /// consultas (<c>ObterTodos</c>) é o <c>Caminho</c> da categoria, recalculado pelo gatilho do modelo.
 /// </summary>
-[Collection("TestesE2EAppCliente")]
+[Collection("E2E.CrudCategoriaPessoal")]
 public class CrudCategoriaPessoalTest(TestFixtureAppCliente fixture)
 {
     [Fact]
