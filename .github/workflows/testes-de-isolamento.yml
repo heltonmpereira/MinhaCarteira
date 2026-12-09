@@ -44,12 +44,16 @@ jobs:
       # Os testes de integração sobem um PostgreSQL efêmero via Testcontainers.
       # O runner ubuntu-latest já possui Docker disponível, portanto não é preciso configurar nada.
       # Qualquer teste que falhar encerra o job com erro, bloqueando a esteira de deploy.
+      # O projeto usa Microsoft.Testing.Platform (MTP); o opt-in ao novo modo do "dotnet test"
+      # fica no global.json e o relatório TRX vem do pacote Microsoft.Testing.Extensions.TrxReport.
       - name: Executar testes
         run: >
-          dotnet test src/MinhaCarteira.Teste.AppServer/MinhaCarteira.Teste.AppServer.csproj
+          dotnet test
+          --project src/MinhaCarteira.Teste.AppServer/MinhaCarteira.Teste.AppServer.csproj
           --configuration Release
           --no-build
-          --logger "trx;LogFileName=resultados.trx"
+          --report-trx
+          --report-trx-filename resultados.trx
           --results-directory ./TestResults
 
       - name: Publicar resultados dos testes
