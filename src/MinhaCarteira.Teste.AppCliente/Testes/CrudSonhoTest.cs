@@ -13,7 +13,7 @@ namespace MinhaCarteira.Teste.AppCliente.Testes;
 /// CRUD do Sonho (meta/plano) e operações do cofrinho (aportar e remover aporte),
 /// executados inteiramente pelo AppCliente.
 /// </summary>
-[Collection("TestesE2EAppCliente")]
+[Collection("E2E.CrudSonho")]
 public class CrudSonhoTest(TestFixtureAppCliente fixture)
 {
     [Fact]

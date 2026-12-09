@@ -12,7 +12,7 @@ namespace MinhaCarteira.Teste.AppCliente.Testes;
 /// CRUD completo do Centro de Classificação executado inteiramente pelo AppCliente
 /// (MVC → Refit → API), sem chamar a API diretamente.
 /// </summary>
-[Collection("TestesE2EAppCliente")]
+[Collection("E2E.CrudCentroClassificacao")]
 public class CrudCentroClassificacaoTest(TestFixtureAppCliente fixture)
 {
     [Fact]

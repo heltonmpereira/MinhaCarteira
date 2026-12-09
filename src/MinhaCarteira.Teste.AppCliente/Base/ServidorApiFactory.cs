@@ -4,31 +4,20 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using MinhaCarteira.AppServer;
-using Testcontainers.PostgreSql;
 
 namespace MinhaCarteira.Teste.AppCliente.Base;
 
 /// <summary>
-/// Sobe a API (AppServer) para os testes E2E, usando um PostgreSQL isolado em container
-/// (Testcontainers). A aplicação cliente será ligada a este servidor em memória.
+/// Sobe a API (AppServer) para os testes E2E apontando para um banco PostgreSQL isolado.
+/// O container é gerenciado por <see cref="ContainerPostgresCompartilhado"/>; aqui apenas
+/// recebemos a connection string do banco dedicado à coleção de testes.
 /// </summary>
-public class ServidorApiFactory : WebApplicationFactory<Startup>
+public class ServidorApiFactory(string connectionString) : WebApplicationFactory<Startup>
 {
-    private readonly PostgreSqlContainer _bancoTeste = new PostgreSqlBuilder("postgres:16-alpine")
-        .WithDatabase("minhacarteira_teste_appcliente")
-        .WithUsername("teste")
-        .WithPassword("teste")
-        .Build();
-
-    public ServidorApiFactory()
-    {
-        _bancoTeste.StartAsync().GetAwaiter().GetResult();
-    }
+    private readonly string _connectionString = connectionString;
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        var connectionString = _bancoTeste.GetConnectionString();
-
         builder.ConfigureAppConfiguration(cfg =>
         {
             cfg.SetBasePath(AppContext.BaseDirectory);
@@ -36,16 +25,8 @@ public class ServidorApiFactory : WebApplicationFactory<Startup>
 
             cfg.AddInMemoryCollection(new Dictionary<string, string>
             {
-                ["ConnectionStrings:Default"] = connectionString
+                ["ConnectionStrings:Default"] = _connectionString
             });
         });
-    }
-
-    protected override void Dispose(bool disposing)
-    {
-        base.Dispose(disposing);
-
-        if (disposing)
-            _bancoTeste.DisposeAsync().AsTask().GetAwaiter().GetResult();
     }
 }

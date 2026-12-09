@@ -13,7 +13,7 @@ namespace MinhaCarteira.Teste.AppCliente.Testes;
 /// Prova o ciclo CRUD completo (Incluir, Listar, Detalhes, Alterar, Deletar) de uma entidade
 /// executado inteiramente pela camada cliente (MVC + Refit), sem chamar a API diretamente.
 /// </summary>
-[Collection("TestesE2EAppCliente")]
+[Collection("E2E.CrudPessoa")]
 public class CrudPessoaTest(TestFixtureAppCliente fixture)
 {
     [Fact]

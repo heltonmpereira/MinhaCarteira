@@ -1,24 +1,29 @@
 using System;
 using Microsoft.AspNetCore.Mvc.Testing;
 using MinhaCarteira.Teste.AppCliente.Helper;
-using Xunit;
 
 namespace MinhaCarteira.Teste.AppCliente.Base;
 
 /// <summary>
-/// Fixture compartilhada da suíte E2E pelo AppCliente. Mantém viva uma instância da API
-/// (com banco isolado em container) e uma instância da aplicação cliente ligada a ela.
+/// Fixture de uma coleção E2E do AppCliente. Mantém viva uma instância da API apontando para um
+/// banco PostgreSQL dedicado (criado no container compartilhado) e uma instância da aplicação
+/// cliente ligada a ela. Uma fixture — e um banco — por coleção, o que permite ao xUnit executar
+/// as coleções em paralelo.
 /// </summary>
 public class TestFixtureAppCliente : IDisposable
 {
+    private readonly string _connectionString;
+
     public ServidorApiFactory ServidorApi { get; }
     public AppClienteFactory AppCliente { get; }
 
     public TestFixtureAppCliente()
     {
-        ServidorApi = new ServidorApiFactory();
+        _connectionString = ContainerPostgresCompartilhado.CriarBanco();
 
-        // Constrói/sobe o host da API (dispara as migrations no banco do container).
+        ServidorApi = new ServidorApiFactory(_connectionString);
+
+        // Constrói/sobe o host da API (dispara as migrations no banco dedicado à coleção).
         ServidorApi.CreateClient().Dispose();
 
         AppCliente = new AppClienteFactory(ServidorApi);
@@ -48,11 +53,7 @@ public class TestFixtureAppCliente : IDisposable
     {
         AppCliente?.Dispose();
         ServidorApi?.Dispose();
+        ContainerPostgresCompartilhado.RemoverBanco(_connectionString);
         GC.SuppressFinalize(this);
     }
-}
-
-[CollectionDefinition("TestesE2EAppCliente")]
-public class TestCollectionAppCliente : ICollectionFixture<TestFixtureAppCliente>
-{
 }
