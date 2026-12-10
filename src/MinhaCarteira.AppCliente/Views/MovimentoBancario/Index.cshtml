@@ -169,12 +169,16 @@ else
 
                                 <span class="mc-bank-card__name">@contaBancaria.Nome</span>
 
-                                <span class="mc-bank-card__chip" aria-hidden="true"></span>
                             </div>
 
                             <div class="mc-bank-card__body">
                                 <span class="mc-bank-card__label">Saldo</span>
-                                <span class="mc-bank-card__balance">@contaBancaria.ValorSaldoAtual.ToString("c")</span>
+
+                                <div class="d-flex justify-content-between">
+                                    <span class="mc-bank-card__balance">@contaBancaria.ValorSaldoAtual.ToString("c")</span>
+
+                                    <span class="mc-bank-card__chip justify-content-end" aria-hidden="true"></span>
+                                </div>
                             </div>
                         </a>
                     </li>

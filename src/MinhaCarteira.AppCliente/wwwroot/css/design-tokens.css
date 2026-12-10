@@ -24,7 +24,7 @@
     --mc-warning: #f59e0b;
     --mc-info: #0ea5e9;
     /* Forma */
-    --mc-radius-sm: 8px;
+    --mc-radius-sm: 0px;
     --mc-radius: 10px;
     --mc-radius-lg: 10px;
     --mc-shadow-sm: 0 1px 2px rgba(16, 24, 40, .06);
@@ -760,8 +760,7 @@
     color: var(--mc-text-muted);
 }
 
-[data-bs-theme] .form-control,
-[data-bs-theme] .form-select {
+[data-bs-theme] .form-control {
     background-color: var(--mc-surface);
     border-color: var(--mc-border);
     color: var(--mc-text);
@@ -793,6 +792,93 @@
     background-color: var(--mc-surface-2);
     border-color: var(--mc-border);
     color: var(--mc-text-muted);
+}
+
+/* No tema escuro, --mc-surface-2 e --mc-border ficam quase idênticos ao
+       fundo do campo (o bundle traz o Bootstrap 4 via AdminLTE), então a borda
+       de 1px desaparece. Reforçamos a borda e o fundo só do input-group-text. */
+[data-bs-theme="dark"] .input-group-text {
+    background-color: #232c3a;
+    border-color: #6c757d;
+}
+
+/* Ao focar qualquer campo do grupo, o addon acompanha a cor de foco da borda,
+   mantendo o contorno do input-group contínuo. */
+[data-bs-theme] .input-group:focus-within .input-group-text {
+    border-color: var(--mc-primary);
+}
+
+/* Quando o navegador pré-preenche o campo (autocomplete/autofill), o input passa
+   a usar a superfície "surface" (ver neutralização em site.css) enquanto o addon
+   continuaria em "surface-2", deixando o controle com dois fundos. Igualamos o
+   fundo do addon ao do campo para manter o input-group uniforme. Só o fundo é
+   alterado: a borda segue as regras base/foco. */
+[data-bs-theme] .input-group:has(:is(input, textarea, select):-webkit-autofill) .input-group-text {
+    background-color: var(--mc-surface);
+}
+
+/* Campo pré-preenchido + focado: a regra .form-control:focus redefine o
+   box-shadow e substitui a neutralização de autofill de site.css, então o
+   navegador volta a pintar o fundo de autofill no campo — destoando do addon.
+   Restauramos o fundo neutro mantendo o contorno de foco, para que campo e addon
+   fiquem com a mesma cor também durante o foco. */
+[data-bs-theme] .form-control:-webkit-autofill:focus,
+[data-bs-theme] .form-select:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px var(--mc-surface) inset,
+        0 0 0 .2rem color-mix(in srgb, var(--mc-primary) 25%, transparent);
+    box-shadow: 0 0 0 1000px var(--mc-surface) inset,
+        0 0 0 .2rem color-mix(in srgb, var(--mc-primary) 25%, transparent);
+}
+
+/* ============================================================
+   Compatibilidade: marcação Bootstrap 4 (input-group-append/prepend).
+   Alguns componentes de terceiros ainda geram o addon dentro de
+   .input-group-append/.input-group-prepend (ex.: template do bootstrap-table).
+   Os seletores de filho direto do BS5 (.input-group > ...) não alcançam o
+   elemento dentro do wrapper; replicamos o encaixe e os mesmos tokens do
+   .input-group-text para manter a aparência idêntica.
+   ============================================================ */
+[data-bs-theme] .input-group-append,
+[data-bs-theme] .input-group-prepend {
+    display: flex;
+}
+
+[data-bs-theme] .input-group-append {
+    margin-left: -1px;
+}
+
+[data-bs-theme] .input-group-prepend {
+    margin-right: -1px;
+}
+
+[data-bs-theme] .input-group-append .input-group-text,
+[data-bs-theme] .input-group-prepend .input-group-text {
+    background-color: var(--mc-surface-2);
+    border-color: var(--mc-border);
+    color: var(--mc-text-muted);
+}
+
+[data-bs-theme] .input-group-append > .input-group-text,
+[data-bs-theme] .input-group-append > .btn,
+[data-bs-theme] .input-group-prepend > .input-group-text,
+[data-bs-theme] .input-group-prepend > .btn {
+    border-radius: var(--mc-radius-sm);
+}
+
+[data-bs-theme="dark"] .input-group-append .input-group-text,
+[data-bs-theme="dark"] .input-group-prepend .input-group-text {
+    background-color: #232c3a;
+    border-color: #6c757d;
+}
+
+[data-bs-theme] .input-group:focus-within .input-group-append .input-group-text,
+[data-bs-theme] .input-group:focus-within .input-group-prepend .input-group-text {
+    border-color: var(--mc-primary);
+}
+
+[data-bs-theme] .input-group:has(:is(input, textarea, select):-webkit-autofill) .input-group-append .input-group-text,
+[data-bs-theme] .input-group:has(:is(input, textarea, select):-webkit-autofill) .input-group-prepend .input-group-text {
+    background-color: var(--mc-surface);
 }
 
 [data-bs-theme] .form-check-input {
@@ -879,7 +965,9 @@
 /* Espaço para o conteúdo não ficar sob a barra inferior (mobile/tablet) */
 @media (max-width: 991.98px) {
     [data-bs-theme] .content-wrapper {
-        padding-bottom: 76px;
+        /* !important vence a utility .p-0 do Bootstrap aplicada no <main>;
+           o calc soma a área segura (notch/barra de gestos do iPhone). */
+        padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
     [data-bs-theme] .main-footer {
@@ -1979,9 +2067,7 @@
         position: absolute;
         inset: 0;
         z-index: -1;
-        background:
-            radial-gradient(120% 90% at 85% 0%, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 55%),
-            linear-gradient(150deg, rgba(0, 0, 0, .14), rgba(0, 0, 0, .48));
+        background: radial-gradient(120% 90% at 85% 0%, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 55%), linear-gradient(150deg, rgba(0, 0, 0, .14), rgba(0, 0, 0, .48));
     }
 
 .mc-bank-card__top {
@@ -2077,8 +2163,8 @@
 
     .mc-bank-card__action:hover,
     .mc-bank-card__action:focus-visible {
-        background-color: rgba(255, 255, 255, .32);
-        color: #fff;
+        /*background-color: rgba(255, 255, 255, .32);*/
+        /*color: #fff;*/
         text-decoration: none;
     }
 
@@ -2087,9 +2173,9 @@
     transition: transform .15s ease;
 }
 
-    .mc-bank-card__action:hover .mc-bank-card__arrow {
-        transform: translateX(3px);
-    }
+.mc-bank-card__action:hover .mc-bank-card__arrow {
+    transform: translateX(3px);
+}
 
 @media (prefers-reduced-motion: reduce) {
     .mc-bank-card__action,

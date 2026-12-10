@@ -191,12 +191,12 @@
 <section class="mc-form-section">
     <h2 class="mc-form-section__title">
         <i class="fa fa-note-sticky"></i>
+        @* <label asp-for="Observacao"></label> *@
         Observação
     </h2>
 
     <div class="row">
         <div class="col-md-12">
-            <label asp-for="Observacao" class="form-label"></label>
             <textarea asp-for="Observacao" class="form-control"></textarea>
             <span asp-validation-for="Observacao" class="@ViewBag.ColorTextError"></span>
         </div>

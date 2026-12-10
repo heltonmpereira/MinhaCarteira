@@ -3,7 +3,8 @@
     border-top: 1px solid !important;
 }
 
-/* Change Autocomplete styles in Chrome*/
+/* Neutraliza a cor de preenchimento automático do Chrome/Edge (autofill),
+   alinhando o campo com a superfície e o texto do tema atual (claro/escuro). */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
@@ -13,9 +14,9 @@ textarea:-webkit-autofill:focus,
 select:-webkit-autofill,
 select:-webkit-autofill:hover,
 select:-webkit-autofill:focus {
-    /*border: 1px solid green;*/
-    /*-webkit-text-fill-color: white;*/
-    -webkit-box-shadow: 0 0 0px 1000px #7393B3 inset;
+    -webkit-box-shadow: 0 0 0 1000px var(--mc-surface) inset;
+    -webkit-text-fill-color: var(--mc-text);
+    caret-color: var(--mc-text);
     transition: background-color 5000s ease-in-out 0s;
 }
 

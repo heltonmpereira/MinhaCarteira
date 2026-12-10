@@ -39,10 +39,14 @@ else if (Model is { Item1: not null } && Model.Item1.Any())
                         <span class="mc-bank-card__balance">@item.ValorSaldoAtual.ToString("c")</span>
                     </div>
 
-                    <a class="mc-bank-card__action" target="_blank" asp-controller="MovimentoBancario" asp-action="Index" asp-route-id="@item.Id">
-                        <i class="fa fa-file-lines"></i> Extrato bancário
-                        <i class="fa fa-arrow-right mc-bank-card__arrow"></i>
-                    </a>
+                    <div class="d-flex justify-content-between">
+                        <a class="mc-bank-card__action" asp-controller="MovimentoBancario" asp-action="Index" asp-route-id="@item.Id">
+                            <i class="fa fa-file-lines"></i> Extrato bancário
+                            @* <i class="fa fa-arrow-right mc-bank-card__arrow"></i> *@
+                        </a>
+
+                        <span class="mc-bank-card__chip justify-content-end" aria-hidden="true"></span>
+                    </div>
                 </div>
             </div>
         }

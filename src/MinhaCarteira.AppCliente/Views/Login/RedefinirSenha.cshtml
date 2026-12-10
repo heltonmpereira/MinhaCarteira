@@ -33,11 +33,9 @@
                         <label asp-for="Username" class="control-label"></label>
                         <div class="input-group">
                             <input asp-for="Username" class="form-control" autocomplete="on" autofocus placeholder="Informe o usuário utilizado no cadastro" />
-                            <div class="input-group-append">
-                                <div class="input-group-text">
-                                    <span class="fas fa-user"></span>
-                                </div>
-                            </div>
+                            <span class="input-group-text">
+                                <span class="fas fa-user"></span>
+                            </span>
                         </div>
                         <span asp-validation-for="Username" class="@ViewBag.ColorTextError"></span>
                     </div>
@@ -46,11 +44,9 @@
                         <label asp-for="Email" class="control-label"></label>
                         <div class="input-group">
                             <input asp-for="Email" class="form-control" autocomplete="on" placeholder="Informe o e-mail utilizado no cadastro" />
-                            <div class="input-group-append">
-                                <div class="input-group-text">
-                                    <span class="fas fa-envelope"></span>
-                                </div>
-                            </div>
+                            <span class="input-group-text">
+                                <span class="fas fa-envelope"></span>
+                            </span>
                         </div>
                         <span asp-validation-for="Email" class="@ViewBag.ColorTextError"></span>
                     </div>

@@ -45,11 +45,9 @@
                 <label asp-for="Username" class="form-label"></label>
                 <div class="input-group mb-3">
                     <input asp-for="Username" class="form-control" autofocus autocomplete="off" placeholder="Usuário" />
-                    <div class="input-group-append">
-                        <div class="input-group-text">
-                            <span class="fas fa-user"></span>
-                        </div>
-                    </div>
+                    <span class="input-group-text">
+                        <span class="fas fa-user"></span>
+                    </span>
                     <span asp-validation-for="Username" class="@ViewBag.ColorTextError"></span>
                 </div>
 

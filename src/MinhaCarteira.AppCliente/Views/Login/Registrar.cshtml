@@ -8,6 +8,7 @@
         @{
             await Html.RenderPartialAsync("_ValidationScriptsPartial");
         }
+        <script nws-csp-add-nonce="true" src="https://unpkg.com/bootstrap-show-password@1.3.0/dist/bootstrap-show-password.min.js"></script>
     }
 
     var tempData = TempData["FalhaResult"];
@@ -56,11 +57,9 @@
                         <label asp-for="Username" class="control-label"></label>
                         <div class="input-group">
                             <input asp-for="Username" class="form-control" autocomplete="off" />
-                            <div class="input-group-append">
-                                <div class="input-group-text">
-                                    <span class="fas fa-user"></span>
-                                </div>
-                            </div>
+                            <span class="input-group-text">
+                                <span class="fas fa-user"></span>
+                            </span>
                         </div>
                         <span asp-validation-for="Username" class="@ViewBag.ColorTextError"></span>
                     </div>
@@ -68,11 +67,9 @@
                         <label asp-for="Email" class="control-label"></label>
                         <div class="input-group">
                             <input asp-for="Email" class="form-control" />
-                            <div class="input-group-append">
-                                <div class="input-group-text">
-                                    <span class="fas fa-envelope"></span>
-                                </div>
-                            </div>
+                            <span class="input-group-text">
+                                <span class="fas fa-envelope"></span>
+                            </span>
                         </div>
                         <span asp-validation-for="Email" class="@ViewBag.ColorTextError"></span>
                     </div>
@@ -82,24 +79,14 @@
                     <div class="form-group col-sm-6">
                         <label asp-for="Password" class="control-label"></label>
                         <div class="input-group">
-                            <input asp-for="Password" class="form-control" autocomplete="off" />
-                            <div class="input-group-append">
-                                <div class="input-group-text">
-                                    <span class="fas fa-lock"></span>
-                                </div>
-                            </div>
+                            <input asp-for="Password" class="form-control" autocomplete="off" data-toggle="password" />
                         </div>
                         <span asp-validation-for="Password" class="@ViewBag.ColorTextError"></span>
                     </div>
                     <div class="form-group col-sm-6">
                         <label asp-for="ConfirmarPassword" class="control-label"></label>
                         <div class="input-group">
-                            <input asp-for="ConfirmarPassword" class="form-control" />
-                            <div class="input-group-append">
-                                <div class="input-group-text">
-                                    <span class="fas fa-lock"></span>
-                                </div>
-                            </div>
+                            <input asp-for="ConfirmarPassword" class="form-control" data-toggle="password" />
                         </div>
                         <span asp-validation-for="ConfirmarPassword" class="@ViewBag.ColorTextError"></span>
                     </div>
