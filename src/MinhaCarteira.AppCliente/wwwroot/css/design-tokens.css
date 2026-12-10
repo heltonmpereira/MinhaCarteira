@@ -830,6 +830,57 @@
         0 0 0 .2rem color-mix(in srgb, var(--mc-primary) 25%, transparent);
 }
 
+/* ============================================================
+   Compatibilidade: marcação Bootstrap 4 (input-group-append/prepend).
+   Alguns componentes de terceiros ainda geram o addon dentro de
+   .input-group-append/.input-group-prepend (ex.: template do bootstrap-table).
+   Os seletores de filho direto do BS5 (.input-group > ...) não alcançam o
+   elemento dentro do wrapper; replicamos o encaixe e os mesmos tokens do
+   .input-group-text para manter a aparência idêntica.
+   ============================================================ */
+[data-bs-theme] .input-group-append,
+[data-bs-theme] .input-group-prepend {
+    display: flex;
+}
+
+[data-bs-theme] .input-group-append {
+    margin-left: -1px;
+}
+
+[data-bs-theme] .input-group-prepend {
+    margin-right: -1px;
+}
+
+[data-bs-theme] .input-group-append .input-group-text,
+[data-bs-theme] .input-group-prepend .input-group-text {
+    background-color: var(--mc-surface-2);
+    border-color: var(--mc-border);
+    color: var(--mc-text-muted);
+}
+
+[data-bs-theme] .input-group-append > .input-group-text,
+[data-bs-theme] .input-group-append > .btn,
+[data-bs-theme] .input-group-prepend > .input-group-text,
+[data-bs-theme] .input-group-prepend > .btn {
+    border-radius: var(--mc-radius-sm);
+}
+
+[data-bs-theme="dark"] .input-group-append .input-group-text,
+[data-bs-theme="dark"] .input-group-prepend .input-group-text {
+    background-color: #232c3a;
+    border-color: #6c757d;
+}
+
+[data-bs-theme] .input-group:focus-within .input-group-append .input-group-text,
+[data-bs-theme] .input-group:focus-within .input-group-prepend .input-group-text {
+    border-color: var(--mc-primary);
+}
+
+[data-bs-theme] .input-group:has(:is(input, textarea, select):-webkit-autofill) .input-group-append .input-group-text,
+[data-bs-theme] .input-group:has(:is(input, textarea, select):-webkit-autofill) .input-group-prepend .input-group-text {
+    background-color: var(--mc-surface);
+}
+
 [data-bs-theme] .form-check-input {
     background-color: var(--mc-surface);
     border-color: var(--mc-border);
