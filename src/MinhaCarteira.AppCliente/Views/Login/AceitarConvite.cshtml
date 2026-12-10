@@ -73,11 +73,9 @@
                         <label asp-for="Username" class="control-label"></label>
                         <div class="input-group">
                             <input asp-for="Username" class="form-control" autocomplete="off" />
-                            <div class="input-group-append">
-                                <div class="input-group-text">
-                                    <span class="fas fa-user"></span>
-                                </div>
-                            </div>
+                            <span class="input-group-text">
+                                <span class="fas fa-user"></span>
+                            </span>
                         </div>
                         <span asp-validation-for="Username" class="@ViewBag.ColorTextError"></span>
                     </div>
@@ -87,11 +85,9 @@
                             <label asp-for="Password" class="control-label"></label>
                             <div class="input-group">
                                 <input asp-for="Password" class="form-control" autocomplete="off" />
-                                <div class="input-group-append">
-                                    <div class="input-group-text">
-                                        <span class="fas fa-lock"></span>
-                                    </div>
-                                </div>
+                                <span class="input-group-text">
+                                    <span class="fas fa-lock"></span>
+                                </span>
                             </div>
                             <span asp-validation-for="Password" class="@ViewBag.ColorTextError"></span>
                         </div>
@@ -99,11 +95,9 @@
                             <label asp-for="ConfirmarPassword" class="control-label"></label>
                             <div class="input-group">
                                 <input asp-for="ConfirmarPassword" class="form-control" />
-                                <div class="input-group-append">
-                                    <div class="input-group-text">
-                                        <span class="fas fa-lock"></span>
-                                    </div>
-                                </div>
+                                <span class="input-group-text">
+                                    <span class="fas fa-lock"></span>
+                                </span>
                             </div>
                             <span asp-validation-for="ConfirmarPassword" class="@ViewBag.ColorTextError"></span>
                         </div>
