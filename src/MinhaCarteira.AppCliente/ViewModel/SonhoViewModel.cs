@@ -20,10 +20,11 @@ public class SonhoViewModel : BaseViewModel, IEntidade<Guid>
     public string Descricao { get; set; }
 
     [DisplayName("Valor alvo")]
-    [Range(0.01, double.MaxValue, ErrorMessage = "O valor alvo deve ser maior que zero.")]
+    [DataType(DataType.Currency)]
     public decimal ValorAlvo { get; set; }
 
     [DisplayName("Valor aportado")]
+    [DataType(DataType.Currency)]
     public decimal ValorAportado { get; set; }
 
     [DisplayName("Prazo")]

@@ -70,9 +70,16 @@
 		<AppOfflineSourcePath>
 			$(SourceRoot)MinhaCarteira.AppCliente\$(AppOfflineTemplateFilename)
 		</AppOfflineSourcePath>
+		<RunPostBuildEvent>OnOutputUpdated</RunPostBuildEvent>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
 		<DebugType>none</DebugType>
 	</PropertyGroup>
+	
+  <!--
+  <Target Name="RunBatAfterPublish" AfterTargets="Publish">
+	  <Exec Command="cmd.exe /c &quot;$(SolutionDir)arquivos\atualizar_appCliente_iis.bat&quot;" />
+	</Target>
+  -->
 </Project>
