@@ -134,6 +134,32 @@
 
                     <td class="align-middle p-0" width="10">
                         <div class="d-flex justify-content-end">
+                            @switch (item.StatusParcela)
+                            {
+                                case StatusParcela.Paga:
+                                    <a class="icon-link link-info" asp-action="ConciliarParcela" asp-route-id="@item.Id" title="Conciliar">
+                                        <i class="fa-solid fa-lg fa-link"></i>&nbsp;
+                                    </a>
+                                    <a class="icon-link link-warning" asp-action="RestaurarCondicaoParcela" asp-route-id="@item.Id" title="Desfazer pagamento">
+                                        <i class="fa-solid fa-lg fa-undo"></i>&nbsp;
+                                    </a>
+                                    break;
+                                case StatusParcela.Conciliada:
+                                    <a class="icon-link link-info" asp-action="RestaurarCondicaoParcela" asp-route-id="@item.Id" title="Desfazer conciliação">
+                                        <i class="fa-solid fa-lg fa-undo"></i>&nbsp;
+                                    </a>
+                                    break;
+                                default:
+                                    <a class="icon-link link-success" asp-action="PagarParcela" asp-route-id="@item.Id" title="Pagar/Receber">
+                                        <i class="fa-solid fa-lg fa-credit-card"></i>&nbsp;
+                                    </a>
+                                    break;
+                            }
+
+                            <a class="icon-link link-info" asp-action="Clonar" asp-route-id="@item.Agendamento.Id" title="Clonar">
+                                <i class="fa-solid fa-lg fa-clone"></i>&nbsp;
+                            </a>
+
                             <div class="dropdown">
                                 <button class="btn btn-link p-1" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Ações da parcela">
                                     <i class="fa-solid fa-ellipsis-vertical fa-lg"></i>

@@ -24,7 +24,7 @@
     --mc-warning: #f59e0b;
     --mc-info: #0ea5e9;
     /* Forma */
-    --mc-radius-sm: 8px;
+    --mc-radius-sm: 0px;
     --mc-radius: 10px;
     --mc-radius-lg: 10px;
     --mc-shadow-sm: 0 1px 2px rgba(16, 24, 40, .06);
@@ -760,8 +760,7 @@
     color: var(--mc-text-muted);
 }
 
-[data-bs-theme] .form-control,
-[data-bs-theme] .form-select {
+[data-bs-theme] .form-control{
     background-color: var(--mc-surface);
     border-color: var(--mc-border);
     color: var(--mc-text);
@@ -2077,8 +2076,8 @@
 
     .mc-bank-card__action:hover,
     .mc-bank-card__action:focus-visible {
-        background-color: rgba(255, 255, 255, .32);
-        color: #fff;
+        /*background-color: rgba(255, 255, 255, .32);*/
+        /*color: #fff;*/
         text-decoration: none;
     }
 
