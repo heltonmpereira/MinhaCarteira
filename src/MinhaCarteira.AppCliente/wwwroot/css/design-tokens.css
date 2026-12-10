@@ -965,7 +965,9 @@
 /* Espaço para o conteúdo não ficar sob a barra inferior (mobile/tablet) */
 @media (max-width: 991.98px) {
     [data-bs-theme] .content-wrapper {
-        padding-bottom: 76px;
+        /* !important vence a utility .p-0 do Bootstrap aplicada no <main>;
+           o calc soma a área segura (notch/barra de gestos do iPhone). */
+        padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
     [data-bs-theme] .main-footer {
