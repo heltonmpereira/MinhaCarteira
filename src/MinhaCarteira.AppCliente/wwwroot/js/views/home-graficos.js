@@ -1,9 +1,16 @@
 // Gráficos da Home (Chart.js) — consomem os tokens do design system (data-bs-theme).
 (function () {
-    let fluxoInstance = null;
+    let gastosInstance = null;
     let evolucaoInstance = null;
     let modoEvolucao = 'mes';
     let evolucaoMensalCache = null;
+    let evolucaoMensalPromise = null;  
+
+    const CORES_CATEGORIA = [
+        '#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
+        '#06b6d4', '#ec4899', '#84cc16', '#f97316', '#6366f1',
+        '#14b8a6', '#eab308', '#dc2626', '#a855f7', '#0ea5e9'
+    ];
 
     function cssVar(nome, fallback) {
         const valor = getComputedStyle(document.documentElement).getPropertyValue(nome);
@@ -84,60 +91,46 @@
         }
     }
 
-    function desenharFluxo(canvas) {
+    function desenharGastosCategoria(canvas) {
         if (!canvas || typeof Chart === 'undefined') return;
 
-        const resumo = lerJson(canvas.dataset.resumo);
-        if (!resumo) return;
+        const gastos = lerJson(canvas.dataset.gastos);
+        if (!gastos || !gastos.Itens || gastos.Itens.length === 0) return;
 
-        if (fluxoInstance) {
-            fluxoInstance.destroy();
-            fluxoInstance = null;
-        }
+        if (gastosInstance) { gastosInstance.destroy(); gastosInstance = null; }
 
         const p = paleta();
+        const itens = gastos.Itens;
 
-        fluxoInstance = new Chart(canvas.getContext('2d'), {
-            type: 'bar',
+        gastosInstance = new Chart(canvas.getContext('2d'), {
+            type: 'doughnut',
             data: {
-                labels: ['Previsto', 'Realizado'],
-                datasets: [
-                    {
-                        label: 'Entradas',
-                        data: [resumo.ReceitasPrevistas, resumo.ReceitasRealizadas],
-                        backgroundColor: p.income,
-                        borderRadius: 8,
-                        maxBarThickness: 46
-                    },
-                    {
-                        label: 'Saídas',
-                        data: [resumo.DespesasPrevistas, resumo.DespesasRealizadas],
-                        backgroundColor: p.expense,
-                        borderRadius: 8,
-                        maxBarThickness: 46
-                    }
-                ]
+                labels: itens.map(function (i) { return i.CaminhoCompleto || i.CategoriaNome; }),
+                datasets: [{
+                    data: itens.map(function (i) { return i.Valor; }),
+                    backgroundColor: itens.map(function (_, i) { return CORES_CATEGORIA[i % CORES_CATEGORIA.length]; }),
+                    borderColor: isDark() ? '#161c26' : '#ffffff',
+                    borderWidth: 2
+                }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                cutout: '58%',
                 plugins: {
-                    legend: legendaBase(p, 'circle'),
-                    tooltip: tooltipBase(p)
-                },
-                scales: {
-                    x: {
-                        grid: { display: false },
-                        ticks: { color: p.muted }
+                    legend: {
+                        position: 'right',
+                        labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 8, padding: 12, color: p.muted }
                     },
-                    y: {
-                        beginAtZero: true,
-                        grid: { color: p.grid },
-                        ticks: {
-                            color: p.muted,
-                            callback: function (valor) { return formatarMoeda(valor / 1000 + "k"); }
+                    tooltip: Object.assign(tooltipBase(p), {
+                        callbacks: {
+                            label: function (ctx) {
+                                const total = ctx.dataset.data.reduce(function (a, b) { return a + (b || 0); }, 0);
+                                const pct = total ? ((ctx.raw / total) * 100).toFixed(1) : '0';
+                                return ' ' + ctx.label + ': ' + formatarMoeda(ctx.raw) + ' (' + pct + '%)';
+                            }
                         }
-                    }
+                    })
                 }
             }
         });
@@ -303,13 +296,10 @@
         }
 
         definirCarregandoTabs(true);
-        fetch(url + '?meses=12', { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
-            .then(response => response.json())
-            .then(data => {
-                evolucaoMensalCache = data;
-                desenharEvolucaoMensal(canvas, data.slice(-meses));
+        carregarEvolucaoMensal(url)
+            .then(function (data) {
+                if (data) desenharEvolucaoMensal(canvas, data.slice(-meses));
             })
-            .catch(function () { /* silencioso */ })
             .finally(function () { definirCarregandoTabs(false); });
     }
 
@@ -328,11 +318,47 @@
     }
 
     function desenharTudo() {
-        const canvasFluxo = document.getElementById('graficoFluxoMes');
-        if (canvasFluxo) desenharFluxo(canvasFluxo);
+        const canvasGastos = document.getElementById('graficoGastosCategoriaMes');
+        if (canvasGastos) desenharGastosCategoria(canvasGastos);
 
         const canvasEvolucao = document.getElementById('graficoEvolucaoSaldo');
         if (canvasEvolucao) desenharEvolucaoPorModo(canvasEvolucao);
+
+        prefetchEvolucaoMensal();   // <- aquece o cache após desenhar
+    }
+
+    function carregarEvolucaoMensal(url) {
+        if (evolucaoMensalCache) return Promise.resolve(evolucaoMensalCache);
+        if (evolucaoMensalPromise) return evolucaoMensalPromise;
+
+        evolucaoMensalPromise = fetch(url + '?meses=12', { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(response => response.json())
+            .then(data => {
+                evolucaoMensalCache = data;
+                return data;
+            })
+            .catch(function () { return null; })
+            .finally(function () { evolucaoMensalPromise = null; });
+
+        return evolucaoMensalPromise;
+    }
+
+    function prefetchEvolucaoMensal() {
+        // Só faz sentido quando o gráfico ainda está no modo "mês" e o cache está frio.
+        if (modoEvolucao !== 'mes' || evolucaoMensalCache || evolucaoMensalPromise) return;
+
+        const canvas = document.getElementById('graficoEvolucaoSaldo');
+        const url = canvas && canvas.dataset.urlMensal;
+        if (!url) return;
+
+        const disparar = function () { carregarEvolucaoMensal(url); };
+
+        // Adia para não competir com o primeiro render da página.
+        if (window.requestIdleCallback) {
+            window.requestIdleCallback(disparar, { timeout: 2000 });
+        } else {
+            setTimeout(disparar, 300);
+        }
     }
 
     window.mcCriarGraficosHome = desenharTudo;

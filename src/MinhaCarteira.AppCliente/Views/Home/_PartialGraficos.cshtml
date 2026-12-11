@@ -1,35 +1,33 @@
-﻿@using MinhaCarteira.AppCliente.ViewModel
-@using MinhaCarteira.AppCliente.ViewModel.Relatorio.EvolucaoSaldo
+﻿@using MinhaCarteira.AppCliente.ViewModel.Relatorio.EvolucaoSaldo
+@using MinhaCarteira.AppCliente.ViewModel.Relatorio.GastosPorCategoriaPeriodo
 @using Newtonsoft.Json
-@model Tuple<DashboardResumoViewModel, EvolucaoSaldoViewModel>
+@model Tuple<GastosPorCategoriaPeriodoViewModel, EvolucaoSaldoViewModel>
 
 @{
-    var resumo = Model?.Item1;
+    var gastos = Model?.Item1;
     var evolucao = Model?.Item2;
 
-    var temResumo = resumo != null &&
-        (resumo.ReceitasPrevistas != 0 || resumo.DespesasPrevistas != 0 ||
-         resumo.ReceitasRealizadas != 0 || resumo.DespesasRealizadas != 0);
-
+    var temGastos = gastos?.Itens != null && gastos.Itens.Count > 0;
     var temEvolucao = evolucao?.Itens != null && evolucao.Itens.Count > 0;
 }
 
-@if (temResumo || temEvolucao)
+@if (temGastos || temEvolucao)
 {
     <div class="col-12">
         <h2 class="mc-section-title text-center">Análise do mês</h2>
 
         <div class="row g-3 m-4">
-            @if (temResumo)
+            @if (temGastos)
             {
                 <div class="col-12 @(temEvolucao ? "col-xl-5" : string.Empty)">
                     <div class="mc-chart">
                         <div class="mc-chart__head">
-                            <span class="mc-chart__title">Fluxo do mês</span>
-                            <span class="mc-chart__hint">Previsto × Realizado</span>
+                            <span class="mc-chart__title">Gastos por categoria</span>
+                            <span class="mc-chart__hint">Total: @gastos.TotalGastos.ToString("C2")</span>
                         </div>
                         <div class="mc-chart__canvas">
-                            <canvas id="graficoFluxoMes" data-resumo="@JsonConvert.SerializeObject(resumo)"></canvas>
+                            <canvas id="graficoGastosCategoriaMes"
+                                    data-gastos="@JsonConvert.SerializeObject(gastos)"></canvas>
                         </div>
                     </div>
                 </div>
@@ -37,7 +35,7 @@
 
             @if (temEvolucao)
             {
-                <div class="col-12 @(temResumo ? "col-xl-7" : string.Empty)">
+                <div class="col-12 @(temEvolucao ? "col-xl-7" : string.Empty)">
                     <div class="mc-chart">
                         <div class="mc-chart__head">
                             <span class="mc-chart__title">Evolução do saldo</span>

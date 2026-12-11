@@ -98,11 +98,14 @@ public class HomeController(IHomeRefit servico, IContaBancariaRefit contaBancari
                 var dataInicial = new DateTime(ano, mes, 1);
                 var dataFinal = dataInicial.AddMonths(1).AddDays(-1);
 
-                var gastosRequest = await relatorioServico.GastosPorCategoriaPeriodo(dataInicial, dataFinal);
-                gastos = gastosRequest?.Dados;
+                // Dispara as duas sem aguardar em sequência.
+                var gastosTask = BuscarGastosPorCategoriaAsync(dataInicial, dataFinal);
+                var evolucaoTask = BuscarEvolucaoSaldoAsync(ano, mes);
 
-                var evolucaoRequest = await relatorioServico.EvolucaoSaldo(ano, mes);
-                evolucao = evolucaoRequest?.Dados;
+                await Task.WhenAll(gastosTask, evolucaoTask);
+
+                gastos = gastosTask.Result;
+                evolucao = evolucaoTask.Result;
             }
         }
         catch (ApiException) { }
@@ -110,6 +113,32 @@ public class HomeController(IHomeRefit servico, IContaBancariaRefit contaBancari
 
         return PartialView("_PartialGraficos",
             new Tuple<GastosPorCategoriaPeriodoViewModel, EvolucaoSaldoViewModel>(gastos, evolucao));
+    }
+
+    private async Task<GastosPorCategoriaPeriodoViewModel> BuscarGastosPorCategoriaAsync(DateTime dataInicial, DateTime dataFinal)
+    {
+        try
+        {
+            var resp = await relatorioServico.GastosPorCategoriaPeriodo(dataInicial, dataFinal);
+            return resp?.Dados;
+        }
+        catch
+        {
+            return null; // falha isolada: não derruba a evolução do saldo
+        }
+    }
+
+    private async Task<EvolucaoSaldoViewModel> BuscarEvolucaoSaldoAsync(int ano, int mes)
+    {
+        try
+        {
+            var resp = await relatorioServico.EvolucaoSaldo(ano, mes);
+            return resp?.Dados;
+        }
+        catch
+        {
+            return null;
+        }
     }
 
     public async Task<PartialViewResult> PartialContasBancarias()
