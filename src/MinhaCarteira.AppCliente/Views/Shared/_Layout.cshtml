@@ -206,6 +206,13 @@
                             <i class="fa fa-magnifying-glass"></i>
                         </button>
                     </li>
+
+                    <li class="nav-item mc-navbar-calc">
+                        <button type="button" class="btn btn-lg btn-link mc-open-calculator p-1"
+                                title="Calculadora do Windows" aria-label="Calculadora do Windows">
+                            <i class="fa fa-calculator" aria-hidden="true"></i>
+                        </button>
+                    </li>
                 }
             </ul>
         </nav>
@@ -343,6 +350,7 @@
                         <li><a asp-area="" asp-controller="Pessoa" asp-action="Index"><i class="fa fa-users"></i>Pessoa</a></li>
                         <li><a asp-area="" asp-controller="DashboardMonitor" asp-action="Index"><i class="fa fa-dashboard"></i>Monitor</a></li>
                         <li><a asp-area="" asp-controller="Relatorio" asp-action="Dashboard"><i class="fa fa-chart-line"></i>Relatórios</a></li>
+                        <li><a href="#" class="mc-open-calculator"><i class="fa fa-calculator"></i>Calculadora do Windows</a></li>
                     </ul>
                 </div>
             </div>
@@ -418,6 +426,25 @@
                     url += '?termo=' + encodeURIComponent(termo);
                 }
                 window.location.href = url;
+            });
+
+            // Abre a calculadora do Windows pelo protocolo "calculator://".
+            // O protocolo é registrado pelo Windows (Edge/WebView); em outros sistemas a
+            // chamada é simplesmente ignorada pelo navegador.
+            $(document).on('click', '.mc-open-calculator', function (e) {
+                e.preventDefault();
+
+                var el = document.getElementById('mcCommandPalette');
+                if (el && typeof bootstrap !== 'undefined') {
+                    var modal = bootstrap.Modal.getInstance(el);
+                    if (modal) modal.hide();
+                }
+
+                try {
+                    window.location.href = 'calculator://';
+                } catch (erro) {
+                    window.open('calculator://', '_self');
+                }
             });
     </script>
 
