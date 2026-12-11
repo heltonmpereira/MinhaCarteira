@@ -197,15 +197,44 @@ if (btnRemover !== null) {
     });
 }
 
-$(document).on('shown.lte.pushmenu', function (configMenu) {
-    //console.log("sidebar-open");
-    gravarEstadoMenu("sidebar-open");
-})
+/* Persistência do estado do menu lateral (escolha do usuário).
+   O AdminLTE (autoCollapseSize) expande/recolhe sozinho ao redimensionar a janela e,
+   por padrão, reescreve o estado. Aqui guardamos apenas a escolha explícita do usuário
+   (no desktop) e a reaplicamos após o resize, para que ela permaneça. */
+var MC_SIDEBAR_BREAKPOINT = 992;
+var mcSidebarPref = (document.cookie.match(/(?:^|;\s*)__cokSideBar=([^;]+)/) || [])[1] || null;
+if (mcSidebarPref) mcSidebarPref = decodeURIComponent(mcSidebarPref);
 
-$(document).on('collapsed.lte.pushmenu', function (configMenu) {
-    //console.log("sidebar-collapse");
-    gravarEstadoMenu("sidebar-collapse");
-})
+function mcAplicarEstadoMenu(estado) {
+    if (estado === 'sidebar-collapse') {
+        document.body.classList.add('sidebar-collapse');
+    } else if (estado === 'sidebar-open') {
+        document.body.classList.remove('sidebar-collapse', 'sidebar-closed');
+    }
+}
+
+// Grava a preferência apenas em cliques do usuário no botão do menu (no mobile o drawer é gerenciado pelo AdminLTE).
+document.addEventListener('click', function (evento) {
+    if (!evento.target || !evento.target.closest) return;
+    if (evento.target.closest('[data-widget="pushmenu"]') === null) return;
+    if (window.innerWidth <= MC_SIDEBAR_BREAKPOINT) return;
+
+    // Estado para onde o clique está alternando (o AdminLTE aplica logo em seguida).
+    mcSidebarPref = document.body.classList.contains('sidebar-collapse')
+        ? 'sidebar-open'
+        : 'sidebar-collapse';
+    gravarEstadoMenu(mcSidebarPref);
+});
+
+// Após o resize estabilizar, reaplica a escolha do usuário (no desktop), vencendo o autoCollapse do AdminLTE.
+var mcSidebarResizeTimer = null;
+window.addEventListener('resize', function () {
+    clearTimeout(mcSidebarResizeTimer);
+    mcSidebarResizeTimer = setTimeout(function () {
+        if (!mcSidebarPref || window.innerWidth <= MC_SIDEBAR_BREAKPOINT) return;
+        mcAplicarEstadoMenu(mcSidebarPref);
+    }, 250);
+});
 
 function fallbackCopyTextToClipboard(text) {
     var textArea = document.createElement("textarea");
