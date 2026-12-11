@@ -206,7 +206,7 @@ public class HomeController(IHomeRefit servico, IContaBancariaRefit contaBancari
         var primeiroDiaMes = new DateTime(hoje.Year, hoje.Month, 1);
 
 
-        var limite = new SemaphoreSlim(3, 6); // no máximo 6 chamadas simultâneas
+        var limite = new SemaphoreSlim(6, 6); // no máximo 6 chamadas simultâneas
 
         async Task<DashboardResumoViewModel> BuscarComLimiteAsync(DateTime referencia)
         {
