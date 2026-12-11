@@ -2345,3 +2345,66 @@
     .mc-chart__tab:disabled {
         cursor: default;
     }
+
+/*********************************************/
+/* Preferências rápidas (menu do usuário)    */
+/*********************************************/
+.mc-prefs {
+    padding: 6px 14px 10px;
+}
+
+.mc-prefs__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 0;
+}
+
+.mc-prefs__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255, 255, 255, .75);
+    font-size: var(--mc-fs-xs);
+    font-weight: var(--mc-fw-medium);
+    white-space: nowrap;
+}
+
+.mc-prefs__opts {
+    display: inline-flex;
+    gap: 4px;
+    padding: 3px;
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, .06);
+}
+
+.mc-prefs__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 26px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: rgba(255, 255, 255, .6);
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease;
+}
+
+    .mc-prefs__btn:hover {
+        color: #fff;
+        background-color: rgba(255, 255, 255, .12);
+    }
+
+    .mc-prefs__btn.is-active {
+        color: #fff;
+        background-color: var(--mc-primary);
+    }
+
+    .mc-prefs__btn:focus-visible {
+        outline: 2px solid var(--mc-primary);
+        outline-offset: 2px;
+    }

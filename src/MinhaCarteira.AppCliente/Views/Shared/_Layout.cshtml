@@ -5,7 +5,16 @@
 @inject IConfiguration Configuration
 @{
     var routePwa = Configuration["BaseRoutePwa"];
-    var condicaoSideBar = ViewBag.CondicaoSideBar ?? "sidebar-open";
+    // Modo do menu lateral persistido no cookie: "expandido", "recolhido" ou "auto"
+    // (valores legados "sidebar-open"/"sidebar-collapse" também são aceitos).
+    var modoMenuLateral = ViewBag.CondicaoSideBar as string;
+
+    // Apenas o modo "recolhido" precisa de classe no body. "expandido" e "auto" usam o
+    // padrão do AdminLTE (expandido no desktop, oculto no mobile). Não aplicar
+    // "sidebar-open" no servidor evita que o menu abra sozinho ao carregar no mobile.
+    var condicaoSideBar = (modoMenuLateral == "recolhido" || modoMenuLateral == "sidebar-collapse")
+        ? "sidebar-collapse"
+        : string.Empty;
     var mode = ViewBag.Theme == "light" ? string.Empty : "dark-mode";
     var navTheme = $"navbar-{ViewBag.Theme}";
 
@@ -197,15 +206,14 @@
                             <i class="fa fa-magnifying-glass"></i>
                         </button>
                     </li>
-                }
 
-                <li class="nav-item">
-                    <button type="button" class="theme-container shadow-dark border-0 bg-transparent p-0"
-                            aria-label="Alternar tema">
-                        <img id="theme-icon" width="40" height="40"
-                             src="~/img/@(mode == "dark-mode" ? "dark" : "light").png" alt="">
-                    </button>
-                </li>
+                    <li class="nav-item mc-navbar-calc">
+                        <button type="button" class="btn btn-lg btn-link mc-open-calculator p-1"
+                                title="Calculadora do Windows" aria-label="Calculadora do Windows">
+                            <i class="fa fa-calculator" aria-hidden="true"></i>
+                        </button>
+                    </li>
+                }
             </ul>
         </nav>
 
@@ -342,6 +350,7 @@
                         <li><a asp-area="" asp-controller="Pessoa" asp-action="Index"><i class="fa fa-users"></i>Pessoa</a></li>
                         <li><a asp-area="" asp-controller="DashboardMonitor" asp-action="Index"><i class="fa fa-dashboard"></i>Monitor</a></li>
                         <li><a asp-area="" asp-controller="Relatorio" asp-action="Dashboard"><i class="fa fa-chart-line"></i>Relatórios</a></li>
+                        <li><a href="#" class="mc-open-calculator"><i class="fa fa-calculator"></i>Calculadora do Windows</a></li>
                     </ul>
                 </div>
             </div>
@@ -417,6 +426,25 @@
                     url += '?termo=' + encodeURIComponent(termo);
                 }
                 window.location.href = url;
+            });
+
+            // Abre a calculadora do Windows pelo protocolo "calculator://".
+            // O protocolo é registrado pelo Windows (Edge/WebView); em outros sistemas a
+            // chamada é simplesmente ignorada pelo navegador.
+            $(document).on('click', '.mc-open-calculator', function (e) {
+                e.preventDefault();
+
+                var el = document.getElementById('mcCommandPalette');
+                if (el && typeof bootstrap !== 'undefined') {
+                    var modal = bootstrap.Modal.getInstance(el);
+                    if (modal) modal.hide();
+                }
+
+                try {
+                    window.location.href = 'calculator://';
+                } catch (erro) {
+                    window.open('calculator://', '_self');
+                }
             });
     </script>
 

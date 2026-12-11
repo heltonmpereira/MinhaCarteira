@@ -197,43 +197,101 @@ if (btnRemover !== null) {
     });
 }
 
-/* Persistência do estado do menu lateral (escolha do usuário).
-   O AdminLTE (autoCollapseSize) expande/recolhe sozinho ao redimensionar a janela e,
-   por padrão, reescreve o estado. Aqui guardamos apenas a escolha explícita do usuário
-   (no desktop) e a reaplicamos após o resize, para que ela permaneça. */
+/* Menu lateral: modos "expandido", "recolhido" e "auto".
+   - "expandido"/"recolhido" são escolhas explícitas do usuário (no desktop) e ficam no cookie.
+   - "auto" acompanha a largura: expandido no desktop e oculto no mobile.
+   - Em telas mobile o menu fica sempre oculto (off-canvas) e só aparece pelo botão
+     hamburger/"Mais"; nesse caso a preferência do desktop não é alterada. */
 var MC_SIDEBAR_BREAKPOINT = 992;
-var mcSidebarPref = (document.cookie.match(/(?:^|;\s*)__cokSideBar=([^;]+)/) || [])[1] || null;
-if (mcSidebarPref) mcSidebarPref = decodeURIComponent(mcSidebarPref);
+var MC_SIDEBAR_MODO_PADRAO = 'auto';
 
-function mcAplicarEstadoMenu(estado) {
-    if (estado === 'sidebar-collapse') {
-        document.body.classList.add('sidebar-collapse');
-    } else if (estado === 'sidebar-open') {
-        document.body.classList.remove('sidebar-collapse', 'sidebar-closed');
+function mcEhMobile() {
+    return window.innerWidth <= MC_SIDEBAR_BREAKPOINT;
+}
+
+function mcLerModoMenu() {
+    var valor = (document.cookie.match(/(?:^|;\s*)__cokSideBar=([^;]+)/) || [])[1];
+    if (valor) valor = decodeURIComponent(valor);
+
+    // Compatibilidade com valores antigos gravados como classe.
+    if (valor === 'sidebar-open') return 'expandido';
+    if (valor === 'sidebar-collapse') return 'recolhido';
+
+    return (valor === 'expandido' || valor === 'recolhido' || valor === 'auto')
+        ? valor
+        : MC_SIDEBAR_MODO_PADRAO;
+}
+
+var mcSidebarModo = mcLerModoMenu();
+
+// Aplica o modo ao body. No mobile não faz nada: o off-canvas é controlado pelo AdminLTE.
+function mcAplicarModoMenu() {
+    if (mcEhMobile()) return;
+
+    var body = document.body;
+    if (mcSidebarModo === 'recolhido') {
+        body.classList.add('sidebar-collapse');
+    } else {
+        body.classList.remove('sidebar-collapse', 'sidebar-closed');
     }
 }
 
-// Grava a preferência apenas em cliques do usuário no botão do menu (no mobile o drawer é gerenciado pelo AdminLTE).
+// Atualiza o destaque do seletor exibido no menu do usuário.
+function mcDestacarModoMenu() {
+    document.querySelectorAll('.mc-sidebar-mode').forEach(function (item) {
+        var ativo = item.getAttribute('data-sidebar-mode') === mcSidebarModo;
+        item.classList.toggle('is-active', ativo);
+        item.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+    });
+}
+
+// Define o modo a partir do seletor do menu do usuário (e persiste a escolha).
+function mcDefinirModoMenu(modo) {
+    if (modo !== 'expandido' && modo !== 'recolhido' && modo !== 'auto') return;
+
+    mcSidebarModo = modo;
+    gravarEstadoMenu(modo);
+    mcDestacarModoMenu();
+    mcAplicarModoMenu();
+}
+
+// Seletor no menu do usuário.
+document.addEventListener('click', function (evento) {
+    if (!evento.target || !evento.target.closest) return;
+    var opcao = evento.target.closest('.mc-sidebar-mode');
+    if (opcao === null) return;
+
+    evento.preventDefault();
+    mcDefinirModoMenu(opcao.getAttribute('data-sidebar-mode'));
+});
+
+// Cliques no hamburger/botão "Mais".
+// No desktop, em modos explícitos a escolha passa a valer; em "auto" alterna só momentaneamente.
 document.addEventListener('click', function (evento) {
     if (!evento.target || !evento.target.closest) return;
     if (evento.target.closest('[data-widget="pushmenu"]') === null) return;
-    if (window.innerWidth <= MC_SIDEBAR_BREAKPOINT) return;
+    if (mcEhMobile()) return;
+    if (mcSidebarModo === 'auto') return;
 
-    // Estado para onde o clique está alternando (o AdminLTE aplica logo em seguida).
-    mcSidebarPref = document.body.classList.contains('sidebar-collapse')
-        ? 'sidebar-open'
-        : 'sidebar-collapse';
-    gravarEstadoMenu(mcSidebarPref);
+    // O AdminLTE já alternou a classe antes deste handler; o body reflete o novo estado.
+    mcSidebarModo = document.body.classList.contains('sidebar-collapse')
+        ? 'recolhido'
+        : 'expandido';
+    gravarEstadoMenu(mcSidebarModo);
+    mcDestacarModoMenu();
 });
 
-// Após o resize estabilizar, reaplica a escolha do usuário (no desktop), vencendo o autoCollapse do AdminLTE.
+// Após o resize estabilizar, reaplica o modo (vence o autoCollapse do AdminLTE).
 var mcSidebarResizeTimer = null;
 window.addEventListener('resize', function () {
     clearTimeout(mcSidebarResizeTimer);
-    mcSidebarResizeTimer = setTimeout(function () {
-        if (!mcSidebarPref || window.innerWidth <= MC_SIDEBAR_BREAKPOINT) return;
-        mcAplicarEstadoMenu(mcSidebarPref);
-    }, 250);
+    mcSidebarResizeTimer = setTimeout(mcAplicarModoMenu, 250);
+});
+
+// Estado inicial (o AdminLTE inicializa o PushMenu no window.load).
+$(function () {
+    mcDestacarModoMenu();
+    mcAplicarModoMenu();
 });
 
 function fallbackCopyTextToClipboard(text) {
