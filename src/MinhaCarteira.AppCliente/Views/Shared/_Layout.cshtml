@@ -9,17 +9,19 @@
     var mode = ViewBag.Theme == "light" ? string.Empty : "dark-mode";
     var navTheme = $"navbar-{ViewBag.Theme}";
 
-    // ...variáveis que já existem (routePwa, condicaoSideBar, mode, navTheme)...
-
     var assembly = typeof(MinhaCarteira.AppCliente.Program).Assembly;
 
-    var versao = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
-                 ?? assembly.GetName().Version?.ToString(3)
-                 ?? "0.0.0";
+    var versaoInfo = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+                     ?? assembly.GetName().Version?.ToString(3)
+                     ?? "0.0.0";
 
-    // InformationalVersion costuma vir "1.2.0+<hash>"; corta o hash.
-    var sufixoBuild = versao.IndexOf('+');
-    if (sufixoBuild > 0) versao = versao[..sufixoBuild];
+    var partesVersao = versaoInfo.Split('+', 3);
+    var versaoBase = partesVersao[0];
+    var carimboHex = partesVersao.Length >= 2 && long.TryParse(partesVersao[1], out var carimbo)
+        ? carimbo.ToString("X")
+        : null;
+
+    var versao = carimboHex is null ? versaoBase : $"{versaoBase}-{carimboHex}";
 
     // Data do build (timestamp da dll publicada)
     var buildData = System.IO.File.Exists(assembly.Location)
@@ -230,7 +232,7 @@
             </span>
 
             <span class="d-flex align-items-center gap-3">
-                <span class="text-muted" title="@(buildData is null ? null : $"Build de {buildData:dd/MM/yyyy HH:mm}")">
+                <span class="text-muted" title="@(buildData is null ? $"Versão {versaoBase}" : $"Versão {versaoBase} · Build {buildData:dd/MM/yyyy HH:mm}")">
                     v@(versao)
                 </span>
 

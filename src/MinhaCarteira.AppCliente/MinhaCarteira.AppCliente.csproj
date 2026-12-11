@@ -8,6 +8,10 @@
 		<PreserveCompilationReferences>true</PreserveCompilationReferences>
 		<PreserveCompilationContext>true</PreserveCompilationContext>
     <Version>2.1.0</Version>
+    <!-- Carimbo automático de build (data/hora local) exibido no rodapé em hexadecimal: 2.1.0.<hex de yyyyMMddHHmm>. -->
+    <BuildStamp>$([System.DateTime]::Now.ToString("yyyyMMddHHmm"))</BuildStamp>
+    <InformationalVersion>$(Version)+$(BuildStamp)</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 
 	<ItemGroup>
