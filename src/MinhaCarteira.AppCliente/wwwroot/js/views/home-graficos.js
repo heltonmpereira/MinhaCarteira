@@ -2,6 +2,8 @@
 (function () {
     let fluxoInstance = null;
     let evolucaoInstance = null;
+    let modoEvolucao = 'mes';
+    let evolucaoMensalCache = null;
 
     function cssVar(nome, fallback) {
         const valor = getComputedStyle(document.documentElement).getPropertyValue(nome);
@@ -214,15 +216,142 @@
         });
     }
 
+    function desenharEvolucaoMensal(canvas, dados) {
+        if (evolucaoInstance) {
+            evolucaoInstance.destroy();
+            evolucaoInstance = null;
+        }
+
+        const p = paleta();
+
+        evolucaoInstance = new Chart(canvas.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: dados.map(function (item) { return item.rotulo; }),
+                datasets: [
+                    {
+                        label: 'Receitas',
+                        data: dados.map(function (item) { return item.receitas; }),
+                        borderColor: p.income,
+                        backgroundColor: hexParaRgba(p.income, 0.12),
+                        fill: false,
+                        tension: 0.3,
+                        borderWidth: 2.5,
+                        pointRadius: 3,
+                        pointHoverRadius: 6,
+                        pointBackgroundColor: p.income
+                    },
+                    {
+                        label: 'Despesas',
+                        data: dados.map(function (item) { return item.despesas; }),
+                        borderColor: p.expense,
+                        backgroundColor: hexParaRgba(p.expense, 0.12),
+                        fill: false,
+                        tension: 0.3,
+                        borderWidth: 2.5,
+                        pointRadius: 3,
+                        pointHoverRadius: 6,
+                        pointBackgroundColor: p.expense
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: legendaBase(p, 'line'),
+                    tooltip: tooltipBase(p)
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: {
+                            color: p.muted,
+                            autoSkip: true,
+                            maxTicksLimit: 12
+                        }
+                    },
+                    y: {
+                        grid: { color: p.grid },
+                        ticks: {
+                            color: p.muted,
+                            callback: function (valor) { return formatarMoeda(valor / 1000 + "k"); }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function desenharEvolucaoPorModo(canvas) {
+        if (modoEvolucao === 'mes') {
+            desenharEvolucao(canvas);
+            return;
+        }
+
+        const meses = modoEvolucao === '6' ? 6 : 12;
+
+        if (evolucaoMensalCache) {
+            desenharEvolucaoMensal(canvas, evolucaoMensalCache.slice(-meses));
+            return;
+        }
+
+        const url = canvas.dataset.urlMensal;
+        if (!url) {
+            return;
+        }
+
+        definirCarregandoTabs(true);
+        fetch(url + '?meses=12', { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(response => response.json())
+            .then(data => {
+                evolucaoMensalCache = data;
+                desenharEvolucaoMensal(canvas, data.slice(-meses));
+            })
+            .catch(function () { /* silencioso */ })
+            .finally(function () { definirCarregandoTabs(false); });
+    }
+
+    function definirCarregandoTabs(busy) {
+        const tabs = document.querySelector('.mc-chart__tabs');
+        if (tabs) tabs.setAttribute('aria-busy', busy ? 'true' : 'false');
+
+        document.querySelectorAll('.mc-chart__tab').forEach(function (b) {
+            b.disabled = busy;                       // evita clique duplo durante o load
+            if (busy && b.classList.contains('is-active')) {
+                b.setAttribute('aria-busy', 'true');  // spinner só no botão ativo
+            } else {
+                b.removeAttribute('aria-busy');
+            }
+        });
+    }
+
     function desenharTudo() {
         const canvasFluxo = document.getElementById('graficoFluxoMes');
         if (canvasFluxo) desenharFluxo(canvasFluxo);
 
         const canvasEvolucao = document.getElementById('graficoEvolucaoSaldo');
-        if (canvasEvolucao) desenharEvolucao(canvasEvolucao);
+        if (canvasEvolucao) desenharEvolucaoPorModo(canvasEvolucao);
     }
 
     window.mcCriarGraficosHome = desenharTudo;
 
     document.addEventListener('themeChanged', desenharTudo);
+
+    document.addEventListener('click', function (e) {
+        const btn = e.target.closest('.mc-chart__tab');
+        if (!btn) return;
+
+        modoEvolucao = btn.dataset.periodo;
+        document.querySelectorAll('.mc-chart__tab').forEach(function (b) {
+            const ativo = b === btn;
+            b.classList.toggle('is-active', ativo);
+            b.setAttribute('aria-selected', ativo ? 'true' : 'false');
+        });
+
+        const canvas = document.getElementById('graficoEvolucaoSaldo');
+        if (canvas) desenharEvolucaoPorModo(canvas);
+    });
+
 })();

@@ -43,8 +43,33 @@
                             <span class="mc-chart__title">Evolução do saldo</span>
                             <span class="mc-chart__hint">Acumulado no mês</span>
                         </div>
+                        
                         <div class="mc-chart__canvas">
-                            <canvas id="graficoEvolucaoSaldo" data-evolucao="@JsonConvert.SerializeObject(evolucao)"></canvas>
+                            <canvas id="graficoEvolucaoSaldo"
+                                    data-url-mensal="@Url.Action("EvolucaoMensal", "Home")"
+                                    data-evolucao="@JsonConvert.SerializeObject(evolucao)">
+                            </canvas>
+                        </div>
+
+                        <div class="mc-chart__tabs" role="tablist" aria-label="Período da evolução do saldo.">
+                            <button type="button" role="tab" class="mc-chart__tab is-active"
+                                    aria-selected="true" data-periodo="mes">
+                                Mês atual
+                            </button>
+                            
+                            <button type="button" role="tab" class="mc-chart__tab"
+                                    aria-selected="false" data-periodo="6">
+                                <span class="mc-chart__tab-label">6 meses</span>
+                                <span class="spinner-border spinner-border-sm mc-chart__tab-spinner"
+                                      role="status" aria-hidden="true"></span>
+                            </button>
+                            
+                            <button type="button" role="tab" class="mc-chart__tab"
+                                    aria-selected="false" data-periodo="12">
+                                <span class="mc-chart__tab-label">12 meses</span>
+                                <span class="spinner-border spinner-border-sm mc-chart__tab-spinner"
+                                      role="status" aria-hidden="true"></span>
+                            </button>
                         </div>
                     </div>
                 </div>

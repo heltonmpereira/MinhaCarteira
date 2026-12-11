@@ -824,10 +824,8 @@
    fiquem com a mesma cor também durante o foco. */
 [data-bs-theme] .form-control:-webkit-autofill:focus,
 [data-bs-theme] .form-select:-webkit-autofill:focus {
-    -webkit-box-shadow: 0 0 0 1000px var(--mc-surface) inset,
-        0 0 0 .2rem color-mix(in srgb, var(--mc-primary) 25%, transparent);
-    box-shadow: 0 0 0 1000px var(--mc-surface) inset,
-        0 0 0 .2rem color-mix(in srgb, var(--mc-primary) 25%, transparent);
+    -webkit-box-shadow: 0 0 0 1000px var(--mc-surface) inset, 0 0 0 .2rem color-mix(in srgb, var(--mc-primary) 25%, transparent);
+    box-shadow: 0 0 0 1000px var(--mc-surface) inset, 0 0 0 .2rem color-mix(in srgb, var(--mc-primary) 25%, transparent);
 }
 
 /* ============================================================
@@ -851,19 +849,19 @@
     margin-right: -1px;
 }
 
-[data-bs-theme] .input-group-append .input-group-text,
-[data-bs-theme] .input-group-prepend .input-group-text {
-    background-color: var(--mc-surface-2);
-    border-color: var(--mc-border);
-    color: var(--mc-text-muted);
-}
+    [data-bs-theme] .input-group-append .input-group-text,
+    [data-bs-theme] .input-group-prepend .input-group-text {
+        background-color: var(--mc-surface-2);
+        border-color: var(--mc-border);
+        color: var(--mc-text-muted);
+    }
 
-[data-bs-theme] .input-group-append > .input-group-text,
-[data-bs-theme] .input-group-append > .btn,
-[data-bs-theme] .input-group-prepend > .input-group-text,
-[data-bs-theme] .input-group-prepend > .btn {
-    border-radius: var(--mc-radius-sm);
-}
+    [data-bs-theme] .input-group-append > .input-group-text,
+    [data-bs-theme] .input-group-append > .btn,
+    [data-bs-theme] .input-group-prepend > .input-group-text,
+    [data-bs-theme] .input-group-prepend > .btn {
+        border-radius: var(--mc-radius-sm);
+    }
 
 [data-bs-theme="dark"] .input-group-append .input-group-text,
 [data-bs-theme="dark"] .input-group-prepend .input-group-text {
@@ -2296,3 +2294,58 @@
         width: 240px;
     }
 }
+
+.mc-chart__tabs {
+    display: flex;
+    gap: var(--mc-space-1);
+    padding: 4px;
+    border: 1px solid var(--mc-border);
+    border-radius: 999px;
+    background-color: var(--mc-surface-2);
+}
+
+.mc-chart__tab {
+    flex: 1 1 0;
+    border: 0;
+    background: transparent;
+    color: var(--mc-text-muted);
+    font-size: var(--mc-fs-xs);
+    font-weight: var(--mc-fw-medium);
+    padding: 6px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease;
+}
+
+    .mc-chart__tab:hover {
+        color: var(--mc-text);
+    }
+
+    .mc-chart__tab.is-active {
+        background-color: var(--mc-surface);
+        color: var(--mc-primary);
+        box-shadow: var(--mc-shadow-sm);
+    }
+
+    .mc-chart__tab:focus-visible {
+        outline: 2px solid var(--mc-primary);
+        outline-offset: 2px;
+    }
+
+    .mc-chart__tab .mc-chart__tab-spinner {
+        display: none;
+        margin-left: 6px;
+        vertical-align: -0.125em;
+    }
+
+    .mc-chart__tab[aria-busy="true"] .mc-chart__tab-spinner {
+        display: inline-block;
+    }
+
+    .mc-chart__tab[aria-busy="true"] {
+        color: var(--mc-primary);
+    }
+
+    .mc-chart__tab:disabled {
+        cursor: default;
+    }

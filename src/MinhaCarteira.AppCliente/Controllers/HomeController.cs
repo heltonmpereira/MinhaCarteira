@@ -8,6 +8,7 @@ using MinhaCarteira.AppCliente.Controllers.Base;
 using MinhaCarteira.AppCliente.Refit;
 using MinhaCarteira.AppCliente.ViewModel;
 using MinhaCarteira.AppCliente.ViewModel.Relatorio.EvolucaoSaldo;
+using MinhaCarteira.AppCliente.ViewModel.Relatorio.GastosPorCategoriaPeriodo;
 using Refit;
 
 namespace MinhaCarteira.AppCliente.Controllers;
@@ -87,30 +88,28 @@ public class HomeController(IHomeRefit servico, IContaBancariaRefit contaBancari
         if (string.IsNullOrEmpty(id))
             id = DateTime.Now.ToString("yyyyMM");
 
-        DashboardResumoViewModel resumo = null;
+        GastosPorCategoriaPeriodoViewModel gastos = null;
         EvolucaoSaldoViewModel evolucao = null;
 
         try
         {
-            var resumoRequest = await servico.ObterDashboardResumo(id);
-            resumo = resumoRequest?.Dados?.FirstOrDefault();
-
             if (int.TryParse(id.Substring(0, 4), out var ano) && int.TryParse(id.Substring(4, 2), out var mes))
             {
+                var dataInicial = new DateTime(ano, mes, 1);
+                var dataFinal = dataInicial.AddMonths(1).AddDays(-1);
+
+                var gastosRequest = await relatorioServico.GastosPorCategoriaPeriodo(dataInicial, dataFinal);
+                gastos = gastosRequest?.Dados;
+
                 var evolucaoRequest = await relatorioServico.EvolucaoSaldo(ano, mes);
                 evolucao = evolucaoRequest?.Dados;
             }
         }
-        catch (ApiException)
-        {
-            // Falha silenciosa: os gráficos são complementares e apenas não serão exibidos.
-        }
-        catch (Exception)
-        {
-            // Falha silenciosa: os gráficos são complementares e apenas não serão exibidos.
-        }
+        catch (ApiException) { }
+        catch (Exception) { }
 
-        return PartialView("_PartialGraficos", new Tuple<DashboardResumoViewModel, EvolucaoSaldoViewModel>(resumo, evolucao));
+        return PartialView("_PartialGraficos",
+            new Tuple<GastosPorCategoriaPeriodoViewModel, EvolucaoSaldoViewModel>(gastos, evolucao));
     }
 
     public async Task<PartialViewResult> PartialContasBancarias()
@@ -167,5 +166,45 @@ public class HomeController(IHomeRefit servico, IContaBancariaRefit contaBancari
         ViewBag.Erro = erro;
                             
         return PartialView("_PartialBuscaGlobal", resultados);
+    }
+
+    public async Task<JsonResult> EvolucaoMensal(int meses = 12)
+    {
+        var hoje = DateTime.Now;
+        var cultura = new System.Globalization.CultureInfo("pt-BR");
+        var primeiroDiaMes = new DateTime(hoje.Year, hoje.Month, 1);
+
+        // Competências em ordem cronológica (mais antigo -> mais recente).
+        var referencias = Enumerable.Range(0, meses)
+            .Select(i => primeiroDiaMes.AddMonths(-(meses - 1 - i)))
+            .ToList();
+
+        // Dispara TODAS as chamadas sem aguardar em sequência.
+        var tarefas = referencias.Select(BuscarResumoAsync).ToList();
+        var resumos = await Task.WhenAll(tarefas);
+
+        // Task.WhenAll preserva a ordem do array: índice casa com a referência.
+        var itens = referencias.Select((referencia, i) => new
+        {
+            rotulo = referencia.ToString("MMM/yy", cultura),
+            receitas = resumos[i].ReceitasRealizadas,
+            despesas = resumos[i].DespesasRealizadas
+        }).ToList();
+
+        return Json(itens);
+    }
+
+    private async Task<DashboardResumoViewModel> BuscarResumoAsync(DateTime referencia)
+    {
+        try
+        {
+            var resp = await servico.ObterDashboardResumo(referencia.ToString("yyyyMM"));
+            return resp?.Dados?.FirstOrDefault() ?? new DashboardResumoViewModel();
+        }
+        catch
+        {
+            // Falha isolada por mês: um erro não derruba as outras 11 chamadas.
+            return new DashboardResumoViewModel();
+        }
     }
 }
