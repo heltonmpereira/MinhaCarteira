@@ -1,5 +1,6 @@
+@using System.Reflection 
 @using Microsoft.Extensions.Configuration
-@using MinhaCarteira.AppCliente.Models;
+@using MinhaCarteira.AppCliente.Models
 
 @inject IConfiguration Configuration
 @{
@@ -7,6 +8,23 @@
     var condicaoSideBar = ViewBag.CondicaoSideBar ?? "sidebar-open";
     var mode = ViewBag.Theme == "light" ? string.Empty : "dark-mode";
     var navTheme = $"navbar-{ViewBag.Theme}";
+
+    // ...variáveis que já existem (routePwa, condicaoSideBar, mode, navTheme)...
+
+    var assembly = typeof(MinhaCarteira.AppCliente.Program).Assembly;
+
+    var versao = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+                 ?? assembly.GetName().Version?.ToString(3)
+                 ?? "0.0.0";
+
+    // InformationalVersion costuma vir "1.2.0+<hash>"; corta o hash.
+    var sufixoBuild = versao.IndexOf('+');
+    if (sufixoBuild > 0) versao = versao[..sufixoBuild];
+
+    // Data do build (timestamp da dll publicada)
+    var buildData = System.IO.File.Exists(assembly.Location)
+        ? System.IO.File.GetLastWriteTime(assembly.Location)
+        : (DateTime?)null;
 }
 
 <!DOCTYPE html>
@@ -204,13 +222,23 @@
             </section>
         </main>
 
-        @*         <footer class="main-footer">
-            <a class="link-primary text-decoration-none" href="https://dhaniprojetos.com">DhaniProjetos</a> © <strong>@DateTime.Now.Year</strong>
-            <div class="float-right d-sm-inline-block">
-                <b>Versão</b> 1.2.0
-            </div>
+        <footer class="main-footer d-flex flex-wrap align-items-center justify-content-between gap-2 py-3 px-3 small">
+            <span class="text-muted">
+                <a class="link-primary text-decoration-none" href="https://dhaniprojetos.com"
+                   target="_blank" rel="noopener">DhaniProjetos</a>
+                © <strong>@DateTime.Now.Year</strong> · MinhaCarteira
+            </span>
+
+            <span class="d-flex align-items-center gap-3">
+                <span class="text-muted" title="@(buildData is null ? null : $"Build de {buildData:dd/MM/yyyy HH:mm}")">
+                    v@(versao)
+                </span>
+
+                <a class="text-decoration-none" href="#conteudo" aria-label="Voltar ao topo">
+                    <i class="fa fa-arrow-up"></i> Topo
+                </a>
+            </span>
         </footer>
- *@
     </div>
 
     @{
