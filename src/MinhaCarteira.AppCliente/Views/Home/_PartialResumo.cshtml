@@ -27,61 +27,7 @@
         <h2 class="mc-section-title text-center">Resumo</h2>
 
         <div class="row g-3 m-4">
-
-            <div class="col-12 col-sm-6">
-                <div class="mc-kpi">
-                    <div class="mc-kpi__head">
-                        <span class="mc-kpi__label">Entradas em @mes</span>
-                        <span class="mc-kpi__icon mc-kpi__icon--income">
-                            <i class="fas fa-arrow-down"></i>
-                        </span>
-                    </div>
-
-                    <div class="mc-kpi__value mc-kpi__value--income mc-num">@d.ReceitasPrevistas.ToString("c")</div>
-
-                    <div class="mc-kpi__progress">
-                        @if (barraReceitas > 0)
-                        {
-                            <span class="mc-kpi__bar mc-kpi__bar--income w@(barraReceitas)pct"></span>
-                        }
-                    </div>
-
-                    <div class="mc-kpi__sub">
-                        <span class="mc-kpi__trend mc-kpi__trend--up">
-                            <i class="fas fa-arrow-trend-up"></i>@pctReceitas% realizado
-                        </span>
-                        <span class="mc-num">@d.ReceitasRealizadas.ToString("c")</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-12 col-sm-6">
-                <div class="mc-kpi">
-                    <div class="mc-kpi__head">
-                        <span class="mc-kpi__label">Saídas em @mes</span>
-                        <span class="mc-kpi__icon mc-kpi__icon--expense">
-                            <i class="fas fa-arrow-up"></i>
-                        </span>
-                    </div>
-
-                    <div class="mc-kpi__value mc-kpi__value--expense mc-num">@d.DespesasPrevistas.ToString("c")</div>
-
-                    <div class="mc-kpi__progress">
-                        @if (barraDespesas > 0)
-                        {
-                            <span class="mc-kpi__bar mc-kpi__bar--expense w@(barraDespesas)pct"></span>
-                        }
-                    </div>
-
-                    <div class="mc-kpi__sub">
-                        <span class="mc-kpi__trend mc-kpi__trend--down">
-                            <i class="fas fa-arrow-trend-down"></i>@pctDespesas% realizado
-                        </span>
-                        <span class="mc-num">@d.DespesasRealizadas.ToString("c")</span>
-                    </div>
-                </div>
-            </div>
-
+            
             <div class="col-12 col-sm-6 col-lg-4">
                 <div class="mc-kpi">
                     <div class="mc-kpi__head">
@@ -103,7 +49,70 @@
                     </div>
                 </div>
             </div>
+            
+            <div class="col-12 col-sm-4">
+                <div class="mc-kpi">
+                    <div class="mc-kpi__head">
+                        <span class="mc-kpi__label">Entradas em @mes</span>
+                        <span class="mc-kpi__icon mc-kpi__icon--income">
+                            <i class="fas fa-arrow-down"></i>
+                        </span>
+                    </div>
 
+                    <span class="mc-num">
+                        @d.ReceitasRealizadas.ToString("c")
+                    </span>
+
+                    <div class="mc-kpi__progress">
+                        @if (barraReceitas > 0)
+                        {
+                            <span class="mc-kpi__bar mc-kpi__bar--income w@(barraReceitas)pct"></span>
+                        }
+                    </div>
+
+                    <div class="mc-kpi__sub">
+                        <span class="mc-kpi__trend mc-kpi__trend--up">
+                            <i class="fas fa-arrow-trend-up"></i>@pctReceitas% realizado
+                        </span>
+                        <div class="mc-kpi__value mc-kpi__value--income mc-num">
+                            @d.ReceitasPrevistas.ToString("c")
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-4">
+                <div class="mc-kpi">
+                    <div class="mc-kpi__head">
+                        <span class="mc-kpi__label">Saídas em @mes</span>
+                        <span class="mc-kpi__icon mc-kpi__icon--expense">
+                            <i class="fas fa-arrow-up"></i>
+                        </span>
+                    </div>
+
+                    <span class="mc-num">
+                        @d.DespesasRealizadas.ToString("c")
+                    </span>
+
+                    <div class="mc-kpi__progress">
+                        @if (barraDespesas > 0)
+                        {
+                            <span class="mc-kpi__bar mc-kpi__bar--expense w@(barraDespesas)pct"></span>
+                        }
+                    </div>
+
+                    <div class="mc-kpi__sub">
+                        <span class="mc-kpi__trend mc-kpi__trend--down">
+                            <i class="fas fa-arrow-trend-down"></i>@pctDespesas% realizado
+                        </span>
+                        <div class="mc-kpi__value mc-kpi__value--expense mc-num">
+                            @d.DespesasPrevistas.ToString("c")
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @*
             <div class="col-12 col-sm-6 col-lg-4">
                 <div class="mc-kpi">
                     <div class="mc-kpi__head">
@@ -148,6 +157,7 @@
                     </div>
                 </div>
             </div>
+            *@
         </div>
     </div>
 

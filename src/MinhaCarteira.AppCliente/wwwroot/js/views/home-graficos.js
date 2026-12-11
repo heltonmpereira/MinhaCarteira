@@ -3,8 +3,9 @@
     let gastosInstance = null;
     let evolucaoInstance = null;
     let modoEvolucao = 'mes';
-    let evolucaoMensalCache = null;
-    let evolucaoMensalPromise = null;  
+    // Janelas por mês selecionado + período, carregadas sob demanda: { "202607|12": [...], "202607|24": [...] }.
+    let evolucaoMensalCache = {};
+    let evolucaoMensalPromise = {};
 
     const CORES_CATEGORIA = [
         '#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
@@ -278,15 +279,23 @@
     }
 
     function desenharEvolucaoPorModo(canvas) {
+        // Sincroniza com a aba ativa (o partial volta para "Mês atual" ao trocar de mês).
+        const abaAtiva = document.querySelector('.mc-chart__tab.is-active');
+        if (abaAtiva) modoEvolucao = abaAtiva.dataset.periodo;
+
         if (modoEvolucao === 'mes') {
             desenharEvolucao(canvas);
             return;
         }
 
-        const meses = modoEvolucao === '6' ? 6 : 12;
+        // 6 meses reaproveita a janela de 12; 24 tem a sua própria janela (buscada só a pedido).
+        const janela = modoEvolucao === '24' ? 24 : 12;
+        const exibir = modoEvolucao === '6' ? 6 : janela;
+        const mes = canvas.dataset.mes || '';
+        const chave = mes + '|' + janela;
 
-        if (evolucaoMensalCache) {
-            desenharEvolucaoMensal(canvas, evolucaoMensalCache.slice(-meses));
+        if (evolucaoMensalCache[chave]) {
+            desenharEvolucaoMensal(canvas, evolucaoMensalCache[chave].slice(-exibir));
             return;
         }
 
@@ -296,9 +305,10 @@
         }
 
         definirCarregandoTabs(true);
-        carregarEvolucaoMensal(url)
+        carregarEvolucaoMensal(url, mes, janela)
             .then(function (data) {
-                if (data) desenharEvolucaoMensal(canvas, data.slice(-meses));
+                // O servidor devolve a janela terminando no mês selecionado.
+                if (data) desenharEvolucaoMensal(canvas, data.slice(-exibir));
             })
             .finally(function () { definirCarregandoTabs(false); });
     }
@@ -327,31 +337,38 @@
         prefetchEvolucaoMensal();   // <- aquece o cache após desenhar
     }
 
-    function carregarEvolucaoMensal(url) {
-        if (evolucaoMensalCache) return Promise.resolve(evolucaoMensalCache);
-        if (evolucaoMensalPromise) return evolucaoMensalPromise;
+    function carregarEvolucaoMensal(url, mes, meses) {
+        const chave = mes + '|' + meses;
 
-        evolucaoMensalPromise = fetch(url + '?meses=12', { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        if (evolucaoMensalCache[chave]) return Promise.resolve(evolucaoMensalCache[chave]);
+        if (evolucaoMensalPromise[chave]) return evolucaoMensalPromise[chave];
+
+        const params = new URLSearchParams();
+        if (mes) params.set('id', mes);
+        params.set('meses', meses);
+
+        evolucaoMensalPromise[chave] = fetch(url + '?' + params.toString(), { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
             .then(response => response.json())
             .then(data => {
-                evolucaoMensalCache = data;
+                evolucaoMensalCache[chave] = data;
                 return data;
             })
             .catch(function () { return null; })
-            .finally(function () { evolucaoMensalPromise = null; });
+            .finally(function () { evolucaoMensalPromise[chave] = null; });
 
-        return evolucaoMensalPromise;
+        return evolucaoMensalPromise[chave];
     }
 
     function prefetchEvolucaoMensal() {
-        // Só faz sentido quando o gráfico ainda está no modo "mês" e o cache está frio.
-        if (modoEvolucao !== 'mes' || evolucaoMensalCache || evolucaoMensalPromise) return;
+        // Só no modo "mês": pré-busca os 12 meses do mês selecionado. Os 24 meses ficam sob demanda.
+        if (modoEvolucao !== 'mes') return;
 
         const canvas = document.getElementById('graficoEvolucaoSaldo');
         const url = canvas && canvas.dataset.urlMensal;
         if (!url) return;
 
-        const disparar = function () { carregarEvolucaoMensal(url); };
+        const mes = canvas.dataset.mes || '';
+        const disparar = function () { carregarEvolucaoMensal(url, mes, 12); };
 
         // Adia para não competir com o primeiro render da página.
         if (window.requestIdleCallback) {

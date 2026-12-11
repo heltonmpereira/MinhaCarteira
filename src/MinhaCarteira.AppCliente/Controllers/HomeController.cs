@@ -90,6 +90,9 @@ public class HomeController(IHomeRefit servico, IContaBancariaRefit contaBancari
         if (string.IsNullOrEmpty(id))
             id = DateTime.Now.ToString("yyyyMM");
 
+        // Mês selecionado: o gráfico de evolução usa esse valor para ancorar a janela.
+        ViewBag.Mes = id;
+
         GastosPorCategoriaPeriodoViewModel gastos = null;
         EvolucaoSaldoViewModel evolucao = null;
 
@@ -199,12 +202,20 @@ public class HomeController(IHomeRefit servico, IContaBancariaRefit contaBancari
         return PartialView("_PartialBuscaGlobal", resultados);
     }
 
-    public async Task<JsonResult> EvolucaoMensal(int meses = 12)
+    public async Task<JsonResult> EvolucaoMensal(string id, int meses = 12)
     {
         var hoje = DateTime.Now;
         var cultura = new System.Globalization.CultureInfo("pt-BR");
-        var primeiroDiaMes = new DateTime(hoje.Year, hoje.Month, 1);
 
+        // Fim da janela: o mês selecionado na tela; sem ele, o mês atual.
+        var mesReferencia = new DateTime(hoje.Year, hoje.Month, 1);
+        if (!string.IsNullOrWhiteSpace(id) && id.Length >= 6 &&
+            int.TryParse(id.Substring(0, 4), out var ano) &&
+            int.TryParse(id.Substring(4, 2), out var mes) &&
+            mes is >= 1 and <= 12)
+        {
+            mesReferencia = new DateTime(ano, mes, 1);
+        }
 
         var limite = new SemaphoreSlim(6, 6); // no máximo 6 chamadas simultâneas
 
@@ -215,9 +226,9 @@ public class HomeController(IHomeRefit servico, IContaBancariaRefit contaBancari
             finally { limite.Release(); }
         }
         
-        // Competências em ordem cronológica (mais antigo -> mais recente).
+        // Competências em ordem cronológica (mais antigo -> mais recente), terminando no mês selecionado.
         var referencias = Enumerable.Range(0, meses)
-            .Select(i => primeiroDiaMes.AddMonths(-(meses - 1 - i)))
+            .Select(i => mesReferencia.AddMonths(-(meses - 1 - i)))
             .ToList();
 
         // Dispara TODAS as chamadas sem aguardar em sequência.
