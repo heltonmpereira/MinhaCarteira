@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -203,13 +205,23 @@ public class HomeController(IHomeRefit servico, IContaBancariaRefit contaBancari
         var cultura = new System.Globalization.CultureInfo("pt-BR");
         var primeiroDiaMes = new DateTime(hoje.Year, hoje.Month, 1);
 
+
+        var limite = new SemaphoreSlim(3, 6); // no máximo 6 chamadas simultâneas
+
+        async Task<DashboardResumoViewModel> BuscarComLimiteAsync(DateTime referencia)
+        {
+            await limite.WaitAsync();
+            try { return await BuscarResumoAsync(referencia); }
+            finally { limite.Release(); }
+        }
+        
         // Competências em ordem cronológica (mais antigo -> mais recente).
         var referencias = Enumerable.Range(0, meses)
             .Select(i => primeiroDiaMes.AddMonths(-(meses - 1 - i)))
             .ToList();
 
         // Dispara TODAS as chamadas sem aguardar em sequência.
-        var tarefas = referencias.Select(BuscarResumoAsync).ToList();
+        var tarefas = referencias.Select(BuscarComLimiteAsync).ToList();
         var resumos = await Task.WhenAll(tarefas);
 
         // Task.WhenAll preserva a ordem do array: índice casa com a referência.
