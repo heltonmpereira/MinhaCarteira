@@ -52,31 +52,11 @@
                             {
                                 <li class="nav-item">
                                     <a class="nav-link" asp-area="admin" asp-controller="home" asp-action="index">
-                                        <i class="nav-icon fa fa-home-user text-warning"></i> 
+                                        <i class="nav-icon fa fa-home-user text-warning"></i>
                                         <p class="text-warning">Administração</p>
                                     </a>
                                 </li>
                             }
-                            <li class="nav-header">Menu lateral</li>
-                            <li class="nav-item">
-                                <a class="nav-link mc-sidebar-mode" href="#" data-sidebar-mode="expandido"
-                                   title="Mantém o menu expandido">
-                                    <i class="nav-icon fa fa-angles-right"></i> <p>Expandido</p>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link mc-sidebar-mode" href="#" data-sidebar-mode="recolhido"
-                                   title="Mantém o menu recolhido (só ícones)">
-                                    <i class="nav-icon fa fa-angles-left"></i> <p>Recolhido</p>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link mc-sidebar-mode" href="#" data-sidebar-mode="auto"
-                                   title="Ajusta conforme a largura da tela (oculto no mobile)">
-                                    <i class="nav-icon fa fa-circle-half-stroke"></i> <p>Automático</p>
-                                </a>
-                            </li>
-
                             <li class="nav-item">
                                 <a class="nav-link"
                                    asp-area=""
@@ -105,6 +85,50 @@
                                     </a>
                                 </li>
                             }
+
+                            <li class="nav-item">
+                                <div class="nav-link mc-prefs">
+                                    <div class="mc-prefs__label">
+                                        <i class="nav-icon fa fa-bars" aria-hidden="true"></i>
+                                        Menu lateral
+                                    </div>
+
+                                    <div class="mc-prefs__opts" role="group" aria-label="Estado do menu lateral">
+                                        <button type="button" class="mc-prefs__btn mc-sidebar-mode"
+                                                data-sidebar-mode="expandido" title="Expandido" aria-label="Expandido">
+                                            <i class="fa fa-angles-right" aria-hidden="true"></i>
+                                        </button>
+                                        <button type="button" class="mc-prefs__btn mc-sidebar-mode"
+                                                data-sidebar-mode="recolhido" title="Recolhido" aria-label="Recolhido">
+                                            <i class="fa fa-angles-left" aria-hidden="true"></i>
+                                        </button>
+                                        <button type="button" class="mc-prefs__btn mc-sidebar-mode"
+                                                data-sidebar-mode="auto" title="Automático" aria-label="Automático">
+                                            <i class="fa fa-arrows-left-right" aria-hidden="true"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </li>
+
+                            <li class="nav-item">
+                                <div class="nav-link mc-prefs">
+                                    <div class="mc-prefs__label">
+                                        <i class="nav-icon fa fa-bars" aria-hidden="true"></i>
+                                        Tema
+                                    </div>
+
+                                    <div class="mc-prefs__opts" role="group" aria-label="Estado do menu lateral">
+                                        <button type="button" class="mc-prefs__btn mc-theme-mode"
+                                                data-theme-mode="light" title="Claro" aria-label="Tema claro">
+                                            <i class="fa fa-sun" aria-hidden="true"></i>
+                                        </button>
+                                        <button type="button" class="mc-prefs__btn mc-theme-mode"
+                                                data-theme-mode="dark" title="Escuro" aria-label="Tema escuro">
+                                            <i class="fa fa-moon" aria-hidden="true"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </li>
                         </ul>
                     </li>
                 }

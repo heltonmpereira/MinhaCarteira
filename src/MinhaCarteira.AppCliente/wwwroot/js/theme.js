@@ -8,29 +8,52 @@ var theme = readCookie("__cokTheme");
 if (theme === null || theme === 'null' || theme === undefined)
     theme = "dark";
 
-$(document).ready(function () {
-    const container = document.getElementsByClassName("theme-container")[0];
-    container.addEventListener("click", setTheme);
-});
+// Atualiza o destaque dos botões de tema exibidos no menu do usuário.
+function mcDestacarTema() {
+    document.querySelectorAll('.mc-theme-mode').forEach(function (item) {
+        var ativo = item.getAttribute('data-theme-mode') === theme;
+        item.classList.toggle('is-active', ativo);
+        item.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+    });
+}
 
-function setTheme() {
+// Aplica (e persiste) um tema específico.
+function mcDefinirTema(novoTema) {
+    if (novoTema !== "light" && novoTema !== "dark") return;
+
+    theme = novoTema;
+    switchTheme(theme === "dark");
+
     const themeIcon = document.getElementById("theme-icon");
-    switchTheme(theme === "light");
-
-    switch (theme) {
-        case "dark":
-            themeIcon.src = moon;
-            theme = "light";
-            break;
-        case "light":
-            themeIcon.src = sun;
-            theme = "dark";
-            break;
-    }
+    if (themeIcon) themeIcon.src = theme === "dark" ? sun : moon;
 
     const daysToExpire = new Date(2147483647 * 1000).toUTCString();
     document.cookie = "__cokTheme=" + theme + ";secure;samesite=strict;path=/;expires=" + daysToExpire;
+
+    mcDestacarTema();
 }
+
+// Botão da navbar: alterna entre claro e escuro.
+function setTheme() {
+    mcDefinirTema(theme === "dark" ? "light" : "dark");
+}
+
+$(document).ready(function () {
+    const container = document.getElementsByClassName("theme-container")[0];
+    if (container) container.addEventListener("click", setTheme);
+
+    // Seleção explícita de tema no menu do usuário.
+    document.addEventListener('click', function (evento) {
+        if (!evento.target || !evento.target.closest) return;
+        const opcao = evento.target.closest('.mc-theme-mode');
+        if (opcao === null) return;
+
+        evento.preventDefault();
+        mcDefinirTema(opcao.getAttribute('data-theme-mode'));
+    });
+
+    mcDestacarTema();
+});
 
 // Aplica o tema apenas alternando o atributo data-bs-theme (cores vêm dos tokens)
 // e a classe .dark-mode no body (compatibilidade com o AdminLTE).

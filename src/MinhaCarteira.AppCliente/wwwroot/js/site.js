@@ -202,7 +202,7 @@ if (btnRemover !== null) {
    - "auto" acompanha a largura: expandido no desktop e oculto no mobile.
    - Em telas mobile o menu fica sempre oculto (off-canvas) e só aparece pelo botão
      hamburger/"Mais"; nesse caso a preferência do desktop não é alterada. */
-var MC_SIDEBAR_BREAKPOINT = 992; // mesmo breakpoint usado pelo AdminLTE
+var MC_SIDEBAR_BREAKPOINT = 992;
 var MC_SIDEBAR_MODO_PADRAO = 'auto';
 
 function mcEhMobile() {
@@ -239,7 +239,9 @@ function mcAplicarModoMenu() {
 // Atualiza o destaque do seletor exibido no menu do usuário.
 function mcDestacarModoMenu() {
     document.querySelectorAll('.mc-sidebar-mode').forEach(function (item) {
-        item.classList.toggle('active', item.getAttribute('data-sidebar-mode') === mcSidebarModo);
+        var ativo = item.getAttribute('data-sidebar-mode') === mcSidebarModo;
+        item.classList.toggle('is-active', ativo);
+        item.setAttribute('aria-pressed', ativo ? 'true' : 'false');
     });
 }
 
