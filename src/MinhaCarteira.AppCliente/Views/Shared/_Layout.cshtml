@@ -5,7 +5,16 @@
 @inject IConfiguration Configuration
 @{
     var routePwa = Configuration["BaseRoutePwa"];
-    var condicaoSideBar = ViewBag.CondicaoSideBar ?? "sidebar-open";
+    // Modo do menu lateral persistido no cookie: "expandido", "recolhido" ou "auto"
+    // (valores legados "sidebar-open"/"sidebar-collapse" também são aceitos).
+    var modoMenuLateral = ViewBag.CondicaoSideBar as string;
+
+    // Apenas o modo "recolhido" precisa de classe no body. "expandido" e "auto" usam o
+    // padrão do AdminLTE (expandido no desktop, oculto no mobile). Não aplicar
+    // "sidebar-open" no servidor evita que o menu abra sozinho ao carregar no mobile.
+    var condicaoSideBar = (modoMenuLateral == "recolhido" || modoMenuLateral == "sidebar-collapse")
+        ? "sidebar-collapse"
+        : string.Empty;
     var mode = ViewBag.Theme == "light" ? string.Empty : "dark-mode";
     var navTheme = $"navbar-{ViewBag.Theme}";
 
