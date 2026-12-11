@@ -312,19 +312,30 @@
                 }
             }
 
-            mcMostrarSkeleton('tplResumoSkeleton', '#divResumo');
-            mcMostrarSkeleton('tplMonitoresSkeleton', '#divDashboard');
-            mcMostrarSkeleton('tplContasSkeleton', '#divContasBancarias');
-            mcMostrarSkeleton('tplGraficosSkeleton', '#divGraficos');
-
-            $('#divResumo').load("@Url.Action("PartialResumo")");
-            $('#divDashboard').load("@Url.Action("PartialMonitores")");
-            $('#divContasBancarias').load("@Url.Action("PartialContasBancarias")");
-            $('#divGraficos').load("@Url.Action("PartialGraficos")", function () {
-                if (window.mcCriarGraficosHome) window.mcCriarGraficosHome();
-            });
-
             var urlBuscaGlobal = "@Url.Action("PartialBuscaGlobal")";
+
+            // Os painéis da Home (resumo/monitores/contas/gráficos) só são carregados quando
+            // realmente forem exibidos. Enquanto a busca global estiver ativa (painel de
+            // resultados ocupando a tela), os métodos da Home que preenchem esses painéis
+            // não são executados.
+            var mcPaineisCarregados = false;
+
+            function carregarPaineisIniciais() {
+                if (mcPaineisCarregados) return;
+                mcPaineisCarregados = true;
+
+                mcMostrarSkeleton('tplResumoSkeleton', '#divResumo');
+                mcMostrarSkeleton('tplMonitoresSkeleton', '#divDashboard');
+                mcMostrarSkeleton('tplContasSkeleton', '#divContasBancarias');
+                mcMostrarSkeleton('tplGraficosSkeleton', '#divGraficos');
+
+                $('#divResumo').load("@Url.Action("PartialResumo")");
+                $('#divDashboard').load("@Url.Action("PartialMonitores")");
+                $('#divContasBancarias').load("@Url.Action("PartialContasBancarias")");
+                $('#divGraficos').load("@Url.Action("PartialGraficos")", function () {
+                    if (window.mcCriarGraficosHome) window.mcCriarGraficosHome();
+                });
+            }
 
             function carregarMonitores(mesAno) {
                 mcMostrarSkeleton('tplMonitoresSkeleton', '#divDashboard');
@@ -364,6 +375,9 @@
                 $('#divPaineisIniciais').removeClass('d-none');
                 $('#txtBuscaGlobal').val('');
                 history.replaceState(null, '', '@Url.Action("Index", "Home", new { area = "" })');
+
+                // Só agora os painéis da Home são necessários (caso tenham sido pulados por haver busca ativa).
+                carregarPaineisIniciais();
             }
 
             $(document).on('click', '#btnLimparBusca', function () {
@@ -374,6 +388,8 @@
             if (termoInicial) {
                 $('#txtBuscaGlobal').val(termoInicial);
                 executarBuscaGlobal();
+            } else {
+                carregarPaineisIniciais();
             }
         </script>
     }
