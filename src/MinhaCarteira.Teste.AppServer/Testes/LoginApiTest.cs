@@ -1,8 +1,13 @@
-﻿using System.Net.Http;
+﻿using System.Net;
+using System.Net.Http;
+using System.Net.Http.Json;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using MinhaCarteira.Definicao.Entidade;
 using MinhaCarteira.Definicao.Modelo.Usuario;
+using MinhaCarteira.Modelo.Data;
 using MinhaCarteira.Teste.AppServer.Base;
 using MinhaCarteira.Teste.AppServer.Helper;
 using Xunit;
@@ -51,6 +56,35 @@ public class LoginApiTest(TestFixture fixture)
 
         retorno = await _client.EnviarPostAsync<Usuario>(rota, registro);
         Assert.Equal("Este nome de usuário ou endereço de e-mail já está sendo utilizado.", retorno.Mensagem);
+    }
+
+    [Fact]
+    public async Task FalhaAoPersistirAdministradorDeveReverterCadastroDaOrganizacao()
+    {
+        var sufixo = System.Guid.NewGuid().ToString("N");
+        var nomeOrganizacao = $"Organizacao rollback {sufixo}";
+        var registro = new OrganizacaoRegistro
+        {
+            Nome = nomeOrganizacao,
+            Administrador = new UsuarioRegistro
+            {
+                Nome = null,
+                Sobrenome = "Teste",
+                Email = $"rollback_{sufixo}@teste.local",
+                Username = $"rollback_{sufixo}",
+                Password = "Senha@123"
+            }
+        };
+
+        using var resposta = await _client.PostAsJsonAsync("/api/login/registrar", registro);
+        Assert.Equal(HttpStatusCode.InternalServerError, resposta.StatusCode);
+
+        using var scope = fixture.Services.CreateScope();
+        var contexto = scope.ServiceProvider.GetRequiredService<MinhaCarteiraContext>();
+        var organizacaoPersistida = await contexto.Organizacoes
+            .AnyAsync(o => o.Nome == nomeOrganizacao);
+
+        Assert.False(organizacaoPersistida);
     }
 
     [Fact]

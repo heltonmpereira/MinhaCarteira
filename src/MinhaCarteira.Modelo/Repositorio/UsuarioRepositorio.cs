@@ -43,6 +43,10 @@ public class UsuarioRepositorio(IDbContext contexto) : BaseRepositorio<Usuario, 
 
     public async Task<Organizacao> Registrar(Organizacao organizacao)
     {
+        await using var transacao = await Contexto.Database
+            .BeginTransactionAsync()
+            .ConfigureAwait(false);
+
         var user = organizacao.Administrador;
         organizacao.Administrador = null;
         await Contexto.Organizacoes.AddAsync(organizacao).ConfigureAwait(false);
@@ -60,20 +64,19 @@ public class UsuarioRepositorio(IDbContext contexto) : BaseRepositorio<Usuario, 
         // Concede o papel de Admin ao administrador da organização recém-criada.
         var papelAdmin = await Contexto.Papeis
             .FirstOrDefaultAsync(p => p.Nome == "Admin")
-            .ConfigureAwait(false);
+            .ConfigureAwait(false)
+            ?? throw new InvalidOperationException("Papel Admin não encontrado para concluir o cadastro da organização.");
 
-        if (papelAdmin != null)
+        await Contexto.Set<UsuarioPapel>().AddAsync(new UsuarioPapel
         {
-            await Contexto.Set<UsuarioPapel>().AddAsync(new UsuarioPapel
-            {
-                Id = Guid.NewGuid(),
-                UsuarioId = user.Id,
-                PapelId = papelAdmin.Id,
-                OrganizacaoId = organizacao.Id
-            }).ConfigureAwait(false);
-        }
+            Id = Guid.NewGuid(),
+            UsuarioId = user.Id,
+            PapelId = papelAdmin.Id,
+            OrganizacaoId = organizacao.Id
+        }).ConfigureAwait(false);
 
         await Contexto.SaveChangesAsync().ConfigureAwait(false);
+        await transacao.CommitAsync().ConfigureAwait(false);
 
         Contexto.ChangeTracker.Clear();
         return organizacao;

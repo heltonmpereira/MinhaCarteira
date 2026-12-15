@@ -19,6 +19,7 @@ public class TestFixture : IDisposable
     }
 
     public HttpClient Client { get; }
+    public IServiceProvider Services => _factory.Services;
 
     #region Dispose
     private bool disposed = false;
