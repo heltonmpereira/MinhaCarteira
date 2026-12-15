@@ -18,15 +18,12 @@ public class AuditoriaActionFilter : IAsyncActionFilter
         var rotina = $"{context.RouteData.Values["controller"]}/{context.RouteData.Values["action"]}";
         var ipUsuario = context.HttpContext.Connection.RemoteIpAddress?.ToString();
         var userAgent = context.HttpContext.Request.Headers["User-Agent"].ToString();
-
-        if (acao.Equals("GET", StringComparison.InvariantCultureIgnoreCase) || 
-            entidade.Equals("HOME", StringComparison.InvariantCultureIgnoreCase) || 
-            rotina.Trim().ToLower().EndsWith("navegar"))
-            return;
-
-        // Skip auditing the Auditoria controller itself
         var controllerName = context.Controller.GetType().Name.Replace("Controller", "");
-        if (controllerName.Equals("Auditoria", StringComparison.OrdinalIgnoreCase))
+
+        if (acao.Equals("GET", StringComparison.InvariantCultureIgnoreCase) ||
+            entidade.Equals("HOME", StringComparison.InvariantCultureIgnoreCase) ||
+            rotina.Trim().ToLower().EndsWith("navegar") ||
+            controllerName.Trim().ToLower().Equals("Auditoria", StringComparison.OrdinalIgnoreCase))
         {
             await next();
             return;
