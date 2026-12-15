@@ -12,6 +12,18 @@ public class AuditoriaActionFilter : IAsyncActionFilter
 {
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
+        // Get request info
+        var acao = context.HttpContext.Request.Method;
+        var entidade = context.Controller.GetType().Name.Replace("Controller", "");
+        var rotina = $"{context.RouteData.Values["controller"]}/{context.RouteData.Values["action"]}";
+        var ipUsuario = context.HttpContext.Connection.RemoteIpAddress?.ToString();
+        var userAgent = context.HttpContext.Request.Headers["User-Agent"].ToString();
+
+        if (acao.Equals("GET", StringComparison.InvariantCultureIgnoreCase) || 
+            entidade.Equals("HOME", StringComparison.InvariantCultureIgnoreCase) || 
+            rotina.Trim().ToLower().EndsWith("navegar"))
+            return;
+
         // Skip auditing the Auditoria controller itself
         var controllerName = context.Controller.GetType().Name.Replace("Controller", "");
         if (controllerName.Equals("Auditoria", StringComparison.OrdinalIgnoreCase))
@@ -35,13 +47,6 @@ public class AuditoriaActionFilter : IAsyncActionFilter
 
         var usuarioId = string.IsNullOrEmpty(usuarioIdClaim) ? (Guid?)null : Guid.Parse(usuarioIdClaim);
         Guid? organizacaoId = string.IsNullOrEmpty(organizacaoIdClaim) ? null : Guid.Parse(organizacaoIdClaim);
-
-        // Get request info
-        var acao = context.HttpContext.Request.Method;
-        var entidade = context.Controller.GetType().Name.Replace("Controller", "");
-        var rotina = $"{context.RouteData.Values["controller"]}/{context.RouteData.Values["action"]}";
-        var ipUsuario = context.HttpContext.Connection.RemoteIpAddress?.ToString();
-        var userAgent = context.HttpContext.Request.Headers["User-Agent"].ToString();
 
         // Get entity ID if available
         var entidadeId = context.RouteData.Values["id"]?.ToString();
