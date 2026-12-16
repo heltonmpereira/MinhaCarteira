@@ -20,6 +20,8 @@
     /* Semânticas (dinheiro) */
     --mc-income: #16a34a;
     --mc-expense: #dc2626;
+    --mc-incomePrevista: #16634a;
+    --mc-expensePrevista: #992626;
     --mc-neutral: #64748b;
     --mc-warning: #f59e0b;
     --mc-info: #0ea5e9;

@@ -626,7 +626,7 @@ function criarGraficoCreditosMultiMes(dados) {
                         color: isDarkThemeCreditos() ? '#9ca3af' : '#4b5563',
                         padding: 12,
                         callback: function(value) {
-                            return (value / 1000) + "k";
+                            return value > 1000 ? (value / 1000) + "k" : value;
                         }
                     }
                 },

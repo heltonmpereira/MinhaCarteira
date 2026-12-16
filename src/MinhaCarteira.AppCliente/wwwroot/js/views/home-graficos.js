@@ -43,6 +43,8 @@
         return {
             income: cssVar('--mc-income', '#16a34a'),
             expense: cssVar('--mc-expense', '#dc2626'),
+            incomePrevista: cssVar('--mc-incomePrevista', '#16634a'),
+            expensePrevista: cssVar('--mc-expensePrevista', '#dc7626'),
             primary: cssVar('--mc-primary', '#2f6bff'),
             muted: cssVar('--mc-text-muted', '#6b7688'),
             border: cssVar('--mc-border', '#e2e7f0'),
@@ -91,6 +93,47 @@
             return null;
         }
     }
+
+    function chaveData(data) {
+        if (typeof data === 'string') {
+            const correspondencia = /^(\d{4}-\d{2}-\d{2})/.exec(data);
+            if (correspondencia) return correspondencia[1];
+        }
+
+        const dataConvertida = new Date(data);
+        if (Number.isNaN(dataConvertida.getTime())) return null;
+        return dataConvertida.getFullYear() + '-' +
+            String(dataConvertida.getMonth() + 1).padStart(2, '0') + '-' +
+            String(dataConvertida.getDate()).padStart(2, '0');
+    }
+
+    const marcadorDiaAtual = {
+        id: 'marcadorDiaAtual',
+        afterDraw: function (chart, args, options) {
+            const indice = options.indice;
+            if (!Number.isInteger(indice) || indice < 0 || indice >= chart.data.labels.length) return;
+
+            //const x = chart.scales.x.getPixelForValue(indice);
+            //const area = chart.chartArea;
+            //const contexto = chart.ctx;
+
+            //contexto.save();
+            //contexto.strokeStyle = options.cor;
+            //contexto.fillStyle = options.cor;
+            //contexto.lineWidth = 1.5;
+            //contexto.setLineDash([4, 4]);
+            //contexto.beginPath();
+            //contexto.moveTo(x, area.top);
+            //contexto.lineTo(x, area.bottom);
+            //contexto.stroke();
+            //contexto.setLineDash([]);
+            //contexto.font = '600 11px sans-serif';
+            //contexto.textAlign = 'center';
+            //contexto.textBaseline = 'top';
+            //contexto.fillText('Hoje', x, area.top + 3);
+            //contexto.restore();
+        }
+    };
 
     function desenharGastosCategoria(canvas) {
         if (!canvas || typeof Chart === 'undefined') return;
@@ -150,6 +193,14 @@
 
         const p = paleta();
         const itens = evolucao.Itens;
+
+        const hoje = new Date();
+        const chaveHoje = chaveData(hoje);
+        const mesAtual = String(hoje.getFullYear()) + String(hoje.getMonth() + 1).padStart(2, '0');
+        const indiceHoje = canvas.dataset.mes === mesAtual
+            ? itens.findIndex(function (item) { return chaveData(item.Data) === chaveHoje; })
+            : -1;
+
         const labels = itens.map(function (item) {
             return new Date(item.Data).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
         });
@@ -161,7 +212,9 @@
                 datasets: [
                     {
                         label: 'Saldo realizado',
-                        data: itens.map(function (i) { return i.SaldoAcumuladoRealizado; }),
+                        data: itens.map(function (i, indice) {
+                            return indiceHoje >= 0 && indice > indiceHoje ? null : i.SaldoAcumuladoRealizado;
+                        }),
                         borderColor: p.primary,
                         backgroundColor: hexParaRgba(p.primary, 0.12),
                         fill: true,
@@ -191,7 +244,10 @@
                 interaction: { mode: 'index', intersect: false },
                 plugins: {
                     legend: legendaBase(p, 'line'),
-                    tooltip: tooltipBase(p)
+                    tooltip: Object.assign(tooltipBase(p), {
+                        filter: function (ctx) { return ctx.raw !== null && ctx.raw !== undefined; }
+                    }),
+                    marcadorDiaAtual: { indice: indiceHoje, cor: p.primary }
                 },
                 scales: {
                     x: {
@@ -202,11 +258,15 @@
                         grid: { color: p.grid },
                         ticks: {
                             color: p.muted,
-                            callback: function (valor) { return formatarMoeda(valor / 1000 + "k"); }
+                            callback: function (valor) {
+                                let naoFormatarMoeda = valor > 1000 || valor < -1000;
+                                return naoFormatarMoeda ? valor / 1000 + "k" : formatarMoeda(valor);
+                            }
                         }
                     }
                 }
-            }
+            },
+            plugins: [marcadorDiaAtual]
         });
     }
 
@@ -224,8 +284,8 @@
                 labels: dados.map(function (item) { return item.rotulo; }),
                 datasets: [
                     {
-                        label: 'Receitas',
-                        data: dados.map(function (item) { return item.receitas; }),
+                        label: 'Receitas Realizadas',
+                        data: dados.map(function (item) { return item.receitasRealizadas; }),
                         borderColor: p.income,
                         backgroundColor: hexParaRgba(p.income, 0.12),
                         fill: false,
@@ -236,8 +296,8 @@
                         pointBackgroundColor: p.income
                     },
                     {
-                        label: 'Despesas',
-                        data: dados.map(function (item) { return item.despesas; }),
+                        label: 'Despesas Realizadas',
+                        data: dados.map(function (item) { return item.despesasRealizadas; }),
                         borderColor: p.expense,
                         backgroundColor: hexParaRgba(p.expense, 0.12),
                         fill: false,
@@ -246,6 +306,34 @@
                         pointRadius: 3,
                         pointHoverRadius: 6,
                         pointBackgroundColor: p.expense
+                    },
+                    {
+                        label: 'Despesas Previstas',
+                        data: dados.map(function (item) { return item.despesasPrevistas; }),
+                        borderColor: p.expensePrevista,
+                        backgroundColor: hexParaRgba(p.expense, 0.12),
+                        fill: false,
+                        tension: 0.3,
+                        borderWidth: 2.5,
+                        borderDash: [6, 4],
+                        pointRadius: 3,
+                        pointHoverRadius: 6,
+                        pointBackgroundColor: p.expense,
+                        hidden: true
+                    },
+                    {
+                        label: 'Receitas Previstas',
+                        data: dados.map(function (item) { return item.receitasPrevistas; }),
+                        borderColor: p.incomePrevista,
+                        backgroundColor: hexParaRgba(p.income, 0.12),
+                        fill: false,
+                        tension: 0.3,
+                        borderWidth: 2.5,
+                        borderDash: [6, 4],
+                        pointRadius: 3,
+                        pointHoverRadius: 6,
+                        pointBackgroundColor: p.income,
+                        hidden: true
                     }
                 ]
             },

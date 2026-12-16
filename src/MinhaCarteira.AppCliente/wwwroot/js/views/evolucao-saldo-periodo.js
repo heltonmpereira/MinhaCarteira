@@ -303,7 +303,7 @@ function criarGraficoEvolucaoSaldoPeriodo(dados) {
                             size: 13
                         },
                         callback: function(value) {
-                            return (value / 1000) + "k";
+                            return value > 1000 ? (value / 1000) + "k" : value;
                         }
                     }
                 }
