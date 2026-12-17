@@ -239,8 +239,10 @@ public class HomeController(IHomeRefit servico, IContaBancariaRefit contaBancari
         var itens = referencias.Select((referencia, i) => new
         {
             rotulo = referencia.ToString("MMM/yy", cultura),
-            receitas = resumos[i].ReceitasRealizadas,
-            despesas = resumos[i].DespesasRealizadas
+            despesasPrevistas = resumos[i].DespesasPrevistas,
+            despesasRealizadas = resumos[i].DespesasRealizadas,
+            receitasPrevistas = resumos[i].ReceitasPrevistas,
+            receitasRealizadas = resumos[i].ReceitasRealizadas
         }).ToList();
 
         return Json(itens);

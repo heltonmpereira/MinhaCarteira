@@ -39,17 +39,32 @@ public class ConciliacaoBancariaRepositorio(IDbContext contexto)
         {
             var parcelasDb = Contexto
                 .ConciliacoesBancariasAgendamentoParcelas
+                .Include(conciliacao => conciliacao.AgendamentoParcela)
                 .Where(w => ids.Contains(w.ConciliacaoBancariaId))
                 .ToList();
 
             var movimentosDb = Contexto
                 .ConciliacoesBancariasMovimentos
+                .Include(conciliacao => conciliacao.MovimentoBancario)
                 .Where(w => ids.Contains(w.ConciliacaoBancariaId))
                 .ToList();
 
             parcelas.AddRange(parcelasDb);
             movimentos.AddRange(movimentosDb);
         }
+
+        parcelas.ForEach(item =>
+        {
+            item.AgendamentoParcela.ConciliacaoBancariaAgendamentoParcelaId = null;
+            Contexto.Entry(item.AgendamentoParcela).State = EntityState.Modified;
+        });
+
+        movimentos.ForEach(item =>
+        {
+            item.MovimentoBancario.ConciliacaoBancariaMovimentoId = null;
+            Contexto.Entry(item.MovimentoBancario).State = EntityState.Modified;
+        });
+
         Contexto.ConciliacoesBancariasMovimentos.RemoveRange(movimentos);
         Contexto.ConciliacoesBancariasAgendamentoParcelas.RemoveRange(parcelas);
         await Contexto.SaveChangesAsync().ConfigureAwait(false);
