@@ -28,7 +28,7 @@
 
         <div class="row g-3 m-4">
             
-            <div class="col-12 col-sm-6 col-lg-4">
+            <div class="col-12 col-sm-12 col-lg-4">
                 <div class="mc-kpi">
                     <div class="mc-kpi__head">
                         <span class="mc-kpi__label">Patrimônio (saldo das contas)</span>
@@ -50,10 +50,10 @@
                 </div>
             </div>
             
-            <div class="col-12 col-sm-4">
+            <div class="col-12 col-sm-6 col-lg-4">
                 <div class="mc-kpi">
                     <div class="mc-kpi__head">
-                        <span class="mc-kpi__label">Entradas em @mes</span>
+                        <span class="mc-kpi__label">Receitas em @mes</span>
                         <span class="mc-kpi__icon mc-kpi__icon--income">
                             <i class="fas fa-arrow-down"></i>
                         </span>
@@ -72,7 +72,7 @@
 
                     <div class="mc-kpi__sub">
                         <span class="mc-kpi__trend mc-kpi__trend--up">
-                            <i class="fas fa-arrow-trend-up"></i>@pctReceitas% realizado
+                            <i class="fas fa-arrow-trend-up"></i>@pctReceitas% do previsto
                         </span>
                         <div class="mc-num">
                             @d.ReceitasPrevistas.ToString("c")
@@ -81,10 +81,10 @@
                 </div>
             </div>
 
-            <div class="col-12 col-sm-4">
+            <div class="col-12 col-sm-6 col-lg-4">
                 <div class="mc-kpi">
                     <div class="mc-kpi__head">
-                        <span class="mc-kpi__label">Saídas em @mes</span>
+                        <span class="mc-kpi__label">Despesas em @mes</span>
                         <span class="mc-kpi__icon mc-kpi__icon--expense">
                             <i class="fas fa-arrow-up"></i>
                         </span>
@@ -103,7 +103,7 @@
 
                     <div class="mc-kpi__sub">
                         <span class="mc-kpi__trend mc-kpi__trend--down">
-                            <i class="fas fa-arrow-trend-down"></i>@pctDespesas% realizado
+                            <i class="fas fa-arrow-trend-down"></i>@pctDespesas% do previsto
                         </span>
                         <div class="mc-num">
                             @d.DespesasPrevistas.ToString("c")
