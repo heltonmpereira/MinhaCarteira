@@ -61,7 +61,7 @@ public abstract class BaseServico<T, TPK, TRepositorio>(TRepositorio repositorio
     }
     public virtual async Task<IRespostaServico<T>> ObterPorId(TPK id, bool adicionarIncludes = true)
     {
-        var item = await Repositorio.ObterPorId(id).ConfigureAwait(false);
+        var item = await Repositorio.ObterPorId(id, adicionarIncludes).ConfigureAwait(false);
         var retorno = new RespostaServico<T>(item)
         {
             BemSucedido = item != null,
