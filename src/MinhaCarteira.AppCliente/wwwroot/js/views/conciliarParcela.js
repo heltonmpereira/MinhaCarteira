@@ -157,7 +157,7 @@ function carregarParcelas(e) {
 
     $.ajax({
         url: window.siteRoot + '/agendamento/obterParcelas',
-        type: "GET",
+        type: "POST",
         data: datastring,
         dataType: 'json',
         contentType: 'application/x-www-form-urlencoded; charset=utf-8',
@@ -177,7 +177,7 @@ function carregarParcelas(e) {
             $.each(data, function (i) {
                 let descricao = ""
                     + data[i].contaBancaria.nome + "|"
-                    + zeroPad(realLocal.format(data[i].valorRealPago ?? data[i].valorReal), 13) + "| "
+                    + zeroPad(realLocal.format(data[i].valorRealPago ?? data[i].valor), 13) + "| "
                     + (data[i].agendamento.descricao);
 
                 let item = `<option value="${data[i].id}">${descricao}</option>`;

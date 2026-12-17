@@ -55,18 +55,29 @@ public class ConciliacaoBancariaRepositorio(IDbContext contexto)
 
         parcelas.ForEach(item =>
         {
-            item.AgendamentoParcela.ConciliacaoBancariaAgendamentoParcelaId = null;
-            Contexto.Entry(item.AgendamentoParcela).State = EntityState.Modified;
+            if (item.AgendamentoParcela != null)
+            {
+                item.AgendamentoParcela.ConciliacaoBancariaAgendamentoParcelaId = null;
+                Contexto.Entry(item.AgendamentoParcela).State = EntityState.Modified;
+                Contexto.AgendamentoParcelas.Update(item.AgendamentoParcela);
+            }
         });
+        await Contexto.SaveChangesAsync().ConfigureAwait(false);
 
         movimentos.ForEach(item =>
         {
-            item.MovimentoBancario.ConciliacaoBancariaMovimentoId = null;
-            Contexto.Entry(item.MovimentoBancario).State = EntityState.Modified;
+            if (item.MovimentoBancario != null)
+            {
+                item.MovimentoBancario.ConciliacaoBancariaMovimentoId = null;
+                Contexto.Entry(item.MovimentoBancario).State = EntityState.Modified;
+                Contexto.MovimentosBancarios.Update(item.MovimentoBancario);
+            }
         });
+        await Contexto.SaveChangesAsync().ConfigureAwait(false);
 
         Contexto.ConciliacoesBancariasMovimentos.RemoveRange(movimentos);
         Contexto.ConciliacoesBancariasAgendamentoParcelas.RemoveRange(parcelas);
+
         await Contexto.SaveChangesAsync().ConfigureAwait(false);
 
         await base.DeletarRange(ids);

@@ -213,10 +213,13 @@ public class AgendamentoController(
         return Json(resp.Dados);
     }
 
-    [HttpGet]
+    [HttpPost]
     public async Task<JsonResult> ObterParcelas(ConciliarAgendamentoViewModel model)
     {
         var filtro = BuildFiltro(model, "Data", "Agendamento.");
+        filtro.AdicionarFiltro("Tela", new FiltroOpcao("EstahPaga", TipoOperadorBusca.Igual, true));
+        filtro.AdicionarFiltro("Tela", new FiltroOpcao("EstahConciliada", TipoOperadorBusca.Igual, false));
+
         //var json = JsonConvert.SerializeObject(filtro.OrganizarIdFiltros());
         var resp = await Servico.ContasAVencer(filtro.OrganizarIdFiltros() as FiltroBase, false).ConfigureAwait(false);
 
