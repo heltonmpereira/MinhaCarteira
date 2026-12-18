@@ -17,8 +17,8 @@ const evolucaoSaldoVerticalLinePlugin = {
         if (x !== null) {
             ctx.save();
             ctx.beginPath();
-            ctx.moveTo(x, yAxis.top);
-            ctx.lineTo(x, yAxis.bottom);
+            ctx.moveTo(x, yAxis?.top ?? 0);
+            ctx.lineTo(x, yAxis?.bottom ?? 0);
             ctx.lineWidth = 1.5;
             ctx.strokeStyle = 'rgba(156, 163, 175, 0.5)';
             ctx.stroke();
