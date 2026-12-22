@@ -849,6 +849,13 @@ ORDER BY
         result.TotalSaidas = result.Itens.Where(i => !i.EhCredito).Sum(i => i.Valor);
         result.SaldoLiquido = result.TotalEntradas - result.TotalSaidas;
 
+        // Saldo inicial e final do período, com a mesma lógica do relatório de Evolução de Saldo por Período
+        var evolucaoSaldo = await GetEvolucaoSaldoPeriodo(dataInicial, dataFinal, OrganizacaoId, contasBancariasIds);
+        result.SaldoInicial = evolucaoSaldo.SaldoInicialTotal;
+        result.SaldoFinal = evolucaoSaldo.Itens.Count > 0
+            ? evolucaoSaldo.Itens.Last().SaldoFinal
+            : result.SaldoInicial + result.SaldoLiquido;
+
         return result;
     }
 }

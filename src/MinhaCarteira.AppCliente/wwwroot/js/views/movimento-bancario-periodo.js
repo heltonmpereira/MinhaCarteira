@@ -156,9 +156,11 @@ function mbpGerarHTMLExportacao(relatorioData, dataInicialFormatada, dataFinalFo
     <div class="container">
         <h1>Movimentos Bancários - ${mbpEscapeHtml(dataInicialFormatada)} a ${mbpEscapeHtml(dataFinalFormatada)}</h1>
         <div class="summary-card">
+            <p><strong>Saldo Inicial:</strong> ${mbpFormatCurrency(relatorioData.SaldoInicial)}</p>
             <p><strong>Total de Entradas:</strong> ${mbpFormatCurrency(relatorioData.TotalEntradas)}</p>
             <p><strong>Total de Saídas:</strong> ${mbpFormatCurrency(relatorioData.TotalSaidas)}</p>
             <p><strong>Saldo Líquido:</strong> ${mbpFormatCurrency(relatorioData.SaldoLiquido)}</p>
+            <p><strong>Saldo Final:</strong> ${mbpFormatCurrency(relatorioData.SaldoFinal)}</p>
         </div>
         <table>
             <thead>
@@ -226,9 +228,11 @@ function mcInicializarMovimentoBancarioPeriodo(ctx) {
 
             if (relatorioData) {
                 csv += '\n';
+                csv += ';;;Saldo Inicial;;;;"' + mbpFormatCurrency(relatorioData.SaldoInicial) + '"\n';
                 csv += ';;;Total de Entradas;;;;"' + mbpFormatCurrency(relatorioData.TotalEntradas) + '"\n';
                 csv += ';;;Total de Saídas;;;;"' + mbpFormatCurrency(relatorioData.TotalSaidas) + '"\n';
                 csv += ';;;Saldo Líquido;;;;"' + mbpFormatCurrency(relatorioData.SaldoLiquido) + '"\n';
+                csv += ';;;Saldo Final;;;;"' + mbpFormatCurrency(relatorioData.SaldoFinal) + '"\n';
             }
 
             const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });

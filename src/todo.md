@@ -284,3 +284,6 @@
       (multi-select genérico `mcMultiSelect`, impressão, CSV e HTML standalone — tudo CSP-safe). Item no
       `_MenuLateral` ("Movimentos por período").
 - [x] **Fase E** Build da solução (0 erros).
+- [x] **Ajuste** Saldo Inicial/Saldo Final do período (`SaldoInicial`/`SaldoFinal` no modelo/ViewModel) com a
+      mesma lógica do `EvolucaoSaldoPeriodo` (reuso de `GetEvolucaoSaldoPeriodo`), exibidos em cards, no `tfoot`
+      e nas exportações CSV/HTML.
