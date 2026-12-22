@@ -10,6 +10,7 @@ using MinhaCarteira.Definicao.Relatorio.EvolucaoGastos;
 using MinhaCarteira.Definicao.Relatorio.EvolucaoSaldo;
 using MinhaCarteira.Definicao.Relatorio.EvolucaoSaldoPeriodo;
 using MinhaCarteira.Definicao.Relatorio.GastosPorCategoriaPeriodo;
+using MinhaCarteira.Definicao.Relatorio.MovimentoBancarioPeriodo;
 using MinhaCarteira.Servico.Relatorio;
 
 namespace MinhaCarteira.AppServer.Controllers.Relatorio;
@@ -120,5 +121,19 @@ public class RelatorioController(IHttpContextAccessor httpContextAccessor, Relat
             : await Servico.Repositorio.GetGastosPorCategoriaPeriodo(dataInicial, dataFinal, new Guid(IdOrganizacaoUsuarioLogado), contaBancariaId).ConfigureAwait(false);
 
         return !retorno.Equals(default) ? Ok(new RespostaServico<GastosPorCategoriaPeriodo>(retorno)) : BadRequest();
+    }
+
+    [HttpGet("movimento-bancario-periodo")]
+    public virtual async Task<IActionResult> MovimentoBancarioPeriodo(DateTime dataInicial, DateTime dataFinal, Guid? contaBancariaId = null, string txtContasBancariasIds = null)
+    {
+        Guid[] contasBancariasIds = ConverterStringGuids(txtContasBancariasIds);
+        if (contaBancariaId.HasValue && (contasBancariasIds == null || contasBancariasIds.Length == 0))
+            contasBancariasIds = new[] { contaBancariaId.Value };
+
+        var retorno = contasBancariasIds != null && contasBancariasIds.Length > 0
+            ? await Servico.Repositorio.GetMovimentoBancarioPeriodo(dataInicial, dataFinal, new Guid(IdOrganizacaoUsuarioLogado), contasBancariasIds).ConfigureAwait(false)
+            : await Servico.Repositorio.GetMovimentoBancarioPeriodo(dataInicial, dataFinal, new Guid(IdOrganizacaoUsuarioLogado), contaBancariaId).ConfigureAwait(false);
+
+        return !retorno.Equals(default) ? Ok(new RespostaServico<MovimentoBancarioPeriodo>(retorno)) : BadRequest();
     }
 }

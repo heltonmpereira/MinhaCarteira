@@ -1,0 +1,214 @@
+@using System.Collections.Generic
+@using MinhaCarteira.AppCliente.ViewModel
+@using MinhaCarteira.AppCliente.ViewModel.Relatorio
+@using MinhaCarteira.AppCliente.ViewModel.Relatorio.MovimentoBancarioPeriodo
+@using Newtonsoft.Json
+@model MovimentoBancarioPeriodoRelatorioViewModel
+
+@{
+    ViewData["Title"] = "Movimentos por período";
+
+    var relatorio = Model.MovimentoBancarioPeriodo;
+    var itens = relatorio?.Itens ?? new List<MovimentoBancarioPeriodoItemViewModel>();
+    var dataInicialFormatada = Model.DataInicial.ToString("dd/MM/yyyy");
+    var dataFinalFormatada = Model.DataFinal.ToString("dd/MM/yyyy");
+}
+
+@section Css
+{
+    <link asp-append-version="true" rel="stylesheet" href="~/css/dashboard-relatorio.css" nws-csp-add-nonce="true">
+}
+
+@section Scripts {
+    <script asp-append-version="true" nws-csp-add-nonce="true" src="~/lib/printthis/lib/jquery.printthis.js"></script>
+    <script asp-append-version="true" nws-csp-add-nonce="true" src="~/js/views/movimento-bancario-periodo.js"></script>
+    <script nws-csp-add-nonce="true" type="text/javascript">
+        const relatorioData = @Html.Raw(JsonConvert.SerializeObject(relatorio));
+        mcInicializarMovimentoBancarioPeriodo({
+            relatorioData: relatorioData,
+            dataInicialFormatada: @Html.Raw(JsonConvert.SerializeObject(dataInicialFormatada)),
+            dataFinalFormatada: @Html.Raw(JsonConvert.SerializeObject(dataFinalFormatada))
+        });
+    </script>
+}
+
+<nav class="navbar navbar-expand-sm navbar-@ViewBag.Theme sticky-top px-2 m-0">
+    <form asp-action="MovimentoBancarioPeriodo" method="get" class="col-12">
+        <div class="row g-2 align-items-end">
+            <div class="col-6 col-sm-3">
+                <label asp-for="DataInicial" class="form-label">Data Inicial</label>
+                <input asp-for="DataInicial" type="date" class="form-control">
+            </div>
+            <div class="col-6 col-sm-3">
+                <label asp-for="DataFinal" class="form-label">Data Final</label>
+                <input asp-for="DataFinal" type="date" class="form-control">
+            </div>
+            <div class="col-12 col-sm-4">
+                <label class="form-label">Contas Bancárias</label>
+                <div class="multi-select-wrapper" id="contasMultiSelectWrapper">
+                    <div class="multi-select-display" id="contasMultiSelectDisplay">
+                        <span class="multi-select-placeholder" id="contasMultiSelectPlaceholder">Todas as contas</span>
+                    </div>
+                    <div class="multi-select-dropdown" id="contasMultiSelectDropdown">
+                        @if (Model.ContasBancarias != null)
+                        {
+                            foreach (var conta in Model.ContasBancarias)
+                            {
+                                var contaIdStr = conta.Id.ToString().ToLowerInvariant();
+                                var selecionado = Model.ContasBancariasIds != null && Model.ContasBancariasIds.Contains(conta.Id);
+                                <div class="multi-select-option">
+                                    <input type="checkbox" name="contasBancariasIds" value="@contaIdStr" id="conta_@contaIdStr" @(selecionado ? "checked" : "")>
+                                    <label for="conta_@contaIdStr">@conta.Nome</label>
+                                </div>
+                            }
+                        }
+                        <div class="multi-select-actions">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="selectAllContas">Todas</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="clearAllContas">Nenhuma</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-2 pt-0 pt-sm-4">
+                <input type="submit" value="Processar" class="btn @(ViewBag.ClasseBotao)primary w-100" />
+            </div>
+        </div>
+    </form>
+</nav>
+
+<div id="divConteudoImpressao" class="container-fluid p-3">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h5 class="mb-0">Movimentos de @dataInicialFormatada a @dataFinalFormatada</h5>
+        @if (itens.Count > 0)
+        {
+            <div class="btn-group" role="group">
+                <button type="button" id="btnImprimir" class="btn @(ViewBag.ClasseBotao)secondary">
+                    <i class="fas fa-print me-2"></i>Imprimir
+                </button>
+                <button type="button" id="btnExportarCSV" class="btn @(ViewBag.ClasseBotao)info">
+                    <i class="fas fa-file-csv me-2"></i>CSV
+                </button>
+                <button type="button" id="btnExportarHTML" class="btn @(ViewBag.ClasseBotao)success">
+                    <i class="fas fa-file-code me-2"></i>HTML
+                </button>
+            </div>
+        }
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-sm-4 col-xl">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-muted small text-uppercase">Saldo Inicial</div>
+                    <div class="fs-4 fw-bold mc-num @((relatorio?.SaldoInicial ?? 0) >= 0 ? "text-success" : "text-danger")">@((relatorio?.SaldoInicial ?? 0).ToString("C2"))</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-sm-4 col-xl">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-muted small text-uppercase">Entradas</div>
+                    <div class="fs-4 fw-bold text-success mc-num">@((relatorio?.TotalEntradas ?? 0).ToString("C2"))</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-sm-4 col-xl">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-muted small text-uppercase">Saídas</div>
+                    <div class="fs-4 fw-bold text-danger mc-num">@((relatorio?.TotalSaidas ?? 0).ToString("C2"))</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-sm-4 col-xl">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-muted small text-uppercase">Saldo Líquido</div>
+                    <div class="fs-4 fw-bold mc-num @((relatorio?.SaldoLiquido ?? 0) >= 0 ? "text-success" : "text-danger")">@((relatorio?.SaldoLiquido ?? 0).ToString("C2"))</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-sm-4 col-xl">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-muted small text-uppercase">Saldo Final</div>
+                    <div class="fs-4 fw-bold mc-num @((relatorio?.SaldoFinal ?? 0) >= 0 ? "text-success" : "text-danger")">@((relatorio?.SaldoFinal ?? 0).ToString("C2"))</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            @if (itens.Count == 0)
+            {
+                <div class="alert alert-info mb-0" role="alert">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Nenhum movimento foi encontrado no período selecionado.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Conta</th>
+                                <th>Tipo</th>
+                                <th>Descrição</th>
+                                <th>Categoria</th>
+                                <th>Centro de Classificação</th>
+                                <th>Pessoa</th>
+                                <th class="text-end">Valor</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in itens)
+                            {
+                                <tr>
+                                    <td class="text-nowrap">@item.Data.ToString("dd/MM/yyyy")</td>
+                                    <td>@item.ContaBancariaNome</td>
+                                    <td>@item.TipoDescricao</td>
+                                    <td>@item.Descricao</td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(item.CategoriaPaiNome))
+                                        {
+                                            <small class="text-muted">@item.CategoriaPaiNome</small><br />
+                                        }
+                                        @item.CategoriaNome
+                                    </td>
+                                    <td>@item.CentroClassificacaoNome</td>
+                                    <td>@item.PessoaNome</td>
+                                    <td class="text-end mc-num @(item.EhCredito ? "text-success" : "text-danger")">@item.ValorReal.ToString("C2")</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-secondary">
+                                <th colspan="7" class="text-end">Saldo Inicial</th>
+                                <th class="text-end mc-num @((relatorio?.SaldoInicial ?? 0) >= 0 ? "text-success" : "text-danger")">@((relatorio?.SaldoInicial ?? 0).ToString("C2"))</th>
+                            </tr>
+                            <tr class="table-secondary">
+                                <th colspan="7" class="text-end">Total de Entradas</th>
+                                <th class="text-end text-success mc-num">@((relatorio?.TotalEntradas ?? 0).ToString("C2"))</th>
+                            </tr>
+                            <tr class="table-secondary">
+                                <th colspan="7" class="text-end">Total de Saídas</th>
+                                <th class="text-end text-danger mc-num">@((relatorio?.TotalSaidas ?? 0).ToString("C2"))</th>
+                            </tr>
+                            <tr class="table-secondary">
+                                <th colspan="7" class="text-end">Saldo Líquido</th>
+                                <th class="text-end mc-num @((relatorio?.SaldoLiquido ?? 0) >= 0 ? "text-success" : "text-danger")">@((relatorio?.SaldoLiquido ?? 0).ToString("C2"))</th>
+                            </tr>
+                            <tr class="table-secondary">
+                                <th colspan="7" class="text-end">Saldo Final</th>
+                                <th class="text-end mc-num @((relatorio?.SaldoFinal ?? 0) >= 0 ? "text-success" : "text-danger")">@((relatorio?.SaldoFinal ?? 0).ToString("C2"))</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

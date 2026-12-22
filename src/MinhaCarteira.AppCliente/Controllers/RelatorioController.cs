@@ -367,5 +367,44 @@ public class RelatorioController(IRelatorioRefit servico, IContaBancariaRefit co
 
         return View(model);
     }
+
+    [HttpGet]
+    public async Task<IActionResult> MovimentoBancarioPeriodo(DateTime? dataInicial = null, DateTime? dataFinal = null, Guid[] contasBancariasIds = null)
+    {
+        var dataAtual = DateTime.Now;
+        var dataInicialSelecionada = dataInicial ?? new DateTime(dataAtual.Year, dataAtual.Month, 1);
+        var dataFinalSelecionada = dataFinal ?? new DateTime(dataAtual.Year, dataAtual.Month, DateTime.DaysInMonth(dataAtual.Year, dataAtual.Month));
+
+        var contasSelecionadas = contasBancariasIds?
+            .Where(g => g != Guid.Empty)
+            .Distinct()
+            .ToList() ?? new List<Guid>();
+
+        var model = new MovimentoBancarioPeriodoRelatorioViewModel
+        {
+            DataInicial = dataInicialSelecionada,
+            DataFinal = dataFinalSelecionada,
+            ContasBancariasIds = contasSelecionadas
+        };
+
+        // Carrega as contas bancárias
+        var filtro = new FiltroBase { Ordenacao = "Ordem, DataCadastro" };
+        var json = JsonConvert.SerializeObject(filtro.OrganizarIdFiltros());
+        var respostaContas = await ContaBancariaServico.Navegar(json, false);
+        if (respostaContas.BemSucedido)
+        {
+            model.ContasBancarias = respostaContas.Dados;
+        }
+
+        var txtContasIds = contasSelecionadas.Count > 0 ? string.Join(',', contasSelecionadas) : null;
+
+        var resposta = await Servico.MovimentoBancarioPeriodo(dataInicialSelecionada, dataFinalSelecionada, null, txtContasIds);
+        if (resposta.BemSucedido)
+        {
+            model.MovimentoBancarioPeriodo = resposta.Dados;
+        }
+
+        return View(model);
+    }
 }
 

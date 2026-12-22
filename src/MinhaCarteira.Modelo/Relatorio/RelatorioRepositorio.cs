@@ -9,6 +9,7 @@ using MinhaCarteira.Definicao.Relatorio.EvolucaoSaldo;
 using MinhaCarteira.Definicao.Relatorio.EvolucaoSaldoPeriodo;
 using MinhaCarteira.Definicao.Relatorio.FluxoCaixa;
 using MinhaCarteira.Definicao.Relatorio.GastosPorCategoriaPeriodo;
+using MinhaCarteira.Definicao.Relatorio.MovimentoBancarioPeriodo;
 using MinhaCarteira.Modelo.Data;
 
 namespace MinhaCarteira.Modelo.Relatorio;
@@ -790,6 +791,70 @@ ORDER BY
 
         result.Itens = itensAgrupados;
         result.TotalGastos = itensAgrupados.Sum(i => i.Valor);
+
+        return result;
+    }
+
+    public async Task<MovimentoBancarioPeriodo> GetMovimentoBancarioPeriodo(DateTime dataInicial, DateTime dataFinal, Guid OrganizacaoId, Guid? contaBancariaId = null)
+        => await GetMovimentoBancarioPeriodo(dataInicial, dataFinal, OrganizacaoId, contaBancariaId.HasValue ? new[] { contaBancariaId.Value } : null);
+
+    public async Task<MovimentoBancarioPeriodo> GetMovimentoBancarioPeriodo(DateTime dataInicial, DateTime dataFinal, Guid OrganizacaoId, Guid[] contasBancariasIds)
+    {
+        var result = new MovimentoBancarioPeriodo
+        {
+            DataInicial = dataInicial,
+            DataFinal = dataFinal
+        };
+
+        var movimentosQuery = CarteiraContexto.MovimentosBancarios
+            .Include(m => m.ContaBancaria)
+            .Include(m => m.Categoria)
+            .ThenInclude(c => c.CategoriaPai)
+            .Include(m => m.CentroClassificacao)
+            .Include(m => m.Pessoa)
+            .Where(m => m.OrganizacaoId == OrganizacaoId &&
+                        !m.Deletado &&
+                        !(m.Categoria.IgnorarMovimentacoes || m.CentroClassificacao.IgnorarMovimentacoes) &&
+                        m.DataMovimento.Date >= dataInicial.Date &&
+                        m.DataMovimento.Date <= dataFinal.Date);
+
+        if (contasBancariasIds != null && contasBancariasIds.Length > 0)
+        {
+            movimentosQuery = movimentosQuery.Where(m => contasBancariasIds.Contains(m.ContaBancariaId));
+        }
+
+        var movimentos = await movimentosQuery
+            .OrderBy(m => m.DataMovimento)
+            .ThenBy(m => m.ContaBancaria.Nome)
+            .ToListAsync();
+
+        result.Itens = movimentos
+            .Select(m => new MovimentoBancarioPeriodoItem
+            {
+                Id = m.Id,
+                Data = m.DataMovimento,
+                EhCredito = m.TipoMovimento == Definicao.Modelo.TipoMovimento.Credito,
+                Descricao = m.Descricao,
+                ContaBancariaNome = m.ContaBancaria != null ? m.ContaBancaria.Nome : null,
+                CategoriaNome = m.Categoria != null ? m.Categoria.Nome : null,
+                CategoriaPaiNome = m.Categoria != null && m.Categoria.CategoriaPai != null ? m.Categoria.CategoriaPai.Nome : null,
+                CentroClassificacaoNome = m.CentroClassificacao != null ? m.CentroClassificacao.Nome : null,
+                PessoaNome = m.Pessoa != null ? m.Pessoa.Nome : null,
+                Valor = m.Valor,
+                ValorReal = m.ValorReal
+            })
+            .ToList();
+
+        result.TotalEntradas = result.Itens.Where(i => i.EhCredito).Sum(i => i.Valor);
+        result.TotalSaidas = result.Itens.Where(i => !i.EhCredito).Sum(i => i.Valor);
+        result.SaldoLiquido = result.TotalEntradas - result.TotalSaidas;
+
+        // Saldo inicial e final do período, com a mesma lógica do relatório de Evolução de Saldo por Período
+        var evolucaoSaldo = await GetEvolucaoSaldoPeriodo(dataInicial, dataFinal, OrganizacaoId, contasBancariasIds);
+        result.SaldoInicial = evolucaoSaldo.SaldoInicialTotal;
+        result.SaldoFinal = evolucaoSaldo.Itens.Count > 0
+            ? evolucaoSaldo.Itens.Last().SaldoFinal
+            : result.SaldoInicial + result.SaldoLiquido;
 
         return result;
     }
