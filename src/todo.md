@@ -261,3 +261,26 @@
         streak interrompido, mês sem aporte, prazo vencido/próximo em ≤30d e progresso ≥75%), com tipo
         `info`/`sucesso`/`alerta`. Renderizados em `.mc-notices`/`.mc-notice` (na listagem e na tela de detalhes,
         via `_PartialGamificacao`) com `aria-live="polite"` e link "Ver meta" para a tela de detalhes.
+
+---
+
+## Histórico — Relatório "Movimentos por período" (concluído)
+
+> Relatório de **extrato** que lista os movimentos bancários do período, com filtro por intervalo de datas e
+> por múltiplas contas (checkboxes "Todas/Nenhuma"), inspirado no relatório `EvolucaoSaldoPeriodo` e na tela
+> `MovimentoBancario/Index`. Lista **todos** os movimentos não deletados (não respeita `IgnorarMovimentacoes`).
+
+- [x] **Fase D (Definição)** Modelo `MovimentoBancarioPeriodo` (+ `MovimentoBancarioPeriodoItem`) com datas,
+      totais (Entradas/Saídas/Saldo líquido) e a lista de itens.
+- [x] **Fase M (Modelo)** `RelatorioRepositorio.GetMovimentoBancarioPeriodo` sobre `MovimentosBancarios`
+      (filtro por `OrganizacaoId`, `!Deletado`, intervalo de `DataMovimento`, contas opcionais) com Includes de
+      ContaBancaria/Categoria(+CategoriaPai)/CentroClassificacao/Pessoa e ordenação por data/conta.
+- [x] **Fase S/A (Serviço/API)** Endpoint `GET /api/Relatorio/movimento-bancario-periodo`
+      (`dataInicial`, `dataFinal`, `contaBancariaId`, `txtContasBancariasIds`) no `RelatorioController` do AppServer.
+- [x] **Fase R (Refit)** `IRelatorioRefit.MovimentoBancarioPeriodo(...)` e action `RelatorioController` no
+      AppCliente (default = mês atual; `string.Join(',', contas)` para múltiplas contas; vazio = todas).
+- [x] **Fase V (Views)** `MovimentoBancarioPeriodo.cshtml` (filtros + KPIs de Entradas/Saídas/Saldo líquido +
+      tabela detalhada + botões Imprimir/CSV/HTML), ViewModels espelhados e `movimento-bancario-periodo.js`
+      (multi-select genérico `mcMultiSelect`, impressão, CSV e HTML standalone — tudo CSP-safe). Item no
+      `_MenuLateral` ("Movimentos por período").
+- [x] **Fase E** Build da solução (0 erros).

@@ -7,6 +7,7 @@ using MinhaCarteira.AppCliente.ViewModel.Relatorio.EvolucaoSaldo;
 using MinhaCarteira.AppCliente.ViewModel.Relatorio.EvolucaoSaldoPeriodo;
 using MinhaCarteira.AppCliente.ViewModel.Relatorio.FluxoCaixa;
 using MinhaCarteira.AppCliente.ViewModel.Relatorio.GastosPorCategoriaPeriodo;
+using MinhaCarteira.AppCliente.ViewModel.Relatorio.MovimentoBancarioPeriodo;
 using Refit;
 
 namespace MinhaCarteira.AppCliente.Refit;
@@ -30,4 +31,7 @@ public interface IRelatorioRefit
 
     [Get("/gastos-por-categoria-periodo")]
     Task<RespostaServico<GastosPorCategoriaPeriodoViewModel>> GastosPorCategoriaPeriodo(DateTime dataInicial, DateTime dataFinal, Guid? contaBancariaId = null, string txtContasBancariasIds = null);
+
+    [Get("/movimento-bancario-periodo")]
+    Task<RespostaServico<MovimentoBancarioPeriodoViewModel>> MovimentoBancarioPeriodo(DateTime dataInicial, DateTime dataFinal, Guid? contaBancariaId = null, string txtContasBancariasIds = null);
 }
